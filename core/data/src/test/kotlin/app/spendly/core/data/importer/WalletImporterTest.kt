@@ -128,3 +128,23 @@ class WalletImporterTest {
         assertThat(listener.events).isEmpty()
     }
 }
+
+@RunWith(AndroidJUnit4::class)
+class CategorySeederTest {
+    @Test fun seedsOnceAndMatchesWalletIds() = runTest {
+        val db = DatabaseFactory.inMemory(ApplicationProvider.getApplicationContext())
+        try {
+            val clock = FixedClock.at(LocalDateTime.of(2026, 12, 18, 9, 0), ZoneId.of("Asia/Karachi"))
+            val seeder = app.spendly.core.data.repository.RoomCategorySeeder(db, clock, emptySet())
+            val created = seeder.seedDefaultsIfEmpty()
+            assertThat(created).isEqualTo(app.spendly.core.domain.wallet.DefaultCategories.all().size)
+            assertThat(seeder.seedDefaultsIfEmpty()).isEqualTo(0)
+            // A later Wallet import reuses the seeded categories instead of duplicating them.
+            val csv = "category;currency;amount;type;date;envelope_id\nFuel;PKR;-500.00;Expenses;2026-12-01 10:00:00;5000"
+            val result = WalletImporter(db, clock, emptySet()).apply(WalletImportPlanner.plan(csv, ZoneId.of("Asia/Karachi")), null, null)
+            assertThat(result.categoriesCreated).isEqualTo(0)
+        } finally {
+            db.close()
+        }
+    }
+}

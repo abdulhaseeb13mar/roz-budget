@@ -12,6 +12,7 @@ dependencies {
     api(projects.core.designsystem)
     api(projects.core.domain)
     api(libs.kotlinx.collections.immutable)
+    implementation(libs.javax.inject)
     testImplementation(projects.core.testing)
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)

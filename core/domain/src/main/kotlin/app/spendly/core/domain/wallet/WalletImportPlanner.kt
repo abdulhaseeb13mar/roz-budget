@@ -80,17 +80,8 @@ object WalletImportPlanner {
         val issues = ArrayList<RowIssue>()
         val occurrences = HashMap<String, Int>()
 
-        fun groupCategory(group: WalletCatalog.Group): PlannedCategory = categories.getOrPut(groupId(group)) {
-            PlannedCategory(
-                id = groupId(group),
-                parentId = null,
-                name = group.name,
-                iconKey = group.icon,
-                colorKey = group.color,
-                sortOrder = if (group.number == 0) 99 else group.number,
-                originRef = "wallet-group:${group.number}",
-            )
-        }
+        fun groupCategory(group: WalletCatalog.Group): PlannedCategory =
+            categories.getOrPut(groupId(group)) { groupCategoryFor(group) }
 
         for (row in rows.drop(1)) {
             fun f(name: String): String = col[name]?.let { row.fields.getOrNull(it) }?.trim().orEmpty()
@@ -148,18 +139,8 @@ object WalletImportPlanner {
             val category = if (categoryName.equals(group.name, ignoreCase = true)) {
                 groupCat
             } else {
-                val id = Uuids.v5(Uuids.SPENDLY_NAMESPACE, "wallet-cat|${envelope ?: ""}|$categoryName")
-                categories.getOrPut(id) {
-                    PlannedCategory(
-                        id = id,
-                        parentId = groupCat.id,
-                        name = categoryName,
-                        iconKey = WalletCatalog.iconFor(categoryName, group),
-                        colorKey = group.color,
-                        sortOrder = envelope?.rem(1000) ?: 999,
-                        originRef = "wallet:${envelope ?: ""}:$categoryName",
-                    )
-                }
+                val planned = childCategoryFor(envelope, categoryName)
+                categories.getOrPut(planned.id) { planned }
             }
             val note = listOf(f("payee"), f("note")).filter { it.isNotBlank() }.joinToString(" · ").ifEmpty { null }
             val key = "wallet|${f("date")}|${f("amount")}|$categoryName|${envelope ?: ""}|${note.orEmpty()}"
@@ -185,6 +166,29 @@ object WalletImportPlanner {
             issues = issues,
             rowsRead = rows.size - 1,
             zone = zone,
+        )
+    }
+
+    fun groupCategoryFor(group: WalletCatalog.Group) = PlannedCategory(
+        id = groupId(group),
+        parentId = null,
+        name = group.name,
+        iconKey = group.icon,
+        colorKey = group.color,
+        sortOrder = if (group.number == 0) 99 else group.number,
+        originRef = "wallet-group:${group.number}",
+    )
+
+    fun childCategoryFor(envelope: Int?, name: String): PlannedCategory {
+        val group = WalletCatalog.groupFor(envelope)
+        return PlannedCategory(
+            id = Uuids.v5(Uuids.SPENDLY_NAMESPACE, "wallet-cat|${envelope ?: ""}|$name"),
+            parentId = groupId(group),
+            name = name,
+            iconKey = WalletCatalog.iconFor(name, group),
+            colorKey = group.color,
+            sortOrder = envelope?.rem(1000) ?: 999,
+            originRef = "wallet:${envelope ?: ""}:$name",
         )
     }
 

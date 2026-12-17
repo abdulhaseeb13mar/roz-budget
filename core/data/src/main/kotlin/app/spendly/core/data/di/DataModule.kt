@@ -1,11 +1,15 @@
 package app.spendly.core.data.di
 
+import app.spendly.core.data.importer.WalletImportServiceImpl
 import app.spendly.core.data.repository.RoomCategoryRepository
+import app.spendly.core.data.repository.RoomCategorySeeder
 import app.spendly.core.data.repository.RoomCategoryWriter
 import app.spendly.core.data.repository.RoomLedgerWriter
 import app.spendly.core.data.repository.RoomSummaryRepository
 import app.spendly.core.data.repository.RoomTransactionRepository
 import app.spendly.core.data.repository.RoomUsageRepository
+import app.spendly.core.domain.importer.CategorySeeder
+import app.spendly.core.domain.importer.WalletImportService
 import app.spendly.core.domain.ledger.LedgerChangeListener
 import app.spendly.core.domain.ledger.LedgerWriter
 import app.spendly.core.domain.repository.CategoryRepository
@@ -41,6 +45,8 @@ abstract class DataModule {
     @Binds abstract fun usageRepository(impl: RoomUsageRepository): UsageRepository
     @Binds abstract fun ledgerWriter(impl: RoomLedgerWriter): LedgerWriter
     @Binds abstract fun categoryWriter(impl: RoomCategoryWriter): CategoryWriter
+    @Binds abstract fun categorySeeder(impl: RoomCategorySeeder): CategorySeeder
+    @Binds abstract fun walletImportService(impl: WalletImportServiceImpl): WalletImportService
 
     @Multibinds abstract fun ledgerChangeListeners(): Set<LedgerChangeListener>
 
