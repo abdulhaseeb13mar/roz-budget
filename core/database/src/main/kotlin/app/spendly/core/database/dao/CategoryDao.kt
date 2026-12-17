@@ -39,4 +39,8 @@ interface CategoryDao {
 
     @Update
     suspend fun updateAll(categories: List<CategoryEntity>)
+
+    /** Hard delete; only used to undo an import for categories nothing references. */
+    @Query("DELETE FROM category WHERE id IN (:ids)")
+    suspend fun deleteByIds(ids: List<String>): Int
 }
