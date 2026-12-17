@@ -5,9 +5,9 @@
 
 ## Current state
 
-- **Phase 1 in progress** (approved 17 Dec 2026). All features built and verified on the emulator.
-- Remaining: performance baseline (P1-15), tooling (format/coverage/verify script), phase gate (P1-16:
-  release build on the owner's phone with Wallet data).
+- **Phase 1 complete except the on-phone step** (gate report: [reports/phase-1.md](reports/phase-1.md)).
+- Waiting on the owner: pair the phone once (wireless debugging) → install dev + release, import Wallet
+  on the phone, measure start-up on real hardware → tag `phase-1` → Phase 2.
 
 ## Decisions log
 
@@ -32,6 +32,8 @@
 | 2026-12-18 | T30 | Benchmark/profile builds use `app.spendly.bench` (debug-signed); their scripts refuse non-emulator devices, so benchmarking can never replace the real app. | Claude |
 | 2026-12-18 | T31 | Quick Add (`spendly://add`, launcher shortcut) is its own task and finishes on save; messages show as toasts when Home isn't visible. | Claude |
 | 2026-12-18 | T32 | Release signing key: RSA 4096, PKCS12, 100-year validity, `~/.spendly/keys/spendly-release.jks`; passwords only in `~/.gradle/gradle.properties`. | Claude |
+| 2026-12-18 | T33 | Performance assertions run alone (`-Pspendly.perf=true` in `verify.sh`); in a parallel suite they measure contention. Long ranges are served by a per-day series (`dateTotals`) or per-category totals; per-day-per-category is for ranges up to a year. | Claude |
+| 2026-12-18 | T34 | Slack compose-lints enforced as errors: public screens take a `modifier`, helpers have one root, view models are default parameters (assisted ones too). | Claude |
 | 2026-12-18 | T22 | Rollup triggers use `INSERT … WHERE NOT EXISTS` + `UPDATE`, never `INSERT OR IGNORE`: an outer `INSERT OR ABORT` (Room's default) overrides a trigger's conflict clause. Triggers/views are versioned (`SchemaExtras.VERSION`) and self-heal on open. | Claude |
 
 ## Done
@@ -54,6 +56,8 @@
 - [x] P1-12 Add/Edit: keypad with `+` sums, smart suggestions by time of day, frequent amounts, picker with search, date/time, keep adding, process-death safe
 - [x] P1-13 Settings v1: theme, currency symbol, decimals, grouping, week start, weekend, month start day, fiscal year, keypad, import, export, health check
 - [x] P1-14 Safety net: backup format v1, Auto Backup snapshot + rules, "Restore my data" on a fresh install, export to share sheet
+- [x] P1-15 Performance: `:benchmark` (cold/warm/Quick Add start, add-flow frames), Baseline + Startup profiles, `reportFullyDrawn`, 50k-row query test. Emulator medians: cold TTID 324 ms, TTFD 428 ms, warm 122 ms, Quick Add 277 ms.
+- [x] P1-03 leftovers: Spotless/ktlint, Kover, `scripts/verify.sh`; README, CLAUDE.md, DATA_MODEL.md
 - [x] P1-04 Identity: dev/release/bench variants, adaptive + monochrome icon from `spendly.svg` (dev build has an amber dot), splash, release keystore
 
 ### Verified on the emulator (API 37, dev and release builds)
@@ -66,7 +70,7 @@
 ## Open items needing the owner
 
 - [x] Approve the plan (17 Dec 2026)
-- [ ] (Phase 1) Pair the phone for wireless debugging
+- [ ] **(Phase 1 gate) Pair the phone for wireless debugging**: run `! adb pair <ip>:<port> <code>` in this session (Settings › Developer options › Wireless debugging › Pair device with pairing code)
 - [ ] (Before end of Phase 2) Google Cloud setup for Drive (steps + SHA-1s will be provided)
 - [ ] **Back up the release signing key**: copy `~/.spendly/keys/spendly-release.jks` and the four `spendly.release.*` lines of `~/.gradle/gradle.properties` to your password manager. Losing them means future updates can't install over the app.
 
