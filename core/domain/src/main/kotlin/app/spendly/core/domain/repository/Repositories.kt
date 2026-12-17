@@ -59,3 +59,8 @@ interface SettingsRepository {
     val settings: Flow<UserSettings>
     suspend fun update(transform: (UserSettings) -> UserSettings)
 }
+
+/** Past expenses reduced for the suggestion engine. */
+interface UsageRepository {
+    suspend fun samplesSince(since: LocalDate): List<app.spendly.core.domain.suggest.UsageSample>
+}

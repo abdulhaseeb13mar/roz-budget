@@ -10,5 +10,6 @@ android {
 
 dependencies {
     api(projects.core.model)
+    api(libs.androidx.room3.runtime)
     implementation(libs.kotlinx.coroutines.core)
 }
