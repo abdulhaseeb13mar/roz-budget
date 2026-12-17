@@ -1,0 +1,61 @@
+package app.spendly.core.domain.repository
+
+import app.spendly.core.model.Category
+import app.spendly.core.model.CategoryId
+import app.spendly.core.model.CategoryTotal
+import app.spendly.core.model.DailyCategoryTotal
+import app.spendly.core.model.DateRange
+import app.spendly.core.model.Transaction
+import app.spendly.core.model.TransactionId
+import app.spendly.core.model.UserSettings
+import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
+
+interface CategoryRepository {
+    /** All non-deleted categories (archived and merged included), sorted. */
+    fun observeAll(): Flow<List<Category>>
+    suspend fun getAll(): List<Category>
+    suspend fun get(id: CategoryId): Category?
+}
+
+interface TransactionRepository {
+    /** Active (not deleted) expenses with local date >= [since], newest first. */
+    fun observeExpensesSince(since: LocalDate): Flow<List<Transaction>>
+
+    /** Active expenses in [range], newest first. */
+    fun observeExpenses(range: DateRange): Flow<List<Transaction>>
+
+    suspend fun expensesSince(since: LocalDate): List<Transaction>
+    suspend fun get(id: TransactionId): Transaction?
+    fun observe(id: TransactionId): Flow<Transaction?>
+
+    /** Count of all rows including hidden income and tombstones (diagnostics). */
+    suspend fun countAll(): Int
+
+    /** First and last local date of any active expense, or null when empty. */
+    suspend fun expenseDateBounds(): DateRange?
+}
+
+/**
+ * Read side of the summary layer. Backed by the trigger-maintained daily rollup, so every
+ * function is fast regardless of history size. Expenses only (decision U3).
+ */
+interface SummaryRepository {
+    /** Daily per-category totals in [range]. */
+    fun observeDaily(range: DateRange): Flow<List<DailyCategoryTotal>>
+    suspend fun daily(range: DateRange): List<DailyCategoryTotal>
+
+    /** Total per category in [range], largest first. */
+    fun observeByCategory(range: DateRange): Flow<List<CategoryTotal>>
+
+    /** Recomputes the rollup from raw rows; returns the number of rollup rows written. */
+    suspend fun rebuild(): Int
+
+    /** True when the rollup equals a from-scratch recomputation. */
+    suspend fun verify(): Boolean
+}
+
+interface SettingsRepository {
+    val settings: Flow<UserSettings>
+    suspend fun update(transform: (UserSettings) -> UserSettings)
+}
