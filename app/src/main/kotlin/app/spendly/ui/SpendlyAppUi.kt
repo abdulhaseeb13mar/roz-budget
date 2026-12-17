@@ -1,0 +1,189 @@
+package app.spendly.ui
+
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import app.spendly.core.designsystem.icon.SpendlyIcon
+import app.spendly.core.designsystem.theme.SpendlyTheme
+import app.spendly.core.model.TransactionSource
+import app.spendly.core.ui.AddExpenseFab
+import app.spendly.core.ui.AppMessages
+import app.spendly.core.ui.EmptyState
+import app.spendly.feature.entry.EntryRoute
+import app.spendly.feature.home.HomeRoute
+import app.spendly.feature.onboarding.ImportRoute
+import app.spendly.feature.onboarding.WelcomeRoute
+import app.spendly.feature.settings.SettingsRoute
+import app.spendly.navigation.EntryKey
+import app.spendly.navigation.ExploreKey
+import app.spendly.navigation.HomeKey
+import app.spendly.navigation.ImportKey
+import app.spendly.navigation.InsightsKey
+import app.spendly.navigation.SettingsKey
+import app.spendly.navigation.TabKey
+import app.spendly.navigation.WelcomeKey
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+
+private data class Tab(val key: TabKey, val label: String, val icon: String)
+
+private val tabs = listOf(
+    Tab(HomeKey, "Home", "home"),
+    Tab(ExploreKey, "Explore", "query_stats"),
+    Tab(InsightsKey, "Insights", "insights"),
+)
+
+/** Home is always the root; another tab sits on top of it so Back returns Home. */
+private fun NavBackStack<NavKey>.selectTab(tab: TabKey) {
+    clear()
+    add(HomeKey)
+    if (tab != HomeKey) add(tab)
+}
+
+private fun NavBackStack<NavKey>.resetTo(key: NavKey) {
+    clear()
+    add(key)
+}
+
+@Composable
+fun SpendlyAppUi(
+    onboarded: Boolean,
+    messages: AppMessages,
+    appScope: CoroutineScope,
+) {
+    val backStack = rememberNavBackStack(if (onboarded) HomeKey else WelcomeKey)
+    val snackbar = remember { SnackbarHostState() }
+    MessagesToSnackbar(messages, snackbar, appScope)
+
+    val top = backStack.lastOrNull()
+    val onTab = top is TabKey
+    val openEntry: () -> Unit = { backStack.add(EntryKey()) }
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets(0),
+        snackbarHost = { SnackbarHost(snackbar) },
+        floatingActionButton = { if (onTab) AddExpenseFab(onClick = openEntry) },
+        bottomBar = {
+            if (onTab) {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                    tabs.forEach { tab ->
+                        val selected = top == tab.key
+                        NavigationBarItem(
+                            selected = selected,
+                            onClick = { if (!selected) backStack.selectTab(tab.key) },
+                            icon = { SpendlyIcon(tab.icon, contentDescription = null, filled = selected) },
+                            label = { Text(tab.label) },
+                            colors = NavigationBarItemDefaults.colors(indicatorColor = SpendlyTheme.colors.brand.copy(alpha = 0.35f)),
+                        )
+                    }
+                }
+            }
+        },
+    ) { padding ->
+        NavDisplay(
+            backStack = backStack,
+            onBack = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) },
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator(),
+            ),
+            entryProvider = entryProvider {
+                entry<HomeKey> {
+                    HomeRoute(
+                        contentPadding = padding,
+                        onOpenSettings = { backStack.add(SettingsKey) },
+                        onEditExpense = { id -> backStack.add(EntryKey(editId = id)) },
+                    )
+                }
+                entry<ExploreKey> {
+                    ComingSoon(padding, "query_stats", "Explore is coming next", "Filter by any date range and see totals by day, month, quarter or year.")
+                }
+                entry<InsightsKey> {
+                    ComingSoon(padding, "insights", "Insights are on the way", "Trends, top categories and where you could cut back.")
+                }
+                entry<EntryKey> { key ->
+                    EntryRoute(
+                        editId = key.editId,
+                        source = runCatching { TransactionSource.valueOf(key.source) }.getOrDefault(TransactionSource.APP),
+                        onClose = { backStack.remove(key) },
+                    )
+                }
+                entry<SettingsKey> {
+                    SettingsRoute(
+                        onBack = { backStack.remove(SettingsKey) },
+                        onImportWallet = { backStack.add(ImportKey(fromOnboarding = false)) },
+                    )
+                }
+                entry<WelcomeKey> {
+                    WelcomeRoute(
+                        onImport = { backStack.add(ImportKey(fromOnboarding = true)) },
+                        onStarted = { backStack.resetTo(HomeKey) },
+                    )
+                }
+                entry<ImportKey> { key ->
+                    ImportRoute(
+                        onBack = { backStack.remove(key) },
+                        onFinished = { if (key.fromOnboarding) backStack.resetTo(HomeKey) else backStack.remove(key) },
+                    )
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun ComingSoon(padding: androidx.compose.foundation.layout.PaddingValues, icon: String, title: String, body: String) {
+    EmptyState(icon = icon, title = title, body = body, modifier = Modifier.fillMaxSize().padding(padding))
+}
+
+/**
+ * Shows [AppMessages] while the screen is visible. A new message replaces the current one, so
+ * a burst of saves never queues stale snackbars. Actions (Undo) run in the app scope so leaving
+ * the screen cannot cancel them halfway.
+ */
+@Composable
+private fun MessagesToSnackbar(messages: AppMessages, host: SnackbarHostState, appScope: CoroutineScope) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(messages, host, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            messages.messages.collect { message ->
+                host.currentSnackbarData?.dismiss()
+                launch {
+                    val result = host.showSnackbar(
+                        message = message.text,
+                        actionLabel = message.actionLabel,
+                        duration = if (message.actionLabel != null) SnackbarDuration.Long else SnackbarDuration.Short,
+                    )
+                    val action = message.onAction
+                    if (result == SnackbarResult.ActionPerformed && action != null) appScope.launch { action() }
+                }
+            }
+        }
+    }
+}

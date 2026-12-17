@@ -1,6 +1,12 @@
 package app.spendly.feature.settings
 
 import app.spendly.core.domain.AppInfo
+import app.spendly.core.domain.backup.BackupService
+import app.spendly.core.domain.backup.BackupSummary
+import app.spendly.core.domain.backup.ExportedBackup
+import app.spendly.core.domain.backup.RestoreOutcome
+import kotlinx.coroutines.flow.first
+import java.time.Instant
 import app.spendly.core.domain.repository.SummaryRepository
 import app.spendly.core.model.CategoryTotal
 import app.spendly.core.model.DailyCategoryTotal
@@ -36,8 +42,24 @@ class SettingsViewModelTest {
 
     private val repo = FakeSettingsRepository()
     private val messages = AppMessages()
+    private class FakeBackups : BackupService {
+        override suspend fun exportForSharing() =
+            ExportedBackup("content://x/spendly-backup.spendly", "spendly-backup.spendly", 10, BackupSummary(Instant.EPOCH, "0.1.0", 3, 42))
+        override suspend fun previousInstallSnapshot(): BackupSummary? = null
+        override suspend fun restorePreviousInstall(): RestoreOutcome = error("unused")
+    }
+
     private fun vm(summaries: SummaryRepository = FakeSummaries(true)) =
-        SettingsViewModel(repo, summaries, FakeLedger(), messages, AppInfo("0.1.0", 1, true, "app.spendly.dev"))
+        SettingsViewModel(repo, summaries, FakeLedger(), messages, FakeBackups(), AppInfo("0.1.0", 1, true, "app.spendly.dev"))
+
+    @Test fun exportOpensShareSheetOnce() = runTest(main.dispatcher) {
+        val vm = vm()
+        vm.exportBackup()
+        val request = vm.shareRequests.first()
+        assertThat(request.fileName).isEqualTo("spendly-backup.spendly")
+        assertThat(request.description).isEqualTo("42 records")
+        assertThat(vm.exportRunning.value).isFalse()
+    }
 
     @Test fun editsAreValidatedAndPersisted() = runTest(main.dispatcher) {
         val vm = vm()

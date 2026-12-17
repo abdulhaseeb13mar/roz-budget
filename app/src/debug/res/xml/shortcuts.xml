@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_add"
+        android:shortcutId="add_expense"
+        android:shortcutLongLabel="@string/shortcut_add_long"
+        android:shortcutShortLabel="@string/shortcut_add_short">
+        <intent
+            android:action="app.spendly.action.ADD_EXPENSE"
+            android:targetClass="app.spendly.QuickAddActivity"
+            android:targetPackage="app.spendly.dev">
+            <extra android:name="source" android:value="SHORTCUT" />
+        </intent>
+    </shortcut>
+</shortcuts>

@@ -19,4 +19,10 @@ interface ImportBatchDao {
 
     @Query("SELECT * FROM import_batch ORDER BY started_at DESC")
     suspend fun all(): List<ImportBatchEntity>
+
+    @Insert
+    suspend fun insertAll(batches: List<ImportBatchEntity>)
+
+    @Query("DELETE FROM import_batch")
+    suspend fun deleteAll()
 }

@@ -1,5 +1,8 @@
 package app.spendly.feature.settings
 
+import android.content.ClipData
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,6 +30,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,6 +38,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -55,16 +60,31 @@ import java.util.Locale
 fun SettingsRoute(
     onBack: () -> Unit,
     onImportWallet: () -> Unit,
-    onBackupExport: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val checking by viewModel.healthCheckRunning.collectAsStateWithLifecycle()
+    val exporting by viewModel.exportRunning.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    LaunchedEffect(viewModel) {
+        viewModel.shareRequests.collect { request ->
+            val send = Intent(Intent.ACTION_SEND).apply {
+                type = "application/octet-stream"
+                putExtra(Intent.EXTRA_STREAM, Uri.parse(request.uri))
+                putExtra(Intent.EXTRA_SUBJECT, request.fileName)
+                putExtra(Intent.EXTRA_TEXT, "Spendly backup · ${request.description}")
+                clipData = ClipData.newRawUri(request.fileName, Uri.parse(request.uri))
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(Intent.createChooser(send, "Save or send backup"))
+        }
+    }
     settings?.let {
         SettingsScreen(
             settings = it,
             appInfo = viewModel.appInfo,
             healthCheckRunning = checking,
+            exportRunning = exporting,
             actions = SettingsActions(
                 onBack = onBack,
                 onTheme = viewModel::setTheme,
@@ -77,7 +97,7 @@ fun SettingsRoute(
                 onMonthStart = viewModel::setMonthStartDay,
                 onYearStart = viewModel::setYearStartMonth,
                 onImportWallet = onImportWallet,
-                onBackupExport = onBackupExport,
+                onBackupExport = viewModel::exportBackup,
                 onHealthCheck = viewModel::runHealthCheck,
             ),
         )
@@ -125,6 +145,7 @@ fun SettingsScreen(
     appInfo: AppInfo,
     healthCheckRunning: Boolean,
     actions: SettingsActions,
+    exportRunning: Boolean = false,
 ) {
     var dialog by rememberSaveable { mutableStateOf<Dialog?>(null) }
     val config = settings.periodConfig
@@ -167,7 +188,7 @@ fun SettingsScreen(
 
             item { SectionHeader("Data") }
             item { Item("upload_file", "Import from Wallet", "Bring in a Wallet CSV export. Safe to repeat.", onClick = actions.onImportWallet) }
-            item { Item("share", "Export backup file", "Save or send a copy of all your data", onClick = actions.onBackupExport) }
+            item { Item("share", "Export backup file", if (exportRunning) "Preparing…" else "Save or send a copy of all your data", onClick = actions.onBackupExport) }
             item {
                 Item("health_and_safety", "Data health check", if (healthCheckRunning) "Checking…" else "Verify that all totals match your records") {
                     actions.onHealthCheck()

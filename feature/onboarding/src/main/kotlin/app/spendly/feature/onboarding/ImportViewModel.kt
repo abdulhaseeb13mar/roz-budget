@@ -95,6 +95,8 @@ class ImportViewModel @Inject constructor(
         val done = mutable.value as? ImportUiState.Done ?: return
         viewModelScope.launch {
             service.undo(done.outcome.batchId)
+            // Undoing the only import can leave no categories at all; never leave the user without any.
+            seeder.seedDefaultsIfEmpty()
             mutable.value = done.copy(undone = true)
         }
     }
@@ -102,15 +104,6 @@ class ImportViewModel @Inject constructor(
     fun reset() {
         preview = null
         mutable.value = ImportUiState.Idle
-    }
-
-    /** "Start fresh": starter categories, then straight into the app. */
-    fun startFresh(onDone: () -> Unit) {
-        viewModelScope.launch {
-            seeder.seedDefaultsIfEmpty()
-            settings.update { it.copy(onboardingCompleted = true) }
-            onDone()
-        }
     }
 
     internal companion object {

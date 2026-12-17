@@ -28,6 +28,12 @@ interface CategoryDao {
     @Query("SELECT COUNT(*) FROM category WHERE deleted_at IS NULL")
     suspend fun countActive(): Int
 
+    @Query("SELECT COUNT(*) FROM category")
+    suspend fun countAll(): Int
+
+    @Query("DELETE FROM category")
+    suspend fun deleteAll()
+
     @Insert
     suspend fun insert(category: CategoryEntity)
 

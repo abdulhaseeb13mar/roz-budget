@@ -84,12 +84,12 @@ class ImportViewModelTest {
         assertThat(service.imported).isEqualTo(0)
     }
 
-    @Test fun startFreshSeedsAndCompletesOnboarding() = runTest(main.dispatcher) {
+    @Test fun undoNeverLeavesTheUserWithoutCategories() = runTest(main.dispatcher) {
         val seeder = FakeSeeder()
-        var done = false
-        ImportViewModel(FakeService(null), seeder, settings).startFresh { done = true }
+        val vm = ImportViewModel(FakeService(ImportPreview("wallet.csv", "abc", plan, 0)), seeder, settings)
+        vm.onFilePicked("content://x")
+        vm.onImport()
+        vm.onUndo()
         assertThat(seeder.calls).isEqualTo(1)
-        assertThat(done).isTrue()
-        assertThat(settings.state.value.onboardingCompleted).isTrue()
     }
 }

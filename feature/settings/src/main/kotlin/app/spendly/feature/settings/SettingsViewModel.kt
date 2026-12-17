@@ -3,6 +3,7 @@ package app.spendly.feature.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.spendly.core.domain.AppInfo
+import app.spendly.core.domain.backup.BackupService
 import app.spendly.core.domain.repository.SettingsRepository
 import app.spendly.core.domain.repository.SummaryRepository
 import app.spendly.core.domain.repository.TransactionRepository
@@ -13,7 +14,10 @@ import app.spendly.core.model.UserSettings
 import app.spendly.core.ui.AppMessages
 import app.spendly.core.ui.UserMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,17 +27,42 @@ import java.time.DayOfWeek
 import java.time.Month
 import javax.inject.Inject
 
+data class ShareRequest(val uri: String, val fileName: String, val description: String)
+
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val repository: SettingsRepository,
     private val summaries: SummaryRepository,
     private val transactions: TransactionRepository,
     private val messages: AppMessages,
+    private val backups: BackupService,
     val appInfo: AppInfo,
 ) : ViewModel() {
 
     val settings: StateFlow<UserSettings?> = repository.settings
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private val shares = Channel<ShareRequest>(Channel.BUFFERED)
+    /** One-shot: open the share sheet for an exported backup. */
+    val shareRequests: Flow<ShareRequest> = shares.receiveAsFlow()
+
+    private val exporting = MutableStateFlow(false)
+    val exportRunning: StateFlow<Boolean> = exporting.asStateFlow()
+
+    fun exportBackup() {
+        if (exporting.value) return
+        exporting.value = true
+        viewModelScope.launch {
+            try {
+                val exported = backups.exportForSharing()
+                shares.send(ShareRequest(exported.shareUri, exported.fileName, "${exported.summary.transactions} records"))
+            } catch (e: Exception) {
+                messages.post(UserMessage("Couldn't create the backup: ${e.message}"))
+            } finally {
+                exporting.value = false
+            }
+        }
+    }
 
     private val checking = MutableStateFlow(false)
     val healthCheckRunning: StateFlow<Boolean> = checking.asStateFlow()

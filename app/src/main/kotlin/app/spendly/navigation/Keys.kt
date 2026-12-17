@@ -1,0 +1,21 @@
+package app.spendly.navigation
+
+import androidx.navigation3.runtime.NavKey
+import kotlinx.serialization.Serializable
+
+/** Top-level destinations shown in the bottom bar. */
+sealed interface TabKey : NavKey
+
+@Serializable data object HomeKey : TabKey
+@Serializable data object ExploreKey : TabKey
+@Serializable data object InsightsKey : TabKey
+
+@Serializable data object SettingsKey : NavKey
+
+/** Add (editId == null) or edit an expense. [source] is a TransactionSource name. */
+@Serializable data class EntryKey(val editId: String? = null, val source: String = "APP") : NavKey
+
+@Serializable data object WelcomeKey : NavKey
+
+/** Wallet import; [fromOnboarding] decides where "Open Spendly" leads. */
+@Serializable data class ImportKey(val fromOnboarding: Boolean) : NavKey

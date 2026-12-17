@@ -43,6 +43,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.spendly.core.designsystem.icon.SpendlyIcon
 import app.spendly.core.designsystem.theme.SpendlyTheme
 
+private fun Int.grouped(): String = "%,d".format(java.util.Locale.ENGLISH, this)
+
 /** Mime types a Wallet CSV may arrive with, depending on where it was saved. */
 private val CSV_TYPES = arrayOf(
     "text/csv", "text/comma-separated-values", "text/plain", "text/*",
@@ -50,12 +52,23 @@ private val CSV_TYPES = arrayOf(
 )
 
 @Composable
-fun WelcomeRoute(onImport: () -> Unit, onStarted: () -> Unit, viewModel: ImportViewModel = hiltViewModel()) {
-    WelcomeScreen(onImport = onImport, onStartFresh = { viewModel.startFresh(onStarted) })
+fun WelcomeRoute(onImport: () -> Unit, onStarted: () -> Unit, viewModel: WelcomeViewModel = hiltViewModel()) {
+    val offer by viewModel.deviceBackup.collectAsStateWithLifecycle()
+    WelcomeScreen(
+        offer = offer,
+        onImport = onImport,
+        onStartFresh = { viewModel.startFresh(onStarted) },
+        onRestore = { viewModel.restore(onStarted) },
+    )
 }
 
 @Composable
-fun WelcomeScreen(onImport: () -> Unit, onStartFresh: () -> Unit) {
+fun WelcomeScreen(
+    onImport: () -> Unit,
+    onStartFresh: () -> Unit,
+    offer: DeviceBackupOffer = DeviceBackupOffer.None,
+    onRestore: () -> Unit = {},
+) {
     Column(
         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).systemBarsPadding().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -74,6 +87,10 @@ fun WelcomeScreen(onImport: () -> Unit, onStartFresh: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.weight(1f))
+        when (offer) {
+            DeviceBackupOffer.None -> Unit
+            is DeviceBackupOffer.Available, is DeviceBackupOffer.Failed, DeviceBackupOffer.Restoring -> RestoreCard(offer, onRestore)
+        }
         Button(
             onClick = onImport,
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
@@ -89,6 +106,33 @@ fun WelcomeScreen(onImport: () -> Unit, onStartFresh: () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.Center,
         )
+    }
+}
+
+@Composable
+private fun RestoreCard(offer: DeviceBackupOffer, onRestore: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.secondaryContainer).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SpendlyIcon("cloud_done", contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Text("  Welcome back", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
+        }
+        when (offer) {
+            is DeviceBackupOffer.Available -> Text(
+                "Android kept a copy of your Spendly data. ${offer.description}.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+            is DeviceBackupOffer.Failed -> Text(offer.message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+            else -> Unit
+        }
+        if (offer == DeviceBackupOffer.Restoring) {
+            Busy("Restoring…")
+        } else if (offer is DeviceBackupOffer.Available) {
+            PrimaryButton("Restore my data", onClick = onRestore)
+        }
     }
 }
 
@@ -175,11 +219,11 @@ private fun Busy(label: String) {
 private fun Preview(m: PreviewModel, onImport: () -> Unit, onPick: () -> Unit) {
     Fact("File", m.fileName)
     Fact("Times read as", m.timeZone)
-    Fact("Records", "${m.rows} · ${m.dateRange}")
-    Fact("Expenses", "${m.expenses} · ${m.expenseTotal}")
+    Fact("Records", "${m.rows.grouped()} · ${m.dateRange}")
+    Fact("Expenses", "${m.expenses.grouped()} · ${m.expenseTotal}")
     if (m.hiddenIncome > 0) Fact("Income records", "${m.hiddenIncome} (stored, hidden: Spendly tracks expenses)")
     Fact("Categories", "${m.groups.size} groups, ${m.categoryCount} categories")
-    if (m.alreadyPresent > 0) Fact("Already in Spendly", "${m.alreadyPresent} (skipped) · ${m.newRows} new")
+    if (m.alreadyPresent > 0) Fact("Already in Spendly", "${m.alreadyPresent.grouped()} (skipped) · ${m.newRows.grouped()} new")
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -193,7 +237,7 @@ private fun Preview(m: PreviewModel, onImport: () -> Unit, onPick: () -> Unit) {
         Text("${m.warningCount} rows will be skipped", style = MaterialTheme.typography.titleSmall, color = SpendlyTheme.colors.warning)
         m.warnings.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
     }
-    PrimaryButton(if (m.newRows > 0) "Import ${m.newRows} records" else "Nothing new to import", enabled = m.newRows > 0, onClick = onImport)
+    PrimaryButton(if (m.newRows > 0) "Import ${m.newRows.grouped()} records" else "Nothing new to import", enabled = m.newRows > 0, onClick = onImport)
     TextButton(onClick = onPick, modifier = Modifier.fillMaxWidth()) { Text("Choose a different file") }
 }
 
@@ -210,12 +254,12 @@ private fun Done(state: ImportUiState.Done, onUndo: () -> Unit, onFinished: () -
                 tint = if (o.fullyVerified) SpendlyTheme.colors.success else SpendlyTheme.colors.warning,
             )
             Text(
-                if (o.fullyVerified) "  All ${o.total} records verified" else "  ${o.verified} of ${o.total} records verified",
+                if (o.fullyVerified) "  All ${o.total.grouped()} records verified" else "  ${o.verified.grouped()} of ${o.total.grouped()} records verified",
                 style = MaterialTheme.typography.titleMedium,
             )
         }
-        Fact("Added", "${o.inserted} records, ${o.categoriesCreated} categories")
-        if (o.alreadyPresent > 0) Fact("Already present", "${o.alreadyPresent}")
+        Fact("Added", "${o.inserted.grouped()} records, ${o.categoriesCreated} categories")
+        if (o.alreadyPresent > 0) Fact("Already present", o.alreadyPresent.grouped())
         o.problems.take(10).forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
     }
     PrimaryButton("Open Spendly", onClick = onFinished)

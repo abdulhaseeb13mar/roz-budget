@@ -1,7 +1,68 @@
 package app.spendly
 
+import android.app.Activity
 import android.app.Application
+import android.os.Bundle
+import android.os.StrictMode
+import android.widget.Toast
+import app.spendly.core.backup.DeviceSnapshotWriter
+import app.spendly.core.domain.di.ApplicationScope
+import app.spendly.core.ui.AppMessages
 import dagger.hilt.android.HiltAndroidApp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import javax.inject.Inject
 
 @HiltAndroidApp
-class SpendlyApp : Application()
+class SpendlyApp : Application() {
+    @Inject lateinit var messages: AppMessages
+    @Inject @ApplicationScope lateinit var appScope: CoroutineScope
+    @Inject lateinit var snapshotWriter: dagger.Lazy<DeviceSnapshotWriter>
+
+    /** MainActivity instances currently started: they show messages as snackbars themselves. */
+    private var visibleMain = 0
+
+    override fun onCreate() {
+        if (BuildConfig.DEBUG) enableStrictMode()
+        super.onCreate()
+        registerActivityLifecycleCallbacks(MainVisibility())
+        // Off the main thread: sets aside a restored snapshot on a fresh install, else refreshes it.
+        appScope.launch(Dispatchers.IO) { snapshotWriter.get().onAppStart() }
+        // Messages posted while no snackbar can show them (e.g. Quick add just finished) become toasts.
+        appScope.launch {
+            messages.messages.collect { message ->
+                withContext(Dispatchers.Main) {
+                    if (visibleMain == 0) Toast.makeText(this@SpendlyApp, message.text, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    private fun enableStrictMode() {
+        StrictMode.setThreadPolicy(StrictMode.ThreadPolicy.Builder().detectAll().penaltyLog().build())
+        StrictMode.setVmPolicy(
+            StrictMode.VmPolicy.Builder()
+                .detectLeakedClosableObjects()
+                .detectLeakedSqlLiteObjects()
+                .detectActivityLeaks()
+                .penaltyLog()
+                .build(),
+        )
+    }
+
+    private inner class MainVisibility : ActivityLifecycleCallbacks {
+        override fun onActivityStarted(activity: Activity) {
+            if (activity is MainActivity) visibleMain++
+        }
+        override fun onActivityStopped(activity: Activity) {
+            if (activity is MainActivity) visibleMain--
+        }
+        override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+        override fun onActivityResumed(activity: Activity) = Unit
+        override fun onActivityPaused(activity: Activity) = Unit
+        override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+        override fun onActivityDestroyed(activity: Activity) = Unit
+    }
+}
