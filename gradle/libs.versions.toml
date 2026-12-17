@@ -149,4 +149,5 @@ spendly-android-compose = { id = "spendly.android.compose" }
 spendly-android-feature = { id = "spendly.android.feature" }
 spendly-hilt = { id = "spendly.hilt" }
 spendly-room = { id = "spendly.android.room" }
+spendly-android-test = { id = "spendly.android.test" }
 spendly-jvm-library = { id = "spendly.jvm.library" }

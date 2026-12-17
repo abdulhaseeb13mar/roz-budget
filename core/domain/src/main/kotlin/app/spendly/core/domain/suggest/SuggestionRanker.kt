@@ -9,11 +9,7 @@ import kotlin.math.abs
 import kotlin.math.min
 
 /** One past expense, reduced to what the ranker needs. */
-data class UsageSample(
-    val categoryId: CategoryId,
-    val at: LocalDateTime,
-    val amountMinor: Long,
-)
+data class UsageSample(val categoryId: CategoryId, val at: LocalDateTime, val amountMinor: Long)
 
 /**
  * Ranks categories for the Add screen's suggestion chips, and finds a category's usual amounts.
@@ -28,13 +24,7 @@ object SuggestionRanker {
     private const val CONTEXT_DAYS = 180L
     private const val FREQUENCY_DAYS = 90L
 
-    fun rank(
-        history: List<UsageSample>,
-        now: LocalDateTime,
-        config: PeriodConfig,
-        eligible: Set<CategoryId>,
-        limit: Int = 8,
-    ): List<CategoryId> {
+    fun rank(history: List<UsageSample>, now: LocalDateTime, config: PeriodConfig, eligible: Set<CategoryId>, limit: Int = 8): List<CategoryId> {
         if (eligible.isEmpty()) return emptyList()
         val nowIsWeekend = config.isWeekend(now.toLocalDate())
         val scores = HashMap<CategoryId, Double>()

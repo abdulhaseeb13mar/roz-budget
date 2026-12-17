@@ -80,8 +80,7 @@ object WalletImportPlanner {
         val issues = ArrayList<RowIssue>()
         val occurrences = HashMap<String, Int>()
 
-        fun groupCategory(group: WalletCatalog.Group): PlannedCategory =
-            categories.getOrPut(groupId(group)) { groupCategoryFor(group) }
+        fun groupCategory(group: WalletCatalog.Group): PlannedCategory = categories.getOrPut(groupId(group)) { groupCategoryFor(group) }
 
         for (row in rows.drop(1)) {
             fun f(name: String): String = col[name]?.let { row.fields.getOrNull(it) }?.trim().orEmpty()
@@ -110,7 +109,9 @@ object WalletImportPlanner {
             }
             val type = when (f("type").lowercase()) {
                 "expenses", "expense" -> TransactionType.EXPENSE
+
                 "income" -> TransactionType.INCOME
+
                 else -> {
                     issues += RowIssue(line, "unknown type \"${f("type")}\"")
                     continue
@@ -192,6 +193,5 @@ object WalletImportPlanner {
         )
     }
 
-    fun groupId(group: WalletCatalog.Group): String =
-        Uuids.v5(Uuids.SPENDLY_NAMESPACE, "wallet-group|${if (group.number == 0) "other" else group.number}")
+    fun groupId(group: WalletCatalog.Group): String = Uuids.v5(Uuids.SPENDLY_NAMESPACE, "wallet-group|${if (group.number == 0) "other" else group.number}")
 }

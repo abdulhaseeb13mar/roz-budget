@@ -18,7 +18,10 @@ class DelimitedParserTest {
     @Test fun quotedFieldsWithDelimitersQuotesAndNewlines() {
         val rows = DelimitedParser.parse("note;x\n\"a;b\";\"say \"\"hi\"\"\"\n\"line1\nline2\";z\nlast;row", ';')
         assertThat(rows.map { it.fields }).containsExactly(
-            listOf("note", "x"), listOf("a;b", "say \"hi\""), listOf("line1\nline2", "z"), listOf("last", "row"),
+            listOf("note", "x"),
+            listOf("a;b", "say \"hi\""),
+            listOf("line1\nline2", "z"),
+            listOf("last", "row"),
         ).inOrder()
         assertThat(rows.map { it.line }).containsExactly(1, 2, 3, 5).inOrder()
     }

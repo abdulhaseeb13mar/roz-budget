@@ -22,8 +22,7 @@ object WalletCatalog {
 
     val other = Group(0, "Other", "category", "cat_slate")
 
-    fun groupFor(envelopeId: Int?): Group =
-        envelopeId?.let { env -> groups.firstOrNull { it.number == env / 1000 } } ?: other
+    fun groupFor(envelopeId: Int?): Group = envelopeId?.let { env -> groups.firstOrNull { it.number == env / 1000 } } ?: other
 
     /** Icon per known Wallet category name (lower-case). Unknown names get [DEFAULT_ICON]. */
     private val icons: Map<String, String> = mapOf(
@@ -55,7 +54,9 @@ object WalletCatalog {
 
     const val DEFAULT_ICON = "category"
 
-    fun iconFor(categoryName: String, group: Group): String =
-        if (categoryName.equals(group.name, ignoreCase = true)) group.icon
-        else icons[categoryName.trim().lowercase()] ?: DEFAULT_ICON
+    fun iconFor(categoryName: String, group: Group): String = if (categoryName.equals(group.name, ignoreCase = true)) {
+        group.icon
+    } else {
+        icons[categoryName.trim().lowercase()] ?: DEFAULT_ICON
+    }
 }

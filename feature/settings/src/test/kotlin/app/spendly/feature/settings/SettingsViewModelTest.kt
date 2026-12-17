@@ -5,8 +5,6 @@ import app.spendly.core.domain.backup.BackupService
 import app.spendly.core.domain.backup.BackupSummary
 import app.spendly.core.domain.backup.ExportedBackup
 import app.spendly.core.domain.backup.RestoreOutcome
-import kotlinx.coroutines.flow.first
-import java.time.Instant
 import app.spendly.core.domain.repository.SummaryRepository
 import app.spendly.core.model.CategoryTotal
 import app.spendly.core.model.DailyCategoryTotal
@@ -21,11 +19,13 @@ import app.spendly.core.ui.UserMessage
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
 import java.time.DayOfWeek
+import java.time.Instant
 import java.time.Month
 
 class SettingsViewModelTest {
@@ -36,7 +36,11 @@ class SettingsViewModelTest {
         override fun observeDaily(range: DateRange): Flow<List<DailyCategoryTotal>> = emptyFlow()
         override suspend fun daily(range: DateRange): List<DailyCategoryTotal> = emptyList()
         override fun observeByCategory(range: DateRange): Flow<List<CategoryTotal>> = emptyFlow()
-        override suspend fun rebuild(): Int { rebuilds++; healthy = true; return 0 }
+        override suspend fun rebuild(): Int {
+            rebuilds++
+            healthy = true
+            return 0
+        }
         override suspend fun verify(): Boolean = healthy
     }
 

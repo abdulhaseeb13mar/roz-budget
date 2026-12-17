@@ -3,7 +3,12 @@ plugins {
     alias(libs.plugins.spendly.android.compose)
     alias(libs.plugins.spendly.hilt)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.baselineprofile)
 }
+
+// Release signing comes from ~/.gradle/gradle.properties (never the repo). Without it, release
+// builds are unsigned, which is fine for CI and tests.
+val releaseStoreFile: String? = providers.gradleProperty("spendly.release.storeFile").orNull
 
 android {
     namespace = "app.spendly"
@@ -16,6 +21,16 @@ android {
         buildConfig = true
         resValues = true
     }
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = file(releaseStoreFile)
+                storePassword = providers.gradleProperty("spendly.release.storePassword").get()
+                keyAlias = providers.gradleProperty("spendly.release.keyAlias").get()
+                keyPassword = providers.gradleProperty("spendly.release.keyPassword").get()
+            }
+        }
+    }
     buildTypes {
         debug {
             applicationIdSuffix = ".dev"
@@ -27,8 +42,35 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             resValue("string", "app_name", "Spendly")
+            signingConfig = signingConfigs.findByName("release")
+        }
+        // Used by :benchmark. Declared here (the baselineprofile plugin would otherwise create them
+        // with the release id) so a benchmark install can never replace the real app on a phone.
+        create("benchmarkRelease") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".bench"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+            resValue("string", "app_name", "Spendly Bench")
+        }
+        create("nonMinifiedRelease") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".bench"
+            isMinifyEnabled = false
+            isShrinkResources = false
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+            resValue("string", "app_name", "Spendly Bench")
         }
     }
+}
+
+baselineProfile {
+    // Generated on demand (scripts/baseline-profile.sh), kept in src/main and committed.
+    automaticGenerationDuringBuild = false
+    saveInSrc = true
+    mergeIntoMain = true // one profile for release and the benchmark build
+    dexLayoutOptimization = true
 }
 
 dependencies {
@@ -54,4 +96,5 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.profileinstaller)
     implementation(libs.androidx.tracing)
+    baselineProfile(projects.benchmark)
 }

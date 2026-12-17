@@ -50,6 +50,10 @@ gradlePlugin {
             id = "spendly.android.room"
             implementationClass = "AndroidRoomConventionPlugin"
         }
+        register("androidTest") {
+            id = "spendly.android.test"
+            implementationClass = "AndroidTestConventionPlugin"
+        }
         register("jvmLibrary") {
             id = "spendly.jvm.library"
             implementationClass = "JvmLibraryConventionPlugin"

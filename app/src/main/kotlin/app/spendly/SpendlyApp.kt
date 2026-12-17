@@ -18,7 +18,10 @@ import javax.inject.Inject
 @HiltAndroidApp
 class SpendlyApp : Application() {
     @Inject lateinit var messages: AppMessages
-    @Inject @ApplicationScope lateinit var appScope: CoroutineScope
+
+    @Inject @ApplicationScope
+    lateinit var appScope: CoroutineScope
+
     @Inject lateinit var snapshotWriter: dagger.Lazy<DeviceSnapshotWriter>
 
     /** MainActivity instances currently started: they show messages as snackbars themselves. */

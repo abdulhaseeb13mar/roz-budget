@@ -134,7 +134,9 @@ class LedgerWriterTest {
         writer.restore(id)
         assertThat(txRepo.get(id)!!.isDeleted).isFalse()
         assertThat(listener.events).containsExactly(
-            ChangeReason.EXPENSE_ADDED, ChangeReason.EXPENSE_DELETED, ChangeReason.EXPENSE_RESTORED,
+            ChangeReason.EXPENSE_ADDED,
+            ChangeReason.EXPENSE_DELETED,
+            ChangeReason.EXPENSE_RESTORED,
         ).inOrder()
         assertThat(runCatching { writer.delete(TransactionId("missing")) }.exceptionOrNull()).isInstanceOf(LedgerError.NotFound::class.java)
     }

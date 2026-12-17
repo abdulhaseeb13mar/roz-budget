@@ -1,6 +1,5 @@
 package app.spendly.core.database
 
-
 /**
  * Database objects Room does not manage: the triggers that keep `daily_summary` exact, and
  * calendar views for ad-hoc SQL (and later the AI assistant).
@@ -120,7 +119,12 @@ object SchemaExtras {
 
     val triggerNames = listOf("trg_tx_insert", "trg_tx_update_remove_old", "trg_tx_update_add_new", "trg_tx_delete")
     val viewNames = listOf(
-        "v_daily_expense", "v_monthly_expense", "v_quarterly_expense", "v_yearly_expense", "v_weekday_expense", "v_expense",
+        "v_daily_expense",
+        "v_monthly_expense",
+        "v_quarterly_expense",
+        "v_yearly_expense",
+        "v_weekday_expense",
+        "v_expense",
     )
 
     /** Names used by earlier versions; dropped on upgrade. */

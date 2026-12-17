@@ -92,14 +92,7 @@ fun Keypad(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun RowScope.Key(
-    label: String,
-    description: String,
-    height: Dp,
-    enabled: Boolean = true,
-    onLongClick: (() -> Unit)? = null,
-    onClick: () -> Unit,
-) {
+private fun RowScope.Key(label: String, description: String, height: Dp, enabled: Boolean = true, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .weight(1f)
@@ -153,4 +146,3 @@ private fun SaveKey(label: String, enabled: Boolean, height: Dp, onClick: () -> 
 @OptIn(ExperimentalFoundationApi::class)
 private fun Modifier.combinedClickableCompat(enabled: Boolean, onClick: () -> Unit) =
     this.combinedClickable(enabled = enabled, role = Role.Button, onClick = onClick)
-

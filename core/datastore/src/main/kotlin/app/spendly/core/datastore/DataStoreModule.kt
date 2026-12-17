@@ -28,11 +28,10 @@ abstract class DataStoreModule {
         const val SETTINGS_FILE = "settings"
 
         @Provides @Singleton
-        fun preferences(@ApplicationContext context: Context): DataStore<Preferences> =
-            PreferenceDataStoreFactory.create(
-                corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
-                scope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
-                produceFile = { context.preferencesDataStoreFile(SETTINGS_FILE) },
-            )
+        fun preferences(@ApplicationContext context: Context): DataStore<Preferences> = PreferenceDataStoreFactory.create(
+            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+            scope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
+            produceFile = { context.preferencesDataStoreFile(SETTINGS_FILE) },
+        )
     }
 }

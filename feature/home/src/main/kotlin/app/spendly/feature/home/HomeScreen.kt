@@ -1,5 +1,6 @@
 package app.spendly.feature.home
 
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,13 +49,10 @@ import app.spendly.core.ui.TransactionRow
 import app.spendly.core.ui.TransactionRowModel
 
 @Composable
-fun HomeRoute(
-    contentPadding: PaddingValues,
-    onOpenSettings: () -> Unit,
-    onEditExpense: (String) -> Unit,
-    viewModel: HomeViewModel = hiltViewModel(),
-) {
+fun HomeRoute(contentPadding: PaddingValues, onOpenSettings: () -> Unit, onEditExpense: (String) -> Unit, viewModel: HomeViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // "Fully drawn" = this month's data is on screen; startup benchmarks measure TTFD from it.
+    ReportDrawnWhen { !state.loading }
     HomeScreen(
         state = state,
         contentPadding = contentPadding,
@@ -78,8 +76,9 @@ fun HomeScreen(
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onCurrent: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Column(Modifier.fillMaxSize()) {
+    Column(modifier.fillMaxSize()) {
         TopAppBar(
             title = { Text("Spendly") },
             actions = {
@@ -118,12 +117,7 @@ fun HomeScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SwipeToDeleteRow(
-    row: TransactionRowModel,
-    state: HomeUiState,
-    onEditExpense: (String) -> Unit,
-    onDelete: (String) -> Unit,
-) {
+private fun SwipeToDeleteRow(row: TransactionRowModel, state: HomeUiState, onEditExpense: (String) -> Unit, onDelete: (String) -> Unit) {
     val dismissState = rememberSwipeToDismissBoxState()
     SwipeToDismissBox(
         state = dismissState,

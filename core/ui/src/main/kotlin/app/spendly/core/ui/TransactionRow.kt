@@ -32,12 +32,7 @@ data class TransactionRowModel(
 )
 
 @Composable
-fun TransactionRow(
-    model: TransactionRowModel,
-    format: MoneyFormat,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun TransactionRow(model: TransactionRowModel, format: MoneyFormat, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()

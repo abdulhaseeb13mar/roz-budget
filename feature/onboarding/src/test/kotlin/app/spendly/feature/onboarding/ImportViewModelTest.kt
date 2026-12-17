@@ -36,12 +36,17 @@ class ImportViewModelTest {
             imported++
             return ImportOutcome("b1", preview.newRows, 0, 3, preview.plan.transactions.size, preview.plan.transactions.size, emptyList())
         }
-        override suspend fun undo(batchId: String) { undone = batchId }
+        override suspend fun undo(batchId: String) {
+            undone = batchId
+        }
     }
 
     private class FakeSeeder : CategorySeeder {
         var calls = 0
-        override suspend fun seedDefaultsIfEmpty(): Int { calls++; return 47 }
+        override suspend fun seedDefaultsIfEmpty(): Int {
+            calls++
+            return 47
+        }
     }
 
     private val settings = FakeSettingsRepository()

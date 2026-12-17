@@ -26,8 +26,7 @@ object PeriodMath {
     // ---- Month periods -------------------------------------------------------------------
 
     /** First day of the month period labelled with [yearMonth]. */
-    fun monthPeriodStartOf(yearMonth: YearMonth, config: PeriodConfig): LocalDate =
-        yearMonth.atDay(minOf(config.monthStartDay, yearMonth.lengthOfMonth()))
+    fun monthPeriodStartOf(yearMonth: YearMonth, config: PeriodConfig): LocalDate = yearMonth.atDay(minOf(config.monthStartDay, yearMonth.lengthOfMonth()))
 
     /** The label month (YearMonth of its start day) of the month period containing [date]. */
     fun monthLabelOf(date: LocalDate, config: PeriodConfig): YearMonth {
@@ -35,47 +34,49 @@ object PeriodMath {
         return if (date.isBefore(monthPeriodStartOf(ym, config))) ym.minusMonths(1) else ym
     }
 
-    fun monthRangeOf(label: YearMonth, config: PeriodConfig): DateRange =
-        DateRange(
-            monthPeriodStartOf(label, config),
-            monthPeriodStartOf(label.plusMonths(1), config).minusDays(1),
-        )
+    fun monthRangeOf(label: YearMonth, config: PeriodConfig): DateRange = DateRange(
+        monthPeriodStartOf(label, config),
+        monthPeriodStartOf(label.plusMonths(1), config).minusDays(1),
+    )
 
     // ---- Bucketing -----------------------------------------------------------------------
 
     /** The full period of [granularity] that contains [date]. For WEEKEND it is the whole week. */
-    fun periodOf(date: LocalDate, granularity: Granularity, config: PeriodConfig): DateRange =
-        when (granularity) {
-            Granularity.DAY -> DateRange.single(date)
-            Granularity.WEEK -> {
-                val offset = (date.dayOfWeek.value - config.weekStart.value + 7) % 7
-                val start = date.minusDays(offset.toLong())
-                DateRange(start, start.plusDays(6))
-            }
-            Granularity.WEEKEND -> weekendRunOf(date, config)
-            Granularity.MONTH -> monthRangeOf(monthLabelOf(date, config), config)
-            Granularity.QUARTER -> {
-                val label = monthLabelOf(date, config)
-                val offset = monthOffsetInYear(label, config)
-                val first = label.minusMonths((offset % 3).toLong())
-                DateRange(
-                    monthPeriodStartOf(first, config),
-                    monthPeriodStartOf(first.plusMonths(3), config).minusDays(1),
-                )
-            }
-            Granularity.YEAR -> {
-                val label = monthLabelOf(date, config)
-                val first = label.minusMonths(monthOffsetInYear(label, config).toLong())
-                DateRange(
-                    monthPeriodStartOf(first, config),
-                    monthPeriodStartOf(first.plusMonths(12), config).minusDays(1),
-                )
-            }
+    fun periodOf(date: LocalDate, granularity: Granularity, config: PeriodConfig): DateRange = when (granularity) {
+        Granularity.DAY -> DateRange.single(date)
+
+        Granularity.WEEK -> {
+            val offset = (date.dayOfWeek.value - config.weekStart.value + 7) % 7
+            val start = date.minusDays(offset.toLong())
+            DateRange(start, start.plusDays(6))
         }
 
+        Granularity.WEEKEND -> weekendRunOf(date, config)
+
+        Granularity.MONTH -> monthRangeOf(monthLabelOf(date, config), config)
+
+        Granularity.QUARTER -> {
+            val label = monthLabelOf(date, config)
+            val offset = monthOffsetInYear(label, config)
+            val first = label.minusMonths((offset % 3).toLong())
+            DateRange(
+                monthPeriodStartOf(first, config),
+                monthPeriodStartOf(first.plusMonths(3), config).minusDays(1),
+            )
+        }
+
+        Granularity.YEAR -> {
+            val label = monthLabelOf(date, config)
+            val first = label.minusMonths(monthOffsetInYear(label, config).toLong())
+            DateRange(
+                monthPeriodStartOf(first, config),
+                monthPeriodStartOf(first.plusMonths(12), config).minusDays(1),
+            )
+        }
+    }
+
     /** Months between the year's first month and [label] (0..11). */
-    private fun monthOffsetInYear(label: YearMonth, config: PeriodConfig): Int =
-        (label.monthValue - config.yearStartMonth.value + 12) % 12
+    private fun monthOffsetInYear(label: YearMonth, config: PeriodConfig): Int = (label.monthValue - config.yearStartMonth.value + 12) % 12
 
     /**
      * Buckets covering [range] at [granularity], each clipped to [range], in chronological order.
@@ -134,8 +135,7 @@ object PeriodMath {
     private const val MAX_WEEKEND_DAYS = 7L
 
     /** Key of the bucket containing [date]: the start of its full period. */
-    fun bucketKey(date: LocalDate, granularity: Granularity, config: PeriodConfig): LocalDate =
-        periodOf(date, granularity, config).start
+    fun bucketKey(date: LocalDate, granularity: Granularity, config: PeriodConfig): LocalDate = periodOf(date, granularity, config).start
 
     // ---- Navigation ----------------------------------------------------------------------
 
@@ -167,12 +167,20 @@ object PeriodMath {
 
 /** Ready-made ranges offered in pickers. */
 enum class RangePreset {
-    TODAY, YESTERDAY,
-    THIS_WEEK, LAST_WEEK,
-    THIS_MONTH, LAST_MONTH,
-    THIS_QUARTER, LAST_QUARTER,
-    THIS_YEAR, LAST_YEAR,
-    LAST_7_DAYS, LAST_30_DAYS, LAST_90_DAYS, LAST_365_DAYS,
+    TODAY,
+    YESTERDAY,
+    THIS_WEEK,
+    LAST_WEEK,
+    THIS_MONTH,
+    LAST_MONTH,
+    THIS_QUARTER,
+    LAST_QUARTER,
+    THIS_YEAR,
+    LAST_YEAR,
+    LAST_7_DAYS,
+    LAST_30_DAYS,
+    LAST_90_DAYS,
+    LAST_365_DAYS,
     YEAR_TO_DATE,
     ;
 

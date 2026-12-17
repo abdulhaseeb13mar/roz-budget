@@ -34,14 +34,18 @@ class HomeScreenshotTest {
         ),
         days = persistentListOf(
             DaySection(
-                "2026-12-17", "Today", 80_000,
+                "2026-12-17",
+                "Today",
+                80_000,
                 persistentListOf(
                     TransactionRowModel("1", "Home food", "Food & Drinks", "soup_kitchen", "cat_orange", 66_000, "8:35 pm"),
                     TransactionRowModel("2", "Pharmacy", "Shopping", "local_pharmacy", "cat_sky", 14_000, "8:35 pm"),
                 ),
             ),
             DaySection(
-                "2026-12-16", "Yesterday", 500_000,
+                "2026-12-16",
+                "Yesterday",
+                500_000,
                 persistentListOf(TransactionRowModel("3", "Charity", "Life & Entertainment", "volunteer_activism", "cat_green", 500_000, "9:10 pm")),
             ),
         ),

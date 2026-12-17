@@ -1,12 +1,12 @@
 package app.spendly.core.designsystem.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 
 private val SpendlyShapes = Shapes(
@@ -32,5 +32,6 @@ fun SpendlyTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composabl
 
 object SpendlyTheme {
     val colors: SpendlyColors
-        @Composable @ReadOnlyComposable get() = LocalSpendlyColors.current
+        @Composable @ReadOnlyComposable
+        get() = LocalSpendlyColors.current
 }

@@ -35,12 +35,19 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 abstract class DataModule {
     @Binds abstract fun categoryRepository(impl: RoomCategoryRepository): CategoryRepository
+
     @Binds abstract fun transactionRepository(impl: RoomTransactionRepository): TransactionRepository
+
     @Binds abstract fun summaryRepository(impl: RoomSummaryRepository): SummaryRepository
+
     @Binds abstract fun usageRepository(impl: RoomUsageRepository): UsageRepository
+
     @Binds abstract fun ledgerWriter(impl: RoomLedgerWriter): LedgerWriter
+
     @Binds abstract fun categoryWriter(impl: RoomCategoryWriter): CategoryWriter
+
     @Binds abstract fun categorySeeder(impl: RoomCategorySeeder): CategorySeeder
+
     @Binds abstract fun walletImportService(impl: WalletImportServiceImpl): WalletImportService
 
     @Multibinds abstract fun ledgerChangeListeners(): Set<LedgerChangeListener>

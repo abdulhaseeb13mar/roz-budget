@@ -6,6 +6,7 @@ import androidx.room3.Transaction
 import app.spendly.core.database.entity.CategoryTotalRow
 import app.spendly.core.database.entity.DailySummaryEntity
 import app.spendly.core.database.entity.DailyTotalRow
+import app.spendly.core.database.entity.DateTotalRow
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -23,6 +24,14 @@ interface SummaryDao {
            GROUP BY local_date, category_id ORDER BY local_date""",
     )
     suspend fun daily(start: Long, end: Long): List<DailyTotalRow>
+
+    /** One row per day across all categories: the series for charts over long ranges. */
+    @Query(
+        """SELECT local_date, SUM(total_minor) AS total_minor, SUM(tx_count) AS tx_count
+           FROM daily_summary WHERE type = 'EXPENSE' AND local_date BETWEEN :start AND :end
+           GROUP BY local_date ORDER BY local_date""",
+    )
+    suspend fun dateTotals(start: Long, end: Long): List<DateTotalRow>
 
     @Query(
         """SELECT category_id, SUM(total_minor) AS total_minor, SUM(tx_count) AS tx_count

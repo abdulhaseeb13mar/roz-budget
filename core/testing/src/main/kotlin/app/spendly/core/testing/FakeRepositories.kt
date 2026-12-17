@@ -31,14 +31,19 @@ class FakeUsageRepository(var samples: List<UsageSample> = emptyList()) : UsageR
 }
 
 /** In-memory ledger that records every call; doubles as a TransactionRepository. */
-class FakeLedger : LedgerWriter, TransactionRepository {
+class FakeLedger :
+    LedgerWriter,
+    TransactionRepository {
     val rows = MutableStateFlow<Map<TransactionId, Transaction>>(emptyMap())
     val drafts = mutableListOf<ExpenseDraft>()
     private var next = 1
     var failNext: Throwable? = null
 
     override suspend fun addExpense(draft: ExpenseDraft): TransactionId {
-        failNext?.let { failNext = null; throw it }
+        failNext?.let {
+            failNext = null
+            throw it
+        }
         drafts += draft
         val id = TransactionId("tx${next++}")
         rows.update { it + (id to draft.toTransaction(id)) }
@@ -46,7 +51,10 @@ class FakeLedger : LedgerWriter, TransactionRepository {
     }
 
     override suspend fun updateExpense(id: TransactionId, draft: ExpenseDraft) {
-        failNext?.let { failNext = null; throw it }
+        failNext?.let {
+            failNext = null
+            throw it
+        }
         drafts += draft
         rows.update { it + (id to draft.toTransaction(id)) }
     }

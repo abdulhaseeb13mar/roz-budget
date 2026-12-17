@@ -13,10 +13,9 @@ object Symbols {
     const val FALLBACK = "category"
 
     @DrawableRes
-    fun drawable(key: String, filled: Boolean = false): Int =
-        (if (filled) SymbolRegistry.filled[key] else null)
-            ?: SymbolRegistry.drawables[key]
-            ?: SymbolRegistry.drawables.getValue(FALLBACK)
+    fun drawable(key: String, filled: Boolean = false): Int = (if (filled) SymbolRegistry.filled[key] else null)
+        ?: SymbolRegistry.drawables[key]
+        ?: SymbolRegistry.drawables.getValue(FALLBACK)
 
     fun exists(key: String): Boolean = key in SymbolRegistry.drawables
 
@@ -27,13 +26,7 @@ object Symbols {
 }
 
 @Composable
-fun SpendlyIcon(
-    key: String,
-    contentDescription: String?,
-    modifier: Modifier = Modifier,
-    filled: Boolean = false,
-    tint: Color = LocalContentColor.current,
-) {
+fun SpendlyIcon(key: String, contentDescription: String?, modifier: Modifier = Modifier, filled: Boolean = false, tint: Color = LocalContentColor.current) {
     Icon(
         painter = painterResource(Symbols.drawable(key, filled)),
         contentDescription = contentDescription,

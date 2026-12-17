@@ -7,7 +7,9 @@ import kotlinx.serialization.Serializable
 sealed interface TabKey : NavKey
 
 @Serializable data object HomeKey : TabKey
+
 @Serializable data object ExploreKey : TabKey
+
 @Serializable data object InsightsKey : TabKey
 
 @Serializable data object SettingsKey : NavKey

@@ -29,8 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.spendly.core.designsystem.icon.SpendlyIcon
-import kotlinx.collections.immutable.ImmutableList
 import app.spendly.core.ui.CategoryBadge
+import kotlinx.collections.immutable.ImmutableList
 
 /** Rows shown by the picker after search filtering: a group header (itself pickable) or a child. */
 internal sealed interface PickerRow {
@@ -46,8 +46,11 @@ internal fun filterPicker(groups: List<PickerGroup>, query: String): List<Picker
     return groups.flatMap { g ->
         val groupMatches = q.isEmpty() || g.group.name.lowercase().contains(q)
         val children = if (groupMatches) g.children else g.children.filter { it.name.lowercase().contains(q) }
-        if (!groupMatches && children.isEmpty()) emptyList()
-        else listOf(PickerRow.Group(g.group)) + children.map { PickerRow.Child(it) }
+        if (!groupMatches && children.isEmpty()) {
+            emptyList()
+        } else {
+            listOf(PickerRow.Group(g.group)) + children.map { PickerRow.Child(it) }
+        }
     }
 }
 
@@ -58,10 +61,15 @@ fun CategoryPickerSheet(
     selectedId: String?,
     onPick: (String) -> Unit,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val rows = remember(groups, query) { filterPicker(groups, query) }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        modifier = modifier,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
         Column(Modifier.fillMaxHeight(0.9f)) {
             OutlinedTextField(
                 value = query,

@@ -24,15 +24,11 @@ object SystemClock : AppClock {
     override fun zone(): ZoneId = ZoneId.systemDefault()
 }
 
-class FixedClock(
-    var fixedInstant: Instant,
-    var fixedZone: ZoneId = ZoneId.of("Asia/Karachi"),
-) : AppClock {
+class FixedClock(var fixedInstant: Instant, var fixedZone: ZoneId = ZoneId.of("Asia/Karachi")) : AppClock {
     override fun instant(): Instant = fixedInstant
     override fun zone(): ZoneId = fixedZone
 
     companion object {
-        fun at(localDateTime: LocalDateTime, zone: ZoneId = ZoneId.of("Asia/Karachi")) =
-            FixedClock(localDateTime.atZone(zone).toInstant(), zone)
+        fun at(localDateTime: LocalDateTime, zone: ZoneId = ZoneId.of("Asia/Karachi")) = FixedClock(localDateTime.atZone(zone).toInstant(), zone)
     }
 }

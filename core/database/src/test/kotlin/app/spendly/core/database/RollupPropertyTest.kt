@@ -30,13 +30,17 @@ class RollupPropertyTest {
                             val id = "s$seed-$step"
                             dao.insert(
                                 tx(
-                                    id, cats.random(rnd), rnd.nextLong(1, 5_000), dates.random(rnd),
+                                    id,
+                                    cats.random(rnd),
+                                    rnd.nextLong(1, 5_000),
+                                    dates.random(rnd),
                                     type = if (rnd.nextInt(10) == 0) "INCOME" else "EXPENSE",
                                     deletedAt = if (rnd.nextInt(10) == 0) 1L else null,
                                 ),
                             )
                             ids += id
                         }
+
                         1 -> {
                             val current = dao.get(ids.random(rnd))!!
                             dao.update(
@@ -48,8 +52,11 @@ class RollupPropertyTest {
                                 ),
                             )
                         }
+
                         2 -> dao.softDelete(ids.random(rnd), step.toLong())
+
                         3 -> dao.restore(ids.random(rnd), step.toLong())
+
                         4 -> {
                             val id = ids.random(rnd)
                             db.hardDelete(id)

@@ -21,7 +21,10 @@ object DatabaseModule {
     fun database(@ApplicationContext context: Context): SpendlyDatabase = DatabaseFactory.create(context)
 
     @Provides fun categoryDao(db: SpendlyDatabase): CategoryDao = db.categoryDao()
+
     @Provides fun transactionDao(db: SpendlyDatabase): TransactionDao = db.transactionDao()
+
     @Provides fun summaryDao(db: SpendlyDatabase): SummaryDao = db.summaryDao()
+
     @Provides fun importBatchDao(db: SpendlyDatabase): ImportBatchDao = db.importBatchDao()
 }

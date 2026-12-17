@@ -23,13 +23,7 @@ import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 
-data class ImportResult(
-    val batchId: String,
-    val inserted: Int,
-    val alreadyPresent: Int,
-    val categoriesCreated: Int,
-    val issues: Int,
-)
+data class ImportResult(val batchId: String, val inserted: Int, val alreadyPresent: Int, val categoriesCreated: Int, val issues: Int)
 
 /**
  * Applies a [WalletImportPlan] in one write transaction: all or nothing. Re-importing the same
@@ -42,10 +36,9 @@ class WalletImporter @Inject constructor(
     private val clock: AppClock,
     private val listeners: Set<@JvmSuppressWildcards LedgerChangeListener>,
 ) {
-    suspend fun preview(bytes: ByteArray, zone: ZoneId, currency: String): WalletImportPlan =
-        withContext(Dispatchers.Default) {
-            trace("WalletImporter.preview") { WalletImportPlanner.plan(bytes.toString(Charsets.UTF_8), zone, currency) }
-        }
+    suspend fun preview(bytes: ByteArray, zone: ZoneId, currency: String): WalletImportPlan = withContext(Dispatchers.Default) {
+        trace("WalletImporter.preview") { WalletImportPlanner.plan(bytes.toString(Charsets.UTF_8), zone, currency) }
+    }
 
     suspend fun apply(plan: WalletImportPlan, fileName: String?, fileBytes: ByteArray?): ImportResult {
         val categoryDao = db.categoryDao()
@@ -107,8 +100,11 @@ class WalletImporter @Inject constructor(
                 .put("zone", plan.zone.id)
             batchDao.update(
                 batchDao.get(batchId)!!.copy(
-                    finishedAt = clock.instant().toEpochMilli(), inserted = fresh.size, skipped = existing.size,
-                    status = STATUS_DONE, reportJson = report.toString(),
+                    finishedAt = clock.instant().toEpochMilli(),
+                    inserted = fresh.size,
+                    skipped = existing.size,
+                    status = STATUS_DONE,
+                    reportJson = report.toString(),
                 ),
             )
             ImportResult(batchId, fresh.size, existing.size, created.size, plan.issues.size)
@@ -157,7 +153,6 @@ class WalletImporter @Inject constructor(
         const val STATUS_UNDONE = "UNDONE"
         private const val CHUNK = 500 // below SQLite's 999 bound-variable limit on API 26
 
-        fun sha256(bytes: ByteArray): String =
-            MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+        fun sha256(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
     }
 }

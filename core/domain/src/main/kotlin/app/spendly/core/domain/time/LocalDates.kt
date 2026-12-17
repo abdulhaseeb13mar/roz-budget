@@ -9,8 +9,7 @@ import java.time.ZoneOffset
 /** Conversions between wall-clock time and the stored (instant, offset, local date) triple. */
 object LocalDates {
     /** The local date of [instant] as seen with [utcOffsetMinutes]. */
-    fun localDateOf(instant: Instant, utcOffsetMinutes: Int): LocalDate =
-        instant.atOffset(ZoneOffset.ofTotalSeconds(utcOffsetMinutes * 60)).toLocalDate()
+    fun localDateOf(instant: Instant, utcOffsetMinutes: Int): LocalDate = instant.atOffset(ZoneOffset.ofTotalSeconds(utcOffsetMinutes * 60)).toLocalDate()
 
     /** Resolves a wall-clock time in [zone] to an instant and the offset in effect then. */
     fun resolve(localDateTime: LocalDateTime, zone: ZoneId): Stamp {

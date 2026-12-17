@@ -91,6 +91,7 @@ class HomeStateTest {
         val s = state(offset = -3)
         assertThat(s.isEmpty).isTrue()
         assertThat(s.totalMinor).isEqualTo(0)
-        @Suppress("UNUSED_VARIABLE") val unused = DateRange.single(today)
+        @Suppress("UNUSED_VARIABLE")
+        val unused = DateRange.single(today)
     }
 }

@@ -33,7 +33,10 @@ class WelcomeViewModelTest {
 
     private class FakeSeeder : CategorySeeder {
         var calls = 0
-        override suspend fun seedDefaultsIfEmpty(): Int { calls++; return 47 }
+        override suspend fun seedDefaultsIfEmpty(): Int {
+            calls++
+            return 47
+        }
     }
 
     private val settings = FakeSettingsRepository()

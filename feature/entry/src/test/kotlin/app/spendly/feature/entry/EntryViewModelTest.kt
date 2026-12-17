@@ -33,6 +33,7 @@ class EntryViewModelTest {
     @get:Rule val main = MainDispatcherRule()
 
     private val karachi = ZoneId.of("Asia/Karachi")
+
     // Thursday 17 Dec 2026, 13:05
     private val clock = FixedClock.at(LocalDateTime.of(2026, 12, 17, 13, 5), karachi)
     private val categories = FakeCategoryRepository(
@@ -58,11 +59,7 @@ class EntryViewModelTest {
         },
     )
 
-    private fun TestScope.vm(
-        editId: String? = null,
-        saved: SavedStateHandle = SavedStateHandle(),
-        appScope: CoroutineScope = backgroundScope,
-    ) = EntryViewModel(
+    private fun TestScope.vm(editId: String? = null, saved: SavedStateHandle = SavedStateHandle(), appScope: CoroutineScope = backgroundScope) = EntryViewModel(
         editId, TransactionSource.APP, saved, FakeSettingsRepository(), categories, ledger, usage, ledger, messages, clock, appScope,
     )
 

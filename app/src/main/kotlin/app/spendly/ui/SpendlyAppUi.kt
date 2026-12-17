@@ -70,11 +70,7 @@ private fun NavBackStack<NavKey>.resetTo(key: NavKey) {
 }
 
 @Composable
-fun SpendlyAppUi(
-    onboarded: Boolean,
-    messages: AppMessages,
-    appScope: CoroutineScope,
-) {
+fun SpendlyAppUi(onboarded: Boolean, messages: AppMessages, appScope: CoroutineScope, modifier: Modifier = Modifier) {
     val backStack = rememberNavBackStack(if (onboarded) HomeKey else WelcomeKey)
     val snackbar = remember { SnackbarHostState() }
     MessagesToSnackbar(messages, snackbar, appScope)
@@ -84,7 +80,7 @@ fun SpendlyAppUi(
     val openEntry: () -> Unit = { backStack.add(EntryKey()) }
 
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbar) },

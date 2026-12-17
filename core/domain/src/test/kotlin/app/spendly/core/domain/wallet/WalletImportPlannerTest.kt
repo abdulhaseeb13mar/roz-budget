@@ -16,9 +16,16 @@ class WalletImportPlannerTest {
             "gps_latitude;gps_longitude;gps_accuracy_in_meters;warranty_in_month;transfer;payee;labels;envelope_id;custom_category"
 
     private fun row(
-        category: String, amount: String, date: String, envelope: String,
-        type: String = "Expenses", currency: String = "PKR", transfer: String = "false",
-        note: String = "", custom: String = "false", payee: String = "",
+        category: String,
+        amount: String,
+        date: String,
+        envelope: String,
+        type: String = "Expenses",
+        currency: String = "PKR",
+        transfer: String = "false",
+        note: String = "",
+        custom: String = "false",
+        payee: String = "",
     ) = "Cash;$category;$currency;$amount;$amount;$type;CASH;Cash;$note;$date;;;;0;$transfer;$payee;;$envelope;$custom"
 
     private fun plan(vararg rows: String) = WalletImportPlanner.plan((listOf(header) + rows).joinToString("\n"), karachi)

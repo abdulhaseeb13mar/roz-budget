@@ -7,11 +7,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /** A snackbar message, optionally with one action (e.g. Undo). */
-data class UserMessage(
-    val text: String,
-    val actionLabel: String? = null,
-    val onAction: (suspend () -> Unit)? = null,
-)
+data class UserMessage(val text: String, val actionLabel: String? = null, val onAction: (suspend () -> Unit)? = null)
 
 /**
  * App-wide snackbar queue, so a message survives navigation (e.g. "Deleted · Undo" posted by the

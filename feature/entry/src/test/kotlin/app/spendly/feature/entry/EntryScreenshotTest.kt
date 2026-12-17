@@ -39,24 +39,29 @@ class EntryScreenshotTest {
         timeLabel = "1:05 pm",
     )
 
-    private fun shot(name: String, s: EntryUiState, fontScale: String = "") =
-        listOf(false to "light", true to "dark").forEach { (dark, suffix) ->
-            captureRoboImage("src/test/screenshots/${name}_$suffix.png") {
-                SpendlyTheme(darkTheme = dark) { EntryScreen(s, EntryActions()) }
-            }
+    private fun shot(name: String, s: EntryUiState, fontScale: String = "") = listOf(false to "light", true to "dark").forEach { (dark, suffix) ->
+        captureRoboImage("src/test/screenshots/${name}_$suffix.png") {
+            SpendlyTheme(darkTheme = dark) { EntryScreen(s, EntryActions()) }
         }
+    }
 
     @Test fun addFilled() = shot("entry_add", state)
 
     @Test fun addEmptyKeepAdding() = shot(
         "entry_add_empty",
         state.copy(
-            amountText = "", amountDisplay = "Rs 0", expressionDisplay = null, hasAmount = false, selected = null,
-            frequentAmounts = persistentListOf(), keepAdding = true,
+            amountText = "",
+            amountDisplay = "Rs 0",
+            expressionDisplay = null,
+            hasAmount = false,
+            selected = null,
+            frequentAmounts = persistentListOf(),
+            keepAdding = true,
             banner = SavedBanner("Saved Rs 30 · Parking", 3, "x"),
         ),
     )
 
-    @Test @Config(qualifiers = "w411dp-h891dp-xxhdpi", fontScale = 2.0f)
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi", fontScale = 2.0f)
     fun largeFont() = shot("entry_font200", state)
 }

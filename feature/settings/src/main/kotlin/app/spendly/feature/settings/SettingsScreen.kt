@@ -57,11 +57,7 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 @Composable
-fun SettingsRoute(
-    onBack: () -> Unit,
-    onImportWallet: () -> Unit,
-    viewModel: SettingsViewModel = hiltViewModel(),
-) {
+fun SettingsRoute(onBack: () -> Unit, onImportWallet: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val checking by viewModel.healthCheckRunning.collectAsStateWithLifecycle()
     val exporting by viewModel.exportRunning.collectAsStateWithLifecycle()
@@ -145,12 +141,14 @@ fun SettingsScreen(
     appInfo: AppInfo,
     healthCheckRunning: Boolean,
     actions: SettingsActions,
+    modifier: Modifier = Modifier,
     exportRunning: Boolean = false,
 ) {
     var dialog by rememberSaveable { mutableStateOf<Dialog?>(null) }
     val config = settings.periodConfig
     val money = settings.moneyFormat
     Scaffold(
+        modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
@@ -169,7 +167,13 @@ fun SettingsScreen(
             item { Item("payments", "Currency symbol", money.symbol) { dialog = Dialog.SYMBOL } }
             item { Item("percent", "Digit grouping", money.grouping.label()) { dialog = Dialog.GROUPING } }
             item {
-                SwitchItem("notes", "Show paisa (decimals)", MoneyFormatter.format(125_050, money.copy(showDecimals = true)), money.showDecimals, actions.onDecimals)
+                SwitchItem(
+                    "notes",
+                    "Show paisa (decimals)",
+                    MoneyFormatter.format(125_050, money.copy(showDecimals = true)),
+                    money.showDecimals,
+                    actions.onDecimals,
+                )
             }
 
             item { SectionHeader("Calendar") }
@@ -180,7 +184,17 @@ fun SettingsScreen(
                 }
             }
             item {
-                Item("calendar_month", "Month starts on day", if (config.monthStartDay == 1) "1 (calendar month)" else "${config.monthStartDay} (e.g. payday)") {
+                Item(
+                    "calendar_month",
+                    "Month starts on day",
+                    if (config.monthStartDay ==
+                        1
+                    ) {
+                        "1 (calendar month)"
+                    } else {
+                        "${config.monthStartDay} (e.g. payday)"
+                    },
+                ) {
                     dialog = Dialog.MONTH_START
                 }
             }
@@ -188,7 +202,14 @@ fun SettingsScreen(
 
             item { SectionHeader("Data") }
             item { Item("upload_file", "Import from Wallet", "Bring in a Wallet CSV export. Safe to repeat.", onClick = actions.onImportWallet) }
-            item { Item("share", "Export backup file", if (exportRunning) "Preparing…" else "Save or send a copy of all your data", onClick = actions.onBackupExport) }
+            item {
+                Item(
+                    "share",
+                    "Export backup file",
+                    if (exportRunning) "Preparing…" else "Save or send a copy of all your data",
+                    onClick = actions.onBackupExport,
+                )
+            }
             item {
                 Item("health_and_safety", "Data health check", if (healthCheckRunning) "Checking…" else "Verify that all totals match your records") {
                     actions.onHealthCheck()
@@ -197,22 +218,35 @@ fun SettingsScreen(
 
             item { SectionHeader("About") }
             item {
-                Item("info", "Spendly ${appInfo.versionName}", if (appInfo.isDebug) "Development build · ${appInfo.applicationId}" else "Your data stays on this phone", onClick = null)
+                Item(
+                    "info",
+                    "Spendly ${appInfo.versionName}",
+                    if (appInfo.isDebug) "Development build · ${appInfo.applicationId}" else "Your data stays on this phone",
+                    onClick = null,
+                )
             }
         }
     }
 
     when (dialog) {
         Dialog.THEME -> ChoiceDialog("Theme", ThemeMode.entries, settings.themeMode, { it.label() }, actions.onTheme) { dialog = null }
+
         Dialog.KEYPAD -> ChoiceDialog("Keypad layout", KeypadLayout.entries, settings.keypadLayout, { it.label() }, actions.onKeypad) { dialog = null }
+
         Dialog.GROUPING -> ChoiceDialog("Digit grouping", DigitGrouping.entries, money.grouping, { it.label() }, actions.onGrouping) { dialog = null }
+
         Dialog.WEEK_START -> ChoiceDialog("Week starts on", DayOfWeek.entries, config.weekStart, { it.label() }, actions.onWeekStart) { dialog = null }
+
         Dialog.YEAR_START -> ChoiceDialog("Year starts in", Month.entries, config.yearStartMonth, { it.label() }, actions.onYearStart) { dialog = null }
+
         Dialog.WEEKEND -> WeekendDialog(config.weekendDays, actions.onWeekendDays) { dialog = null }
+
         Dialog.SYMBOL -> TextDialog("Currency symbol", money.symbol, numeric = false, actions.onSymbol) { dialog = null }
+
         Dialog.MONTH_START -> TextDialog("Month starts on day (1–31)", config.monthStartDay.toString(), numeric = true, { v ->
             v.toIntOrNull()?.let(actions.onMonthStart)
         }) { dialog = null }
+
         null -> Unit
     }
 }
@@ -253,14 +287,7 @@ private fun SwitchItem(icon: String, title: String, summary: String, checked: Bo
 }
 
 @Composable
-private fun <T> ChoiceDialog(
-    title: String,
-    options: List<T>,
-    selected: T,
-    label: (T) -> String,
-    onSelect: (T) -> Unit,
-    onDismiss: () -> Unit,
-) {
+private fun <T> ChoiceDialog(title: String, options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -343,4 +370,3 @@ private fun TextDialog(title: String, initial: String, numeric: Boolean, onSave:
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }
-

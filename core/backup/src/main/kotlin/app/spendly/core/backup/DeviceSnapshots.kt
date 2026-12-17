@@ -39,6 +39,7 @@ class DeviceSnapshotStore internal constructor(dirProvider: () -> File) {
     private val dir by lazy(dirProvider)
     private val latest get() = File(dir, LATEST)
     private val previous get() = File(dir, PREVIOUS)
+
     @Volatile private var latestShaCache: String? = null
 
     suspend fun latestSha(): String? = latestShaCache ?: withContext(Dispatchers.IO) {
@@ -131,4 +132,3 @@ class DeviceSnapshotWriter @Inject constructor(
         const val DEBOUNCE_MS = 3_000L
     }
 }
-

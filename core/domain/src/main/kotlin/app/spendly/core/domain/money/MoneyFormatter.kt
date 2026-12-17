@@ -78,6 +78,7 @@ object MoneyFormatter {
                     sb.append(c)
                 }
             }
+
             DigitGrouping.SOUTH_ASIAN -> {
                 val head = digits.substring(0, digits.length - 3)
                 val tail = digits.substring(digits.length - 3)

@@ -136,6 +136,5 @@ class ImportViewModel @Inject constructor(
         }
 
         private const val MAX_WARNINGS = 20
-
     }
 }

@@ -32,10 +32,7 @@ data class Category(
 }
 
 /** A group with its (sorted) child categories. */
-data class CategoryGroup(
-    val group: Category,
-    val children: List<Category>,
-)
+data class CategoryGroup(val group: Category, val children: List<Category>)
 
 /** Category hierarchy helpers built from a flat list. */
 class CategoryTree(categories: List<Category>) {
@@ -81,11 +78,10 @@ class CategoryTree(categories: List<Category>) {
     }
 
     /** All ids of a category plus its children (for "include subcategories" filters). */
-    fun withDescendants(id: CategoryId): Set<CategoryId> =
-        buildSet {
-            add(id)
-            byId.values.filter { it.parentId == id }.forEach { add(it.id) }
-        }
+    fun withDescendants(id: CategoryId): Set<CategoryId> = buildSet {
+        add(id)
+        byId.values.filter { it.parentId == id }.forEach { add(it.id) }
+    }
 
     val all: Collection<Category> get() = byId.values
 }

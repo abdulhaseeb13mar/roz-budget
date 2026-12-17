@@ -74,11 +74,11 @@ fun EntryRoute(
     editId: String?,
     source: TransactionSource,
     onClose: () -> Unit,
-) {
-    val viewModel = hiltViewModel<EntryViewModel, EntryViewModel.Factory>(
+    viewModel: EntryViewModel = hiltViewModel<EntryViewModel, EntryViewModel.Factory>(
         key = "entry-$editId",
         creationCallback = { it.create(editId, source) },
-    )
+    ),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) {
         viewModel.effect.collect { if (it == EntryEffect.Close) onClose() }
@@ -121,7 +121,7 @@ class EntryActions(
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun EntryScreen(state: EntryUiState, actions: EntryActions) {
+fun EntryScreen(state: EntryUiState, actions: EntryActions, modifier: Modifier = Modifier) {
     var showPicker by rememberSaveable { mutableStateOf(false) }
     var showDate by rememberSaveable { mutableStateOf(false) }
     var showTime by rememberSaveable { mutableStateOf(false) }
@@ -129,6 +129,7 @@ fun EntryScreen(state: EntryUiState, actions: EntryActions) {
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
+        modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(

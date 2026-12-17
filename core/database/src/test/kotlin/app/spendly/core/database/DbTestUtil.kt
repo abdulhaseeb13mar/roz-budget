@@ -26,4 +26,3 @@ suspend fun SpendlyDatabase.hardDelete(id: String) = useWriterConnection { conne
 suspend fun SpendlyDatabase.exec(sql: String) = useWriterConnection { connection ->
     connection.immediateTransaction { usePrepared(sql) { it.step() } }
 }
-

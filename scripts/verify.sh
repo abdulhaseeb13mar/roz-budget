@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Everything a commit must pass. Usage: scripts/verify.sh [--coverage]
+set -euo pipefail
+cd "$(dirname "$0")/.."
+source scripts/env.sh
+
+echo "== Privacy: real data must never be tracked"
+if git ls-files | grep -iE '(^|/)expenses-data\.csv$|(^|/)realdata/'; then
+  echo "FAIL: real data is tracked by git" >&2
+  exit 1
+fi
+
+tasks=(spotlessCheck :core:model:test :core:domain:test testDebugUnitTest lintDebug :app:assembleDebug :app:assembleRelease)
+if [[ "${1:-}" == "--coverage" ]]; then
+  tasks+=(:core:domain:koverXmlReport :core:data:koverXmlReportDebug :core:database:koverXmlReportDebug :core:backup:koverXmlReportDebug)
+fi
+
+echo "== Gradle: ${tasks[*]}"
+# Screenshot tests compare against the committed goldens.
+./gradlew "${tasks[@]}" -Proborazzi.test.verify=true --continue --console=plain -q
+
+echo "== Test summary"
+for m in core/domain core/database core/datastore core/data core/backup core/designsystem core/ui feature/home feature/entry feature/settings feature/onboarding; do
+  python3 -I scripts/test-summary.py "$m" | tail -1 | sed "s|^|$m: |"
+done
+if [[ "${1:-}" == "--coverage" ]]; then python3 -I scripts/coverage-summary.py; fi
+echo "== Performance: summary queries on 50k rows, run alone (budget 20 ms)"
+./gradlew :core:database:testDebugUnitTest --tests "*SummaryPerformanceTest*" -Pspendly.perf=true -i --console=plain \
+  | grep -E "SummaryPerformance " | sed 's/^ *//'
+
+echo "== OK"

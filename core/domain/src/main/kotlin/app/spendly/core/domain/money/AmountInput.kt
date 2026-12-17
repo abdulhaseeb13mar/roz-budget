@@ -44,6 +44,7 @@ data class AmountInput(val text: String = "") {
             val intPart = term.substringBefore('.')
             when {
                 fracPart != null && fracPart.length >= 2 -> break
+
                 fracPart == null && intPart == "0" -> {
                     // A lone leading zero is replaced ("0" then "5" gives "5"), never "05" or "00".
                     if (d != '0') {
@@ -51,7 +52,9 @@ data class AmountInput(val text: String = "") {
                         term = term.dropLast(1) + d
                     }
                 }
+
                 fracPart == null && intPart.length >= MAX_INTEGER_DIGITS -> break
+
                 else -> {
                     result += d
                     term += d
@@ -98,6 +101,7 @@ data class AmountInput(val text: String = "") {
                         if (!flush()) return null
                         sign = if (c == '+') 1 else -1
                     }
+
                     else -> term.append(c)
                 }
             }

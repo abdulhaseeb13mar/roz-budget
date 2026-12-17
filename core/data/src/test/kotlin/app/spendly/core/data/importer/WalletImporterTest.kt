@@ -32,8 +32,7 @@ class WalletImporterTest {
     private lateinit var importer: WalletImporter
 
     private val header = "category;currency;amount;type;date;envelope_id;transfer;note;payee"
-    private fun row(cat: String, amount: String, date: String, env: String, type: String = "Expenses") =
-        "$cat;PKR;$amount;$type;$date;$env;false;;"
+    private fun row(cat: String, amount: String, date: String, env: String, type: String = "Expenses") = "$cat;PKR;$amount;$type;$date;$env;false;;"
 
     private val v1 = listOf(
         header,
@@ -106,7 +105,12 @@ class WalletImporterTest {
         val writer = RoomLedgerWriter(db.transactionDao(), db.categoryDao(), FakeSettingsRepository(), clock, emptySet())
         writer.addExpense(
             app.spendly.core.domain.ledger.ExpenseDraft(
-                10_000, tolls, LocalDateTime.of(2026, 12, 12, 9, 0), karachi, null, app.spendly.core.model.TransactionSource.APP,
+                10_000,
+                tolls,
+                LocalDateTime.of(2026, 12, 12, 9, 0),
+                karachi,
+                null,
+                app.spendly.core.model.TransactionSource.APP,
             ),
         )
         assertThat(importer.undo(first.batchId)).isEqualTo(5)

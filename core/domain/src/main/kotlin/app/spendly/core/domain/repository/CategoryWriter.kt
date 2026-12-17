@@ -3,12 +3,7 @@ package app.spendly.core.domain.repository
 import app.spendly.core.model.CategoryId
 
 /** Input for creating a category or group. */
-data class NewCategory(
-    val name: String,
-    val parentId: CategoryId?,
-    val iconKey: String,
-    val colorKey: String,
-)
+data class NewCategory(val name: String, val parentId: CategoryId?, val iconKey: String, val colorKey: String)
 
 sealed class CategoryError(message: String) : IllegalArgumentException(message) {
     class BlankName : CategoryError("Name must not be blank")

@@ -151,8 +151,12 @@ class PeriodMathTest {
         val grans = listOf(Granularity.DAY, Granularity.WEEK, Granularity.MONTH, Granularity.QUARTER, Granularity.YEAR)
         checkAll(
             400,
-            Arb.long(0L, 20_000L), Arb.int(0, 900), Arb.element(grans),
-            Arb.element(DayOfWeek.entries), Arb.int(1, 31), Arb.element(Month.entries),
+            Arb.long(0L, 20_000L),
+            Arb.int(0, 900),
+            Arb.element(grans),
+            Arb.element(DayOfWeek.entries),
+            Arb.int(1, 31),
+            Arb.element(Month.entries),
         ) { startOffset, length, g, weekStart, monthStart, yearStart ->
             val start = LocalDate.of(2000, 1, 1).plusDays(startOffset)
             val range = DateRange(start, start.plusDays(length.toLong()))
@@ -172,8 +176,11 @@ class PeriodMathTest {
     @Test fun `periods always contain their date and shifting back and forth is identity`() = runTest {
         val context = checkAll(
             400,
-            Arb.long(0L, 20_000L), Arb.element(Granularity.entries),
-            Arb.int(1, 31), Arb.element(Month.entries), Arb.element(DayOfWeek.entries),
+            Arb.long(0L, 20_000L),
+            Arb.element(Granularity.entries),
+            Arb.int(1, 31),
+            Arb.element(Month.entries),
+            Arb.element(DayOfWeek.entries),
         ) { offset, g, monthStart, yearStart, weekStart ->
             val date = LocalDate.of(2000, 1, 1).plusDays(offset)
             val config = PeriodConfig(weekStart = weekStart, monthStartDay = monthStart, yearStartMonth = yearStart)

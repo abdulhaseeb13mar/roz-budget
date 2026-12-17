@@ -30,12 +30,7 @@ object SummaryCalculator {
     }
 
     /** Zero-filled totals per bucket of [granularity] covering [range]. */
-    fun series(
-        daily: List<DailyCategoryTotal>,
-        range: DateRange,
-        granularity: Granularity,
-        config: PeriodConfig,
-    ): List<PeriodTotal> {
+    fun series(daily: List<DailyCategoryTotal>, range: DateRange, granularity: Granularity, config: PeriodConfig): List<PeriodTotal> {
         val buckets = PeriodMath.buckets(range, granularity, config)
         if (buckets.isEmpty()) return emptyList()
         val totals = LongArray(buckets.size)

@@ -2,11 +2,11 @@ package app.spendly.core.database
 
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.cash.turbine.test
 import app.spendly.core.database.DbFixtures.category
 import app.spendly.core.database.DbFixtures.day
 import app.spendly.core.database.DbFixtures.tx
 import app.spendly.core.database.entity.DailySummaryEntity
-import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -131,7 +131,9 @@ class RollupTriggerTest {
         txDao.insert(tx("i", "salary", 999, type = "INCOME"))
         val monthly = db.query("SELECT month, category_id, total_minor FROM v_monthly_expense ORDER BY month, category_id")
         assertThat(monthly).containsExactly(
-            listOf("2026-10", "fuel", "300000"), listOf("2026-11", "food", "5000"), listOf("2026-12", "food", "45000"),
+            listOf("2026-10", "fuel", "300000"),
+            listOf("2026-11", "food", "5000"),
+            listOf("2026-12", "food", "45000"),
         ).inOrder()
         val quarterly = db.query("SELECT quarter, SUM(total_minor) FROM v_quarterly_expense GROUP BY quarter")
         assertThat(quarterly).containsExactly(listOf("2026-Q4", "350000"))

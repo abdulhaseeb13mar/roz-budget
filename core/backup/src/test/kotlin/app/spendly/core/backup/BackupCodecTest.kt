@@ -16,14 +16,23 @@ class BackupCodecTest {
 
     private fun zip(vararg entries: Pair<String, ByteArray>): ByteArray {
         val out = ByteArrayOutputStream()
-        ZipOutputStream(out).use { z -> entries.forEach { (n, b) -> z.putNextEntry(ZipEntry(n)); z.write(b); z.closeEntry() } }
+        ZipOutputStream(out).use { z ->
+            entries.forEach { (n, b) ->
+                z.putNextEntry(ZipEntry(n))
+                z.write(b)
+                z.closeEntry()
+            }
+        }
         return out.toByteArray()
     }
 
     private fun entries(bytes: ByteArray): Map<String, ByteArray> {
         val map = LinkedHashMap<String, ByteArray>()
         java.util.zip.ZipInputStream(bytes.inputStream()).use { z ->
-            while (true) { val e = z.nextEntry ?: break; map[e.name] = z.readBytes() }
+            while (true) {
+                val e = z.nextEntry ?: break
+                map[e.name] = z.readBytes()
+            }
         }
         return map
     }
@@ -99,7 +108,8 @@ class BackupCodecTest {
 
     @Test fun settingsRoundTripAndTolerateUnknownValues() {
         val base = app.spendly.core.model.UserSettings()
-        val record = SettingsRecord(themeMode = "DARK", currencySymbol = "₨", weekendDays = listOf("FRIDAY", "BLURSDAY"), monthStartDay = 99, keypadLayout = "HOLOGRAM")
+        val record =
+            SettingsRecord(themeMode = "DARK", currencySymbol = "₨", weekendDays = listOf("FRIDAY", "BLURSDAY"), monthStartDay = 99, keypadLayout = "HOLOGRAM")
         val applied = record.applyTo(base)
         assertThat(applied.themeMode).isEqualTo(app.spendly.core.model.ThemeMode.DARK)
         assertThat(applied.moneyFormat.symbol).isEqualTo("₨")

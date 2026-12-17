@@ -14,12 +14,7 @@ import app.spendly.core.designsystem.theme.SpendlyTheme
 
 /** Round category icon on a soft tint of the category colour. */
 @Composable
-fun CategoryBadge(
-    iconKey: String,
-    colorKey: String,
-    modifier: Modifier = Modifier,
-    size: Dp = 40.dp,
-) {
+fun CategoryBadge(iconKey: String, colorKey: String, modifier: Modifier = Modifier, size: Dp = 40.dp) {
     val color = SpendlyTheme.colors.category(colorKey)
     Box(
         modifier = modifier

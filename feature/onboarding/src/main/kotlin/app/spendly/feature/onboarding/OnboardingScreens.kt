@@ -47,8 +47,13 @@ private fun Int.grouped(): String = "%,d".format(java.util.Locale.ENGLISH, this)
 
 /** Mime types a Wallet CSV may arrive with, depending on where it was saved. */
 private val CSV_TYPES = arrayOf(
-    "text/csv", "text/comma-separated-values", "text/plain", "text/*",
-    "application/csv", "application/vnd.ms-excel", "application/octet-stream",
+    "text/csv",
+    "text/comma-separated-values",
+    "text/plain",
+    "text/*",
+    "application/csv",
+    "application/vnd.ms-excel",
+    "application/octet-stream",
 )
 
 @Composable
@@ -66,11 +71,12 @@ fun WelcomeRoute(onImport: () -> Unit, onStarted: () -> Unit, viewModel: Welcome
 fun WelcomeScreen(
     onImport: () -> Unit,
     onStartFresh: () -> Unit,
+    modifier: Modifier = Modifier,
     offer: DeviceBackupOffer = DeviceBackupOffer.None,
     onRestore: () -> Unit = {},
 ) {
     Column(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).systemBarsPadding().padding(24.dp),
+        modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).systemBarsPadding().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Spacer(Modifier.weight(1f))
@@ -91,11 +97,18 @@ fun WelcomeScreen(
             DeviceBackupOffer.None -> Unit
             is DeviceBackupOffer.Available, is DeviceBackupOffer.Failed, DeviceBackupOffer.Restoring -> RestoreCard(offer, onRestore)
         }
-        Button(
-            onClick = onImport,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = SpendlyTheme.colors.brand, contentColor = SpendlyTheme.colors.onBrand),
-        ) { Text("Import from Wallet", fontWeight = FontWeight.Bold) }
+        if (offer == DeviceBackupOffer.None) {
+            Button(
+                onClick = onImport,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = SpendlyTheme.colors.brand, contentColor = SpendlyTheme.colors.onBrand),
+            ) { Text("Import from Wallet", fontWeight = FontWeight.Bold) }
+        } else {
+            // Restoring is the main path here; importing stays available but secondary.
+            OutlinedButton(onClick = onImport, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                Text("Import from Wallet")
+            }
+        }
         OutlinedButton(onClick = onStartFresh, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
             Text("Start fresh")
         }
@@ -125,7 +138,9 @@ private fun RestoreCard(offer: DeviceBackupOffer, onRestore: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
+
             is DeviceBackupOffer.Failed -> Text(offer.message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+
             else -> Unit
         }
         if (offer == DeviceBackupOffer.Restoring) {
@@ -163,8 +178,10 @@ fun ImportScreen(
     onUndo: () -> Unit,
     onRetry: () -> Unit,
     onFinished: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Scaffold(
+        modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
@@ -192,9 +209,13 @@ fun ImportScreen(
                     )
                     PrimaryButton("Choose file", onClick = onPick)
                 }
+
                 ImportUiState.Reading, ImportUiState.Importing -> Busy(if (state is ImportUiState.Reading) "Reading file…" else "Importing…")
+
                 is ImportUiState.Preview -> Preview(state.model, onImport, onPick)
+
                 is ImportUiState.Done -> Done(state, onUndo, onFinished)
+
                 is ImportUiState.Failed -> {
                     Text(state.message, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error)
                     PrimaryButton("Choose another file") {
@@ -216,7 +237,7 @@ private fun Busy(label: String) {
 }
 
 @Composable
-private fun Preview(m: PreviewModel, onImport: () -> Unit, onPick: () -> Unit) {
+private fun Preview(m: PreviewModel, onImport: () -> Unit, onPick: () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
     Fact("File", m.fileName)
     Fact("Times read as", m.timeZone)
     Fact("Records", "${m.rows.grouped()} · ${m.dateRange}")
@@ -234,7 +255,17 @@ private fun Preview(m: PreviewModel, onImport: () -> Unit, onPick: () -> Unit) {
         }
     }
     if (m.warningCount > 0) {
-        Text("${m.warningCount} rows will be skipped", style = MaterialTheme.typography.titleSmall, color = SpendlyTheme.colors.warning)
+        Text(
+            if (m.warningCount ==
+                1
+            ) {
+                "1 row will be skipped"
+            } else {
+                "${m.warningCount.grouped()} rows will be skipped"
+            },
+            style = MaterialTheme.typography.titleSmall,
+            color = SpendlyTheme.colors.warning,
+        )
         m.warnings.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
     }
     PrimaryButton(if (m.newRows > 0) "Import ${m.newRows.grouped()} records" else "Nothing new to import", enabled = m.newRows > 0, onClick = onImport)
@@ -242,7 +273,7 @@ private fun Preview(m: PreviewModel, onImport: () -> Unit, onPick: () -> Unit) {
 }
 
 @Composable
-private fun Done(state: ImportUiState.Done, onUndo: () -> Unit, onFinished: () -> Unit) {
+private fun Done(state: ImportUiState.Done, onUndo: () -> Unit, onFinished: () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
     val o = state.outcome
     if (state.undone) {
         Text("Import undone. Nothing from that file remains.", style = MaterialTheme.typography.titleMedium)
@@ -278,11 +309,10 @@ private fun Fact(label: String, value: String) {
 
 @Composable
 private fun PrimaryButton(label: String, enabled: Boolean = true, onClick: () -> Unit) {
-    Spacer(Modifier.height(4.dp))
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+        modifier = Modifier.padding(top = 4.dp).fillMaxWidth().heightIn(min = 56.dp),
         colors = ButtonDefaults.buttonColors(containerColor = SpendlyTheme.colors.brand, contentColor = SpendlyTheme.colors.onBrand),
     ) { Text(label, fontWeight = FontWeight.Bold) }
 }

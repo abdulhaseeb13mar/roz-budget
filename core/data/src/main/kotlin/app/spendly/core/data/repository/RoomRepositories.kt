@@ -38,8 +38,7 @@ class RoomTransactionRepository @Inject constructor(private val dao: Transaction
         dao.observeExpensesBetween(range.start.toEpochDay(), range.endInclusive.toEpochDay())
             .map { list -> list.map { it.toModel() } }
 
-    override suspend fun expensesSince(since: LocalDate): List<Transaction> =
-        dao.expensesSince(since.toEpochDay()).map { it.toModel() }
+    override suspend fun expensesSince(since: LocalDate): List<Transaction> = dao.expensesSince(since.toEpochDay()).map { it.toModel() }
 
     override suspend fun get(id: TransactionId): Transaction? = dao.get(id.value)?.toModel()
     override fun observe(id: TransactionId): Flow<Transaction?> = dao.observe(id.value).map { it?.toModel() }
@@ -53,10 +52,7 @@ class RoomTransactionRepository @Inject constructor(private val dao: Transaction
     }
 }
 
-class RoomSummaryRepository @Inject constructor(
-    private val db: SpendlyDatabase,
-    private val dao: SummaryDao,
-) : SummaryRepository {
+class RoomSummaryRepository @Inject constructor(private val db: SpendlyDatabase, private val dao: SummaryDao) : SummaryRepository {
     override fun observeDaily(range: DateRange): Flow<List<DailyCategoryTotal>> =
         dao.observeDaily(range.start.toEpochDay(), range.endInclusive.toEpochDay()).map { rows -> rows.map { it.toModel() } }
 
@@ -71,6 +67,5 @@ class RoomSummaryRepository @Inject constructor(
 }
 
 class RoomUsageRepository @Inject constructor(private val dao: TransactionDao) : UsageRepository {
-    override suspend fun samplesSince(since: LocalDate): List<UsageSample> =
-        dao.usageSince(since.toEpochDay()).map { it.toSample() }
+    override suspend fun samplesSince(since: LocalDate): List<UsageSample> = dao.usageSince(since.toEpochDay()).map { it.toSample() }
 }

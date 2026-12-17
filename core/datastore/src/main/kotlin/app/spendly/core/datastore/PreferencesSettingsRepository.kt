@@ -28,9 +28,7 @@ import javax.inject.Singleton
  * field by field, so one bad key never resets everything.
  */
 @Singleton
-class PreferencesSettingsRepository @Inject constructor(
-    private val store: DataStore<Preferences>,
-) : SettingsRepository {
+class PreferencesSettingsRepository @Inject constructor(private val store: DataStore<Preferences>) : SettingsRepository {
 
     override val settings: Flow<UserSettings> = store.data
         .catch { if (it is IOException) emit(androidx.datastore.preferences.core.emptyPreferences()) else throw it }
@@ -57,8 +55,7 @@ class PreferencesSettingsRepository @Inject constructor(
         val KEYPAD = stringPreferencesKey("keypad_layout")
         val ONBOARDED = booleanPreferencesKey("onboarding_completed")
 
-        inline fun <reified E : Enum<E>> enumOr(value: String?, default: E): E =
-            value?.let { v -> enumValues<E>().firstOrNull { it.name == v } } ?: default
+        inline fun <reified E : Enum<E>> enumOr(value: String?, default: E): E = value?.let { v -> enumValues<E>().firstOrNull { it.name == v } } ?: default
 
         fun read(p: Preferences): UserSettings {
             val d = UserSettings()
@@ -95,6 +92,5 @@ class PreferencesSettingsRepository @Inject constructor(
             p[KEYPAD] = s.keypadLayout.name
             p[ONBOARDED] = s.onboardingCompleted
         }
-
     }
 }

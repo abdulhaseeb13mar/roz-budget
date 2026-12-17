@@ -16,8 +16,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
 class AmountInputTest {
-    private fun type(vararg keys: AmountKey, decimals: Boolean = false): AmountInput =
-        keys.fold(AmountInput()) { acc, k -> acc.press(k, decimals) }
+    private fun type(vararg keys: AmountKey, decimals: Boolean = false): AmountInput = keys.fold(AmountInput()) { acc, k -> acc.press(k, decimals) }
 
     private fun digits(s: String): Array<AmountKey> = s.map {
         when (it) {

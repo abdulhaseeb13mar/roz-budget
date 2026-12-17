@@ -36,8 +36,11 @@ class SuggestionRankerTest {
     @Test fun `weekend context is separate from weekdays`() {
         val saturdayNoon = LocalDateTime.of(2026, 12, 19, 12, 0)
         val history = listOf(
-            s(lunch, "2026-12-14T12:00"), s(lunch, "2026-12-15T12:00"), s(lunch, "2026-12-16T12:00"),
-            s(gifts, "2026-12-12T12:10"), s(gifts, "2026-12-13T11:50"),
+            s(lunch, "2026-12-14T12:00"),
+            s(lunch, "2026-12-15T12:00"),
+            s(lunch, "2026-12-16T12:00"),
+            s(gifts, "2026-12-12T12:10"),
+            s(gifts, "2026-12-13T11:50"),
         )
         assertThat(SuggestionRanker.rank(history, saturdayNoon, config, all).first()).isEqualTo(gifts)
     }

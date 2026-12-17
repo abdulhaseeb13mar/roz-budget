@@ -113,13 +113,16 @@ data class DailyTotalRow(
     @ColumnInfo(name = "tx_count") val txCount: Int,
 )
 
+data class DateTotalRow(
+    @ColumnInfo(name = "local_date") val localDate: Long,
+    @ColumnInfo(name = "total_minor") val totalMinor: Long,
+    @ColumnInfo(name = "tx_count") val txCount: Int,
+)
+
 data class CategoryTotalRow(
     @ColumnInfo(name = "category_id") val categoryId: String,
     @ColumnInfo(name = "total_minor") val totalMinor: Long,
     @ColumnInfo(name = "tx_count") val txCount: Int,
 )
 
-data class DateBoundsRow(
-    @ColumnInfo(name = "first_date") val firstDate: Long?,
-    @ColumnInfo(name = "last_date") val lastDate: Long?,
-)
+data class DateBoundsRow(@ColumnInfo(name = "first_date") val firstDate: Long?, @ColumnInfo(name = "last_date") val lastDate: Long?)

@@ -36,8 +36,10 @@ class PreferencesSettingsRepositoryTest {
             themeMode = ThemeMode.DARK,
             moneyFormat = UserSettings().moneyFormat.copy(showDecimals = true, grouping = DigitGrouping.SOUTH_ASIAN, symbol = "₨"),
             periodConfig = UserSettings().periodConfig.copy(
-                weekStart = DayOfWeek.SUNDAY, weekendDays = setOf(DayOfWeek.FRIDAY, DayOfWeek.SATURDAY),
-                monthStartDay = 25, yearStartMonth = Month.JULY,
+                weekStart = DayOfWeek.SUNDAY,
+                weekendDays = setOf(DayOfWeek.FRIDAY, DayOfWeek.SATURDAY),
+                monthStartDay = 25,
+                yearStartMonth = Month.JULY,
             ),
             keypadLayout = KeypadLayout.CALCULATOR,
             onboardingCompleted = true,

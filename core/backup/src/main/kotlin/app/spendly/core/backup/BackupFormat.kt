@@ -25,12 +25,7 @@ const val BACKUP_FORMAT_VERSION = 1
 const val BACKUP_EXTENSION = "spendly"
 
 @Serializable
-data class BackupCounts(
-    val categories: Int,
-    val transactions: Int,
-    val deletedTransactions: Int,
-    val importBatches: Int,
-)
+data class BackupCounts(val categories: Int, val transactions: Int, val deletedTransactions: Int, val importBatches: Int)
 
 @Serializable
 data class BackupManifest(
@@ -150,6 +145,7 @@ fun BackupManifest.toSummary() = BackupSummary(
 object BackupCodec {
     private const val MANIFEST = "manifest.json"
     private const val DATA = "data.json"
+
     /** Far above any real ledger (5 years ≈ 2 MB of JSON), low enough to stop a zip bomb. */
     private const val MAX_ENTRY_BYTES = 256L * 1024 * 1024
     private const val MAX_ENTRIES = 32

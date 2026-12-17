@@ -40,8 +40,7 @@ object Uuids {
     /** Namespace for everything Spendly derives deterministically (Wallet imports). */
     val SPENDLY_NAMESPACE: UUID = UUID.fromString("5b0c6f3e-7c1d-4a8e-9f2a-1d6e3c8b4a70")
 
-    private fun toBytes(uuid: UUID): ByteArray =
-        ByteBuffer.allocate(16).putLong(uuid.mostSignificantBits).putLong(uuid.leastSignificantBits).array()
+    private fun toBytes(uuid: UUID): ByteArray = ByteBuffer.allocate(16).putLong(uuid.mostSignificantBits).putLong(uuid.leastSignificantBits).array()
 
     private fun toUuid(bytes: ByteArray): UUID {
         val bb = ByteBuffer.wrap(bytes)

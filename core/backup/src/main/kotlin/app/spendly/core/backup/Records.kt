@@ -47,8 +47,7 @@ internal fun UserSettings.toRecord() = SettingsRecord(
     keypadLayout = keypadLayout.name,
 )
 
-private inline fun <reified E : Enum<E>> String?.enumOr(default: E): E =
-    this?.let { name -> enumValues<E>().firstOrNull { it.name == name } } ?: default
+private inline fun <reified E : Enum<E>> String?.enumOr(default: E): E = this?.let { name -> enumValues<E>().firstOrNull { it.name == name } } ?: default
 
 /** Applies a backup's settings over [current]; unknown or missing values keep the current ones. */
 internal fun SettingsRecord.applyTo(current: UserSettings): UserSettings {
@@ -71,4 +70,3 @@ internal fun SettingsRecord.applyTo(current: UserSettings): UserSettings {
         ),
     )
 }
-

@@ -39,7 +39,9 @@ object DelimitedParser {
                         field.append('"')
                         i++
                     }
+
                     c == '"' -> inQuotes = false
+
                     else -> {
                         if (c == '\n') line++
                         field.append(c)
@@ -52,13 +54,18 @@ object DelimitedParser {
                         inQuotes = true
                         fieldStarted = true
                     }
+
                     delimiter -> endField()
-                    '\r' -> Unit // handled by the following \n (or ignored if a lone CR)
+
+                    '\r' -> Unit
+
+                    // handled by the following \n (or ignored if a lone CR)
                     '\n' -> {
                         endRow()
                         line++
                         rowStartLine = line
                     }
+
                     else -> field.append(c)
                 }
             }

@@ -83,7 +83,10 @@ class SummaryCalculatorTest {
         val grans = listOf(Granularity.DAY, Granularity.WEEK, Granularity.MONTH, Granularity.QUARTER, Granularity.YEAR)
         checkAll(
             200,
-            Arb.list(Arb.long(0L, 1500L), 0..80), Arb.element(grans), Arb.int(1, 28), Arb.long(0L, 1000L),
+            Arb.list(Arb.long(0L, 1500L), 0..80),
+            Arb.element(grans),
+            Arb.int(1, 28),
+            Arb.long(0L, 1000L),
         ) { offsets, g, monthStart, rangeLen ->
             val base = d("2024-01-01")
             val rows = offsets.mapIndexed { i, o -> DailyCategoryTotal(base.plusDays(o), cats[i % 3], (i + 1) * 100L, 1) }

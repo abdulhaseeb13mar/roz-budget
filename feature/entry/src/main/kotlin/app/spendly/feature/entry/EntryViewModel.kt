@@ -53,13 +53,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 
 @Immutable
-data class CategoryChoice(
-    val id: String,
-    val name: String,
-    val groupName: String?,
-    val iconKey: String,
-    val colorKey: String,
-)
+data class CategoryChoice(val id: String, val name: String, val groupName: String?, val iconKey: String, val colorKey: String)
 
 @Immutable
 data class PickerGroup(val group: CategoryChoice, val children: ImmutableList<CategoryChoice>)
@@ -305,7 +299,9 @@ class EntryViewModel @AssistedInject constructor(
         val selected = d.categoryId?.let { id -> tree?.let { choice(it, CategoryId(id)) } }
         val eligible = tree?.all?.filter { it.isPickable }.orEmpty()
 
-        val suggestions = if (l == null) emptyList() else {
+        val suggestions = if (l == null) {
+            emptyList()
+        } else {
             val ranked = SuggestionRanker.rank(l.samples, date.atTime(time), settings.periodConfig, eligible.map { it.id }.toSet(), SUGGESTIONS)
             val filler = eligible.filter { it.parentId != null && it.id !in ranked }.sortedBy { it.sortOrder }
             (ranked + filler.map { it.id }).take(SUGGESTIONS).mapNotNull { choice(l.tree, it) }

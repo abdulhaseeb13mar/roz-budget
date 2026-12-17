@@ -52,7 +52,15 @@ class ComponentScreenshotTest {
         TransactionRow(TransactionRowModel("1", "Home food", "Food & Drinks", "soup_kitchen", "cat_orange", 66_000, "8:35 pm"), format, onClick = {})
         TransactionRow(TransactionRowModel("2", "Pharmacy", "Shopping", "local_pharmacy", "cat_sky", 14_000, "8:35 pm"), format, onClick = {})
         TransactionRow(
-            TransactionRowModel("3", "A very long category name that should ellipsize nicely", "with a note that is also long", "volunteer_activism", "cat_green", 500_000, "yesterday"),
+            TransactionRowModel(
+                "3",
+                "A very long category name that should ellipsize nicely",
+                "with a note that is also long",
+                "volunteer_activism",
+                "cat_green",
+                500_000,
+                "yesterday",
+            ),
             format,
             onClick = {},
         )

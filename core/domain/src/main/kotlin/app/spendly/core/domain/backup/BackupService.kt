@@ -3,12 +3,7 @@ package app.spendly.core.domain.backup
 import java.time.Instant
 
 /** What a backup holds, read from its manifest without loading the data. */
-data class BackupSummary(
-    val createdAt: Instant,
-    val appVersion: String,
-    val categories: Int,
-    val transactions: Int,
-)
+data class BackupSummary(val createdAt: Instant, val appVersion: String, val categories: Int, val transactions: Int)
 
 /** An exported backup file ready for the share sheet. [shareUri] is a content:// URI. */
 data class ExportedBackup(val shareUri: String, val fileName: String, val sizeBytes: Long, val summary: BackupSummary)

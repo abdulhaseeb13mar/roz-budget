@@ -20,7 +20,9 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     @Inject lateinit var messages: AppMessages
-    @Inject @ApplicationScope lateinit var appScope: CoroutineScope
+
+    @Inject @ApplicationScope
+    lateinit var appScope: CoroutineScope
 
     private val viewModel: MainViewModel by viewModels()
 
