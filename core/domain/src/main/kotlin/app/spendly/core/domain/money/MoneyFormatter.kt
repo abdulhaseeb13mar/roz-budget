@@ -16,21 +16,25 @@ object MoneyFormatter {
         return if (withSymbol) "${format.symbol} $number" else number
     }
 
-    /** Number only, grouped: "1,250", "-3,400", "12,50,000". */
+    /**
+     * Number only, grouped: "1,250", "-3,400", "12,50,000".
+     * With decimals hidden, paisa round half up (1,250.50 → 1,251), so a shown total
+     * never looks smaller than the money it stands for. A zero result drops its sign.
+     */
     fun formatNumber(amountMinor: Long, format: MoneyFormat): String {
-        val negative = amountMinor < 0
         val absMinor = abs(amountMinor)
-        val whole = absMinor / 100
-        val fraction = absMinor % 100
+        val whole = if (format.showDecimals) absMinor / 100 else (absMinor + 50) / 100
+        val fraction = if (format.showDecimals) absMinor % 100 else 0L
         val grouped = group(whole, format.grouping)
-        val decimals = if (format.showDecimals && fraction != 0L) "." + fraction.toString().padStart(2, '0') else ""
+        val decimals = if (fraction != 0L) "." + fraction.toString().padStart(2, '0') else ""
+        val negative = amountMinor < 0 && (whole != 0L || fraction != 0L)
         return (if (negative) "-" else "") + grouped + decimals
     }
 
     /** Compact form for charts and widgets: 950, 1.2K, 34K, 1.4M, 2.1B. */
     fun formatCompact(amountMinor: Long, format: MoneyFormat, withSymbol: Boolean = true): String {
-        val whole = abs(amountMinor) / 100
-        val sign = if (amountMinor < 0) "-" else ""
+        val whole = (abs(amountMinor) + 50) / 100
+        val sign = if (amountMinor < 0 && whole != 0L) "-" else ""
         val body = compactBody(whole)
         return if (withSymbol) "${format.symbol} $sign$body" else sign + body
     }

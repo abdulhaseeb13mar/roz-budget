@@ -17,7 +17,7 @@ class MoneyFormatterTest {
         assertThat(MoneyFormatter.format(21_670_000, pkr)).isEqualTo("Rs 216,700")
         assertThat(MoneyFormatter.format(1_434_290_000, pkr)).isEqualTo("Rs 14,342,900")
         assertThat(MoneyFormatter.format(-340_000, pkr)).isEqualTo("Rs -3,400")
-        assertThat(MoneyFormatter.format(99_999_999_999, pkr)).isEqualTo("Rs 999,999,999")
+        assertThat(MoneyFormatter.format(99_999_999_999, pkr)).isEqualTo("Rs 1,000,000,000") // 999,999,999.99 rounds up
     }
 
     @Test fun `south asian grouping`() {
@@ -31,7 +31,7 @@ class MoneyFormatterTest {
         assertThat(MoneyFormatter.format(125_050, decimals)).isEqualTo("Rs 1,250.50")
         assertThat(MoneyFormatter.format(125_005, decimals)).isEqualTo("Rs 1,250.05")
         assertThat(MoneyFormatter.format(125_000, decimals)).isEqualTo("Rs 1,250")
-        assertThat(MoneyFormatter.format(125_050, pkr)).isEqualTo("Rs 1,250")
+        assertThat(MoneyFormatter.format(125_050, pkr)).isEqualTo("Rs 1,251")
     }
 
     @Test fun `symbol can be omitted`() {

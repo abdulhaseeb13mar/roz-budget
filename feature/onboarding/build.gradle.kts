@@ -10,3 +10,7 @@ android {
 roborazzi {
     outputDir.set(file("src/test/screenshots"))
 }
+
+dependencies {
+    implementation(libs.androidx.activity.compose)
+}
