@@ -22,3 +22,4 @@ rootProject.name = "spendly"
 include(":app")
 include(":core:model")
 include(":core:domain")
+include(":core:database")
