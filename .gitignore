@@ -1,0 +1,32 @@
+# Build outputs
+build/
+.gradle/
+.kotlin/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+outputs/
+
+# Local config / secrets
+local.properties
+*.jks
+*.keystore
+keystore.properties
+.env
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Your real financial data and anything derived from it — never commit
+expenses-data.csv
+*.real.csv
+**/realdata/
+tools/out/
+
+# Claude local settings
+.claude/settings.local.json
