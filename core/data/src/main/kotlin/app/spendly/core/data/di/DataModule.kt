@@ -8,6 +8,7 @@ import app.spendly.core.data.repository.RoomLedgerWriter
 import app.spendly.core.data.repository.RoomSummaryRepository
 import app.spendly.core.data.repository.RoomTransactionRepository
 import app.spendly.core.data.repository.RoomUsageRepository
+import app.spendly.core.domain.di.ApplicationScope
 import app.spendly.core.domain.importer.CategorySeeder
 import app.spendly.core.domain.importer.WalletImportService
 import app.spendly.core.domain.ledger.LedgerChangeListener
@@ -28,13 +29,7 @@ import dagger.multibindings.Multibinds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import javax.inject.Qualifier
 import javax.inject.Singleton
-
-/** Application-lifetime scope for fire-and-forget work that must outlive a screen. */
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class ApplicationScope
 
 @Module
 @InstallIn(SingletonComponent::class)
