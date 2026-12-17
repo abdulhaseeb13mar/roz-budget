@@ -46,7 +46,7 @@ class WalletImportPlannerTest {
         assertThat(byName.getValue("Pharmacy").parentId).isEqualTo(byName.getValue("Shopping").id)
         assertThat(byName.getValue("Shopping").parentId).isNull() // group-level entry attaches to the group
         assertThat(byName.getValue("food delivery").parentId).isEqualTo(byName.getValue("Food & Drinks").id)
-        assertThat(byName.getValue("food delivery").iconKey).isEqualTo("delivery_dining")
+        assertThat(byName.getValue("food delivery").iconKey).isEqualTo("moped")
         assertThat(byName.getValue("Home food").id).isNotEqualTo(byName.getValue("food delivery").id)
         assertThat(p.transactions[1].categoryId).isEqualTo(byName.getValue("Shopping").id)
         // Groups come first so parents are inserted before children.

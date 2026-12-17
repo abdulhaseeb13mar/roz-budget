@@ -28,9 +28,9 @@ object WalletCatalog {
     /** Icon per known Wallet category name (lower-case). Unknown names get [DEFAULT_ICON]. */
     private val icons: Map<String, String> = mapOf(
         "restaurants" to "restaurant_menu", "office lunch" to "lunch_dining", "home food" to "soup_kitchen",
-        "food delivery" to "delivery_dining", "groceries" to "local_grocery_store", "bar, cafe" to "local_cafe",
+        "food delivery" to "moped", "groceries" to "grocery", "bar, cafe" to "local_cafe",
         "clothes & shoes" to "checkroom", "jewels, accessories" to "diamond", "health and beauty" to "spa",
-        "kids" to "child_care", "home, garden" to "yard", "supermarkets" to "local_grocery_store",
+        "kids" to "child_care", "home, garden" to "yard", "supermarkets" to "grocery",
         "electronics, accessories" to "devices", "gifts, joy" to "redeem", "stationery, tools" to "design_services",
         "online" to "shopping_cart_checkout", "pharmacy" to "local_pharmacy", "pets, animals" to "pets",
         "rent" to "key", "mortgage" to "real_estate_agent", "energy, utilities" to "bolt", "services" to "home_repair_service",

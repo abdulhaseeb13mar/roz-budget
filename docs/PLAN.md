@@ -1056,14 +1056,14 @@ Want to switch earlier? Say "switch now" at any phase gate. I'll do the import t
 | | Restaurants | 1000 | 390 | `restaurant_menu` |
 | | Office lunch | 1001 | 288 | `lunch_dining` |
 | | Home food | 1002 | 458 | `soup_kitchen` |
-| | food delivery *(Wallet custom)* | 1002 | 194 | `delivery_dining` |
+| | food delivery *(Wallet custom)* | 1002 | 194 | `moped` |
 | 2 · Shopping (sky) | **Shopping** | 2010 | 31 | `shopping_bag` |
 | | Clothes & shoes | 2000 | 126 | `checkroom` |
 | | Jewels, accessories | 2001 | 8 | `diamond` |
 | | Health and beauty | 2002 | 15 | `spa` |
 | | Kids | 2003 | 39 | `child_care` |
 | | Home, garden | 2004 | 13 | `yard` |
-| | Supermarkets | 2005 | 149 | `local_grocery_store` |
+| | Supermarkets | 2005 | 149 | `grocery` |
 | | Electronics, accessories | 2006 | 71 | `devices` |
 | | Gifts, joy | 2007 | 107 (+1 income, hidden) | `redeem` |
 | | Stationery, tools | 2008 | 16 | `design_services` |
