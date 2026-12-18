@@ -5,10 +5,10 @@
 
 ## Current state
 
-- **Phase 1 complete except the on-phone step** (gate report: [reports/phase-1.md](reports/phase-1.md)).
-- Release build installed on the owner's Pixel 7a (18 Dec). Import now takes Spendly backup files only
-  (U5); the owner's history was converted into one. Next: owner imports it on the phone → measure
-  start-up with real data → tag `phase-1`.
+- **Phase 1 passed** (18 Dec 2026, tag `phase-1`; gate report: [reports/phase-1.md](reports/phase-1.md)).
+  The owner uses the release app on their Pixel 7a with all 4,058 records. On the phone: cold start
+  129 ms to first frame, 155 ms to data; warm 23 ms; Quick Add cold 91 ms.
+- Next: Phase 2 (category management, Explore, filters, widget), awaiting the owner's go-ahead.
 
 ## Decisions log
 
@@ -61,6 +61,7 @@
 - [x] P1-12 Add/Edit: keypad with `+` sums, smart suggestions by time of day, frequent amounts, picker with search, date/time, keep adding, process-death safe
 - [x] P1-13 Settings v1: theme, currency symbol, decimals, grouping, week start, weekend, month start day, fiscal year, keypad, import, export, health check
 - [x] P1-14 Safety net: backup format v1, Auto Backup snapshot + rules, "Restore my data" on a fresh install, export to share sheet
+- [x] P1-16 Phase gate on the owner's phone: release installed, history imported and verified, start-up measured
 - [x] P1-17 Import existing Spendly data (U5, T36–T37): restore or merge a backup file with preview and per-record verification; history converted; CSV importer removed
 - [x] P1-15 Performance: `:benchmark` (cold/warm/Quick Add start, add-flow frames), Baseline + Startup profiles, `reportFullyDrawn`, 50k-row query test. Emulator medians: cold TTID 324 ms, TTFD 428 ms, warm 122 ms, Quick Add 277 ms.
 - [x] P1-03 leftovers: Spotless/ktlint, Kover, `scripts/verify.sh`; README, CLAUDE.md, DATA_MODEL.md
@@ -78,7 +79,7 @@
 - [x] Approve the plan (17 Dec 2026)
 - [x] Pair the phone for wireless debugging (18 Dec; `adb` needs `source scripts/env.sh`, so pairing runs through Claude)
 - [ ] (Before end of Phase 2) Google Cloud setup for Drive (steps + SHA-1s will be provided)
-- [ ] **Back up the release signing key**: copy `~/.spendly/keys/spendly-release.jks` and the four `spendly.release.*` lines of `~/.gradle/gradle.properties` to your password manager. Losing them means future updates can't install over the app.
+- [x] Back up the release signing key and its four gradle properties (done by the owner, 18 Dec)
 
 ## Signing fingerprints (not secret; needed for Google Cloud in Phase 2)
 

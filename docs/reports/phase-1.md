@@ -1,7 +1,7 @@
 # Phase 1 gate report: Foundation & fast capture
 
-**Status:** all build, test and emulator criteria met. One step remains, on your phone: install the
-release build and import your history. See the end of this report.
+**Status: passed (18 Dec 2026).** All build, test, emulator and phone criteria met. The release app is
+on your Pixel 7a with all 4,058 records imported and verified.
 
 ## What you get
 
@@ -60,6 +60,17 @@ release build and import your history. See the end of this report.
 
 ## Performance
 
+**On your Pixel 7a (Android 17), release build, your 4,058 records:**
+
+| Metric | As installed | After Android's overnight compile | Budget |
+|---|---|---|---|
+| Cold start → first frame with `+` | median 150 ms | **median 129 ms** (114–159) | ≤ 500 ms |
+| Cold start → Home data shown | median 185 ms | **median 155 ms** (139–185) | ≤ 800 ms |
+| Warm start | | **median 23 ms** (20–29) | ≤ 150 ms |
+| Quick Add, cold | | **median 91 ms** (81–100) | ≤ 600 ms |
+
+Home on the phone matches your CSV: December Rs 106,035; October Rs 414,200, +27% vs September.
+
 Measured on the emulator with software rendering, which is slower than a real phone. Release-like build
 with Baseline and Startup Profiles:
 
@@ -92,12 +103,11 @@ background, so it isn't cancelled if you leave.
 - Back on the Add screen discards an unsaved amount without asking. Undo snackbars last 10 seconds.
   Both are worth your feedback after a few days of use.
 
-## Remaining for the gate (needs you once)
+## Gate steps (all done, 18 Dec)
 
-1. ~~Pair your phone~~ (done 18 Dec) and the on-device check of "Spendly Dev" (done). Next: install the
-   release "Spendly" (with your go-ahead) and measure start-up on the phone.
-2. In Spendly, tap **Import existing Spendly data** and pick `spendly-backup-2026-12-18T0948.spendly`
-   from Downloads.
-3. ~~Back up the signing key~~ (done 18 Dec).
+1. Phone paired; "Spendly Dev" checked on it, then removed at your request.
+2. Release "Spendly" installed; you imported your history: "All 4,058 records verified".
+3. Start-up measured on the phone (above).
+4. Signing key and its passwords backed up by you.
 
-Then I tag `phase-1` and start Phase 2.
+Tagged `phase-1`. Next: Phase 2 (categories, Explore, filters, widget).
