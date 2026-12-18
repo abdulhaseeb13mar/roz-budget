@@ -197,7 +197,8 @@
 - [x] Pair the phone for wireless debugging (18 Dec; `adb` needs `source scripts/env.sh`, so pairing runs through Claude)
 - [x] Google Cloud setup for Drive (18 Dec: project "Spendly", External, in Testing with the owner as test user)
 - [ ] (Before P4 auto-backups) Publish the Google app to In production: needs a home page and privacy policy
-  (Claude drafts them; the owner picks where they are hosted, T50)
+  (T50). Drafts ready in `docs/site/` (see its README); the owner picks the hosting and the public contact
+  address.
 - [x] Back up the release signing key and its four gradle properties (done by the owner, 18 Dec)
 
 ## Signing fingerprints (not secret; needed for Google Cloud in Phase 2)

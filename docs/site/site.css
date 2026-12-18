@@ -1,0 +1,47 @@
+/* Spendly site: Midnight Lime colours, system fonts, no external requests. */
+:root {
+  color-scheme: light dark;
+  --bg: #F8FAF7;
+  --surface: #FFFFFF;
+  --text: #111827;
+  --muted: #4B5563;
+  --accent: #4D7C0F;
+  --rule: #E2EADE;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0B0F0C;
+    --surface: #111614;
+    --text: #F3F4F6;
+    --muted: #A3ACA6;
+    --accent: #B9F34A;
+    --rule: #232B26;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+main {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 4rem;
+}
+h1 { font-size: 2.25rem; line-height: 1.2; margin: 0 0 0.5rem; }
+h2 { font-size: 1.25rem; margin: 2.25rem 0 0.5rem; }
+a { color: var(--accent); text-underline-offset: 0.15em; }
+code { font-size: 0.9em; }
+.lead { font-size: 1.25rem; color: var(--muted); margin-top: 0; }
+.muted { color: var(--muted); }
+.points { padding-left: 1.2rem; }
+.points li { margin: 0.6rem 0; }
+footer {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.95rem;
+}
