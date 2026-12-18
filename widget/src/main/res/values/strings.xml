@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_month_label">This month</string>
+    <string name="widget_month_description">This month\'s spending by category, with a button to add an expense</string>
+    <string name="widget_quick_add_label">Add expense</string>
+    <string name="widget_quick_add_description">One tap to add an expense</string>
+</resources>

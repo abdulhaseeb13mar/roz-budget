@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_preview_surface">#FF111614</color>
+    <color name="widget_preview_on_surface">#FFF3F4F6</color>
+    <color name="widget_preview_on_surface_variant">#FFD1D5DB</color>
+    <color name="widget_preview_brand">#FFB9F34A</color>
+    <color name="widget_preview_on_brand">#FF0B0F0C</color>
+    <color name="widget_preview_c1">#FFFB923C</color>
+    <color name="widget_preview_c2">#FF38BDF8</color>
+    <color name="widget_preview_c3">#FF4ADE80</color>
+    <color name="widget_preview_c4">#FFA78BFA</color>
+    <color name="widget_preview_c5">#FF94A3B8</color>
+</resources>

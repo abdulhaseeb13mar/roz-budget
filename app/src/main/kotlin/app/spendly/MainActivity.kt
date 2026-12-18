@@ -17,6 +17,7 @@ import app.spendly.ui.SystemBarsFor
 import app.spendly.ui.isDark
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableSharedFlow
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -27,6 +28,9 @@ class MainActivity : ComponentActivity() {
     lateinit var appScope: CoroutineScope
 
     private val viewModel: MainViewModel by viewModels()
+
+    /** The month widget was tapped while the app was open: go back to Home. */
+    private val showHome = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Held only until settings (theme, onboarding) are read: typically a few ms.
@@ -46,9 +50,19 @@ class MainActivity : ComponentActivity() {
                         startOnAdd = launcherStart && ready.settings.openAppOn == StartScreen.ADD_EXPENSE,
                         messages = messages,
                         appScope = appScope,
+                        showHomeRequests = showHome,
                     )
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_SHOW_HOME, false)) showHome.tryEmit(Unit)
+    }
+
+    companion object {
+        const val EXTRA_SHOW_HOME = "show_home"
     }
 }

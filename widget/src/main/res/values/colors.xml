@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Midnight Lime, for the widget picker previews only (the live widgets take colours from WidgetPalette). -->
+<resources>
+    <color name="widget_preview_surface">#FFFFFFFF</color>
+    <color name="widget_preview_on_surface">#FF111827</color>
+    <color name="widget_preview_on_surface_variant">#FF4B5563</color>
+    <color name="widget_preview_brand">#FFA3E635</color>
+    <color name="widget_preview_on_brand">#FF0F172A</color>
+    <color name="widget_preview_c1">#FFEA580C</color>
+    <color name="widget_preview_c2">#FF0284C7</color>
+    <color name="widget_preview_c3">#FF16A34A</color>
+    <color name="widget_preview_c4">#FF7C3AED</color>
+    <color name="widget_preview_c5">#FF475569</color>
+</resources>

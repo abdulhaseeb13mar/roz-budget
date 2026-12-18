@@ -9,6 +9,7 @@ import app.spendly.core.domain.repository.CategoryRepository
 import app.spendly.core.domain.repository.SettingsRepository
 import app.spendly.core.domain.repository.SummaryRepository
 import app.spendly.core.domain.repository.TransactionRepository
+import app.spendly.core.domain.summary.CategoryShares
 import app.spendly.core.domain.summary.SummaryCalculator
 import app.spendly.core.domain.time.AppClock
 import app.spendly.core.domain.time.PeriodMath
@@ -151,15 +152,7 @@ class HomeViewModel @Inject constructor(
                 null
             }
 
-            val groups = SummaryCalculator.rollUpToGroups(SummaryCalculator.byCategory(daily, month), tree)
-            val (top, other) = SummaryCalculator.topWithOther(groups, keep = 5)
-            val shares = buildList {
-                top.forEach { t ->
-                    val c = tree[t.categoryId]
-                    add(CategoryShare(c?.name ?: "?", c?.colorKey ?: "cat_slate", t.share(total).toFloat(), t.totalMinor))
-                }
-                if (other > 0) add(CategoryShare("Other", "cat_slate", (other.toDouble() / total).toFloat(), other))
-            }
+            val shares = CategoryShares.of(daily, month, tree).map { CategoryShare(it.name, it.colorKey, it.share, it.totalMinor) }
 
             val days = txs.groupBy { it.localDate }
                 .toSortedMap(compareByDescending { it })

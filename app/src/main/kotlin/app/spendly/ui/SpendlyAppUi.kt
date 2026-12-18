@@ -56,6 +56,8 @@ import app.spendly.navigation.SettingsKey
 import app.spendly.navigation.TabKey
 import app.spendly.navigation.WelcomeKey
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 
 private data class Tab(val key: TabKey, val label: String, val icon: String)
@@ -79,7 +81,14 @@ private fun NavBackStack<NavKey>.resetTo(key: NavKey) {
 }
 
 @Composable
-fun SpendlyAppUi(onboarded: Boolean, messages: AppMessages, appScope: CoroutineScope, modifier: Modifier = Modifier, startOnAdd: Boolean = false) {
+fun SpendlyAppUi(
+    onboarded: Boolean,
+    messages: AppMessages,
+    appScope: CoroutineScope,
+    modifier: Modifier = Modifier,
+    startOnAdd: Boolean = false,
+    showHomeRequests: Flow<Unit> = emptyFlow(),
+) {
     // One call site, initial keys fixed at first composition: finishing onboarding (or an import
     // that sets it) must not swap the stack under the user; afterwards the stack is restored.
     val initial = remember {
@@ -90,6 +99,9 @@ fun SpendlyAppUi(onboarded: Boolean, messages: AppMessages, appScope: CoroutineS
         }
     }
     val backStack = rememberNavBackStack(*initial)
+    LaunchedEffect(backStack) {
+        showHomeRequests.collect { if (backStack.firstOrNull() == HomeKey) backStack.resetTo(HomeKey) }
+    }
     val snackbar = remember { SnackbarHostState() }
     MessagesToSnackbar(messages, snackbar, appScope)
 

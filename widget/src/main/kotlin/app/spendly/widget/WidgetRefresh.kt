@@ -1,0 +1,146 @@
+package app.spendly.widget
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import androidx.glance.appwidget.updateAll
+import app.spendly.core.domain.di.ApplicationScope
+import app.spendly.core.domain.ledger.ChangeReason
+import app.spendly.core.domain.ledger.LedgerChangeListener
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.IntoSet
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.time.Duration
+import java.time.ZonedDateTime
+import javax.inject.Inject
+import javax.inject.Singleton
+
+class MonthWidgetReceiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = MonthWidget()
+
+    /** First month widget placed: start following the clock. */
+    override fun onEnabled(context: Context) {
+        super.onEnabled(context)
+        WidgetClock.start(context)
+    }
+
+    /** Last month widget removed: stop waking for it. */
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        WidgetClock.stop(context)
+    }
+}
+
+class QuickAddWidgetReceiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = QuickAddWidget()
+}
+
+/**
+ * Keeps the month widget on the right day: a refresh just after midnight (which also rolls the
+ * month over) and after a reboot, time change or time-zone change. The midnight alarm is inexact
+ * and doesn't wake the phone: it fires the next time the phone is in use, which is when a widget
+ * can be seen.
+ */
+object WidgetClock {
+    internal const val ACTION_MIDNIGHT = "app.spendly.widget.action.MIDNIGHT"
+    private const val WINDOW_MS = 10 * 60_000L
+
+    /** Time from [now] until 00:01 the next day, in [now]'s zone (DST-safe). */
+    fun untilNextRefresh(now: ZonedDateTime): Duration = Duration.between(now, now.toLocalDate().plusDays(1).atTime(0, 1).atZone(now.zone))
+
+    fun start(context: Context) {
+        setReceiverEnabled(context, true)
+        schedule(context)
+    }
+
+    fun stop(context: Context) {
+        setReceiverEnabled(context, false)
+        context.getSystemService(AlarmManager::class.java)?.cancel(midnightIntent(context))
+    }
+
+    /** Called on every render: re-arms the alarm if the process or the device restarted. */
+    fun ensureScheduled(context: Context) = schedule(context)
+
+    internal fun schedule(context: Context) {
+        val alarms = context.getSystemService(AlarmManager::class.java) ?: return
+        val at = System.currentTimeMillis() + untilNextRefresh(ZonedDateTime.now()).toMillis()
+        // Inexact and non-waking, but within 10 minutes (the shortest window allowed) rather than the
+        // default hour, so the 1st of the month never shows last month for long. Replaces any earlier alarm.
+        alarms.setWindow(AlarmManager.RTC, at, WINDOW_MS, midnightIntent(context))
+    }
+
+    private fun midnightIntent(context: Context): PendingIntent = PendingIntent.getBroadcast(
+        context,
+        0,
+        Intent(context, WidgetClockReceiver::class.java).setAction(ACTION_MIDNIGHT),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
+    private fun setReceiverEnabled(context: Context, enabled: Boolean) {
+        context.packageManager.setComponentEnabledSetting(
+            ComponentName(context, WidgetClockReceiver::class.java),
+            if (enabled) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+            PackageManager.DONT_KILL_APP,
+        )
+    }
+}
+
+/** Midnight alarm, reboot, time and time-zone changes: redraw the month widget and re-arm. */
+class WidgetClockReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val app = context.applicationContext
+        val pending = goAsync()
+        MainScope().launch {
+            try {
+                WidgetClock.schedule(app)
+                DayChanges.bump()
+                MonthWidget().updateAll(app)
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+}
+
+/** Redraws the month widget shortly after any ledger change (bursts collapse into one redraw). */
+@Singleton
+class WidgetUpdater @Inject constructor(@param:ApplicationContext private val context: Context, @param:ApplicationScope private val scope: CoroutineScope) :
+    LedgerChangeListener {
+    private var pending: Job? = null
+
+    override fun onLedgerChanged(reason: ChangeReason) {
+        synchronized(this) {
+            pending?.cancel()
+            pending = scope.launch {
+                delay(DEBOUNCE_MS)
+                MonthWidget().updateAll(context)
+            }
+        }
+    }
+
+    companion object {
+        const val DEBOUNCE_MS = 250L
+    }
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class WidgetModule {
+    @Binds
+    @IntoSet
+    abstract fun widgetUpdater(updater: WidgetUpdater): LedgerChangeListener
+}

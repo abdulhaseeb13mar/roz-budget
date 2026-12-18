@@ -10,8 +10,8 @@
   129 ms to first frame, 155 ms to data; warm 23 ms; Quick Add cold 91 ms.
 - **Phase 2 in progress** (started 18 Dec). Done: P2-02 category management; P2-03–P2-07 and P2-09
   Explore (list, period totals, filters, search, saved views, bulk edit, Recently deleted, CSV export)
-  and "Open the app on". Next: P2-08 widgets. Owner: Google Cloud setup for Drive (steps sent 18 Dec)
-  → then the P2-01 spike on the dev build.
+  and "Open the app on"; P2-08 widgets. Left: P2-01 Drive spike (waiting for the owner's Google Cloud
+  setup, steps sent 18 Dec) and the P2-10 gate.
 
 ## Decisions log
 
@@ -45,6 +45,9 @@
 | 2026-12-18 | T43 | CSV export: one row per expense, oldest first, plain decimal amounts plus a currency column, UTF-8 with BOM so Excel reads it, cells starting with = + - @ prefixed with `'`. | Claude |
 | 2026-12-18 | T44 | "Open the app on Add expense" applies only to a fresh launcher start: Home sits underneath, so Back or Save lands there; rotation, process restore and links keep their own screens. | Claude |
 | 2026-12-18 | T45 | ViewModels that build state off the main thread take an injected `@ComputeDispatcher` (Default in the app, the test dispatcher in tests), so tests leave no stray coroutines behind. | Claude |
+| 2026-12-18 | T46 | Widget day changes use an inexact, non-waking `AlarmManager` alarm at 00:01 (10-minute window) plus a receiver for reboot, time and time-zone changes, enabled only while a month widget exists. Replaces "WorkManager" in PLAN §7.8: nothing wakes the phone, and it fires when the phone is next used, which is when a widget can be seen. | Claude |
+| 2026-12-18 | T47 | WorkManager (pulled in by Glance) initialises on demand: its start-up initializer is removed and `SpendlyApp` provides the configuration, so app start-up does no WorkManager work. The Drive backup worker (P2-01) will reuse this. | Claude |
+| 2026-12-18 | T48 | The widget donut is drawn as one white mask per segment, tinted with day/night colours, so the launcher switches light/dark without the app redrawing. Its slices come from the same domain function as Home's donut (`CategoryShares`), so the two always agree. | Claude |
 | 2026-12-18 | T33 | Performance assertions run alone (`-Pspendly.perf=true` in `verify.sh`); in a parallel suite they measure contention. Long ranges are served by a per-day series (`dateTotals`) or per-category totals; per-day-per-category is for ranges up to a year. | Claude |
 | 2026-12-18 | T34 | Slack compose-lints enforced as errors: public screens take a `modifier`, helpers have one root, view models are default parameters (assisted ones too). | Claude |
 | 2026-12-18 | T22 | Rollup triggers use `INSERT … WHERE NOT EXISTS` + `UPDATE`, never `INSERT OR IGNORE`: an outer `INSERT OR ABORT` (Room's default) overrides a trigger's conflict clause. Triggers/views are versioned (`SchemaExtras.VERSION`) and self-heal on open. | Claude |
@@ -101,7 +104,10 @@
   deleted (from Explore's menu and Settings › Organize; restore one, several or all, with Undo)
 - [x] P2-07 Period preferences: "Open the app on" Home or Add expense (week/month/year starts from
   Phase 1 apply in Explore too)
-- [ ] P2-08 Widgets
+- [x] P2-08 Widgets: month donut (2×2 compact total; wider sizes add a legend that folds into "Other"),
+  1×1 quick add; `+` opens Quick Add (source Widget), a tap elsewhere opens Home. Redraws ~1 s after
+  any change, after midnight/month rollover, reboot, time and time-zone changes; light/dark by the
+  launcher. Checked on the emulator: placement, resize, add, rollover, time zone, dark mode, reboot.
 - [x] P2-09 CSV export of the filtered list (UTF-8 with BOM, formula-guarded, shared via FileProvider)
 - [ ] P2-10 Phase 2 gate
 

@@ -5,6 +5,7 @@ import android.app.Application
 import android.os.Bundle
 import android.os.StrictMode
 import android.widget.Toast
+import androidx.work.Configuration
 import app.spendly.core.backup.DeviceSnapshotWriter
 import app.spendly.core.domain.di.ApplicationScope
 import app.spendly.core.ui.AppMessages
@@ -16,13 +17,19 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltAndroidApp
-class SpendlyApp : Application() {
+class SpendlyApp :
+    Application(),
+    Configuration.Provider {
     @Inject lateinit var messages: AppMessages
 
     @Inject @ApplicationScope
     lateinit var appScope: CoroutineScope
 
     @Inject lateinit var snapshotWriter: dagger.Lazy<DeviceSnapshotWriter>
+
+    /** On-demand WorkManager: nothing is initialised at start-up (see the manifest). */
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder().build()
 
     /** MainActivity instances currently started: they show messages as snackbars themselves. */
     private var visibleMain = 0
