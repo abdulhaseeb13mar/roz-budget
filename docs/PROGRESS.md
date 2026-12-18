@@ -92,8 +92,13 @@
 
 ## Phase 2 — Organize & explore
 
-- [ ] P2-01 Drive spike (waiting for the owner's Google Cloud setup, External + In production per T50;
-  first attempt 18 Dec: UNREGISTERED_ON_API_CONSOLE because nothing was set up yet). Code ready: `:sync:gdrive` with
+- [ ] P2-01 Drive spike. Owner set up project "Spendly" (External, two Android clients, Drive API,
+  `drive.file`); publishing needs a home page + privacy policy (Branding page), so it runs in **Testing**
+  with the owner as test user for now (7-day approvals; publish before P4 auto-backups, T50).
+  18 Dec on the phone (Spendly Dev): consent granted (one tap); foreground round trip ok in 7.0 s
+  (folder, upload, list, download, delete); background worker with the app in background got a silent
+  token, round trip ok in 6.5 s. **Pending:** the 25 h background check (earliest 19 Dec ~16:30 PKT),
+  then clean up and uninstall Spendly Dev. Code ready: `:sync:gdrive` with
   `DriveClient` (Drive REST v3 on OkHttp: folder, multipart upload, paged list, download, delete; 401 →
   `DriveAuthException`; errors carry only status and reason; 9 tests) and `DriveAuthorizer`
   (AuthorizationClient, `drive.file`, consent, silent token, clear token). Dev-only spike screen and
