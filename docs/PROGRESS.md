@@ -279,9 +279,9 @@ already in Spendly (U5, T36), so P4-08 is install + first Drive backup + test re
 - [x] Google Cloud setup for Drive (18 Dec: project "Spendly", External, in Testing with the owner as test user)
 - [ ] (Before P4 auto-backups) Publish the Google app to In production (T50). The home page, privacy policy
   and terms are live at https://rozbudget.download (T73). Done 19 Dec: contact email (receives and
-  replies), Cloudflare hardening, Branding page as **Roz Budget** (T74). Left: verify the domain in Google
-  Search Console, then Audience › Publish app, then brand verification if Google asks
-  (`website/README.md`).
+  replies), Cloudflare hardening, Branding page as **Roz Budget** (T74). Domain verified in Google Search
+  Console (19 Dec, the owner's Gmail). Left: Audience › Publish app after the Phase 2 Drive check ends,
+  then brand verification if Google asks (`website/README.md`).
 - [ ] Rename the app to Roz Budget (owner, later). The privacy policy already names the Drive folder
   "Roz Budget Backups", so `DriveModule.kt` changes with the rename; checklist in `website/README.md`.
 - [x] Back up the release signing key and its four gradle properties (done by the owner, 18 Dec)
