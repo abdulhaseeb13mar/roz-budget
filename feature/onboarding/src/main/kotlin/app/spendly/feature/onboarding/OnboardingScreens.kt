@@ -16,8 +16,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -25,6 +27,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,9 +35,13 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -157,7 +164,9 @@ fun ImportRoute(onBack: () -> Unit, onFinished: () -> Unit, viewModel: ImportVie
         state = state,
         onBack = onBack,
         onPick = { picker.launch(BACKUP_TYPES) },
+        onReplaceChosen = viewModel::onReplaceChosen,
         onImport = viewModel::onImport,
+        onUndo = viewModel::onUndo,
         onRetry = viewModel::reset,
         onFinished = onFinished,
     )
@@ -169,7 +178,9 @@ fun ImportScreen(
     state: ImportUiState,
     onBack: () -> Unit,
     onPick: () -> Unit,
+    onReplaceChosen: (Boolean) -> Unit,
     onImport: () -> Unit,
+    onUndo: () -> Unit,
     onRetry: () -> Unit,
     onFinished: () -> Unit,
     modifier: Modifier = Modifier,
@@ -197,7 +208,7 @@ fun ImportScreen(
                 ImportUiState.Idle -> {
                     Text("Choose a Spendly backup file (.spendly), made with Export backup file in Settings.", style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        "Nothing changes until you confirm. Your data is kept: the file adds what's new, the newer edit of a record wins, and importing the same file again changes nothing.",
+                        "Nothing changes until you confirm. By default your data is kept: the file adds what's new, the newer edit of a record wins, and importing the same file again changes nothing.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -206,9 +217,9 @@ fun ImportScreen(
 
                 ImportUiState.Reading, ImportUiState.Importing -> Busy(if (state is ImportUiState.Reading) "Reading file…" else "Importing…")
 
-                is ImportUiState.Preview -> Preview(state.model, onImport, onPick)
+                is ImportUiState.Preview -> Preview(state.model, state.replace, onReplaceChosen, onImport, onPick)
 
-                is ImportUiState.Done -> Done(state.outcome, onFinished)
+                is ImportUiState.Done -> Done(state.outcome, state.undone, onUndo, onFinished)
 
                 is ImportUiState.Failed -> {
                     Text(state.message, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error)
@@ -231,36 +242,92 @@ private fun Busy(label: String) {
 }
 
 @Composable
-private fun Preview(m: PreviewModel, onImport: () -> Unit, onPick: () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    Fact("File", m.fileName)
-    Fact("Backup made", m.madeOn)
-    Fact("Records", "${m.records.grouped()} · ${m.dateRange}")
-    Fact("Expenses", "${m.expenses.grouped()} · ${m.expenseTotal}")
-    if (m.hiddenIncome > 0) Fact("Income records", "${m.hiddenIncome.grouped()} (kept, hidden: Spendly tracks expenses)")
-    Fact("Categories", "${m.groups.size} groups, ${m.categoryCount} categories")
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        m.groups.forEach { g ->
-            Text(g.name, style = MaterialTheme.typography.titleSmall)
-            Text(g.children, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun Preview(m: PreviewModel, replace: Boolean, onReplaceChosen: (Boolean) -> Unit, onImport: () -> Unit, onPick: () -> Unit) =
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        var confirming by rememberSaveable { mutableStateOf(false) }
+        Fact("File", m.fileName)
+        Fact("Backup made", m.madeOn)
+        Fact("Records", "${m.records.grouped()} · ${m.dateRange}")
+        Fact("Expenses", "${m.expenses.grouped()} · ${m.expenseTotal}")
+        if (m.hiddenIncome > 0) Fact("Income records", "${m.hiddenIncome.grouped()} (kept, hidden: Spendly tracks expenses)")
+        Fact("Categories", "${m.groups.size} groups, ${m.categoryCount} categories")
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            m.groups.forEach { g ->
+                Text(g.name, style = MaterialTheme.typography.titleSmall)
+                Text(g.children, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        if (m.merging) {
+            Text("You already have data", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+            Choice(
+                title = "Merge (recommended)",
+                body = mergeSummary(m),
+                selected = !replace,
+                onClick = { onReplaceChosen(false) },
+            )
+            Choice(
+                title = "Replace",
+                body = "Your ${m.currentExpenses.grouped()} ${plural(m.currentExpenses, "expense")} here make way for the file's " +
+                    "${m.expenses.grouped()}. A copy of your current data is kept, so you can undo.",
+                selected = replace,
+                onClick = { onReplaceChosen(true) },
+            )
+        }
+        PrimaryButton(
+            when {
+                !m.merging -> "Import ${m.records.grouped()} records"
+                replace -> "Replace with this backup"
+                m.changes > 0 -> "Import ${m.changes.grouped()} ${plural(m.changes, "change")}"
+                else -> "Already up to date"
+            },
+            enabled = !m.merging || replace || m.changes > 0,
+            onClick = { if (m.merging && replace) confirming = true else onImport() },
+        )
+        TextButton(onClick = onPick, modifier = Modifier.fillMaxWidth()) { Text("Choose a different file") }
+        if (confirming) {
+            AlertDialog(
+                onDismissRequest = { confirming = false },
+                title = { Text("Replace your data?") },
+                text = {
+                    Text(
+                        "The ${m.currentExpenses.grouped()} ${plural(m.currentExpenses, "expense")} on this phone, your categories and settings are " +
+                            "replaced by the backup's. A copy of them is kept: Undo on the next screen, or later in Settings › Backup, puts them back.",
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        confirming = false
+                        onImport()
+                    }) { Text("Replace") }
+                },
+                dismissButton = { TextButton(onClick = { confirming = false }) { Text("Cancel") } },
+            )
         }
     }
-    if (m.merging) {
-        Fact("Merging with your data", mergeSummary(m))
+
+@Composable
+private fun Choice(title: String, body: String, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        RadioButton(selected = selected, onClick = null, modifier = Modifier.padding(horizontal = 8.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
-    PrimaryButton(
-        when {
-            !m.merging -> "Import ${m.records.grouped()} records"
-            m.changes > 0 -> "Import ${m.changes.grouped()} ${if (m.changes == 1) "change" else "changes"}"
-            else -> "Already up to date"
-        },
-        enabled = !m.merging || m.changes > 0,
-        onClick = onImport,
-    )
-    TextButton(onClick = onPick, modifier = Modifier.fillMaxWidth()) { Text("Choose a different file") }
 }
+
+private fun plural(n: Int, word: String) = if (n == 1) word else "${word}s"
 
 private fun mergeSummary(m: PreviewModel): String = buildList {
     add("${m.newRecords.grouped()} new")
@@ -270,33 +337,63 @@ private fun mergeSummary(m: PreviewModel): String = buildList {
 }.joinToString(" · ")
 
 @Composable
-private fun Done(o: BackupImportOutcome, onFinished: () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        SpendlyIcon(
-            if (o.fullyVerified) "check_circle" else "warning",
-            contentDescription = null,
-            tint = if (o.fullyVerified) SpendlyTheme.colors.success else SpendlyTheme.colors.warning,
-        )
-        Text(
-            if (o.fullyVerified) "  All ${o.records.grouped()} records verified" else "  ${o.verified.grouped()} of ${o.records.grouped()} records verified",
-            style = MaterialTheme.typography.titleMedium,
-        )
+private fun Done(o: BackupImportOutcome, undone: Boolean, onUndo: () -> Unit, onFinished: () -> Unit) =
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SpendlyIcon(
+                if (o.fullyVerified) "check_circle" else "warning",
+                contentDescription = null,
+                tint = if (o.fullyVerified) SpendlyTheme.colors.success else SpendlyTheme.colors.warning,
+            )
+            val records = o.records.grouped()
+            Text(
+                if (o.fullyVerified) "  All $records records verified" else "  ${o.verified.grouped()} of $records records verified",
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
+        OutcomeFacts(o, undone)
+        if (!o.summariesVerified) {
+            Text(
+                "Some totals didn't match and were rebuilt. If anything looks wrong, run Data health check in Settings.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        PrimaryButton("Open Spendly", onClick = onFinished)
+        if (o.mode == ImportMode.REPLACE && !undone) {
+            OutlinedButton(onClick = onUndo, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                Text("Undo: put my previous data back")
+            }
+        }
     }
-    if (o.mode == ImportMode.RESTORE) {
-        Fact("Imported", "${o.inserted.grouped()} records, ${o.categoriesAdded} categories")
-    } else {
-        Fact("Added", "${o.inserted.grouped()} records${if (o.categoriesAdded > 0) ", ${o.categoriesAdded} categories" else ""}")
-        if (o.updated > 0) Fact("Updated by newer edits", o.updated.grouped())
-        Fact("Already here", o.unchanged.grouped())
+
+/** What the import did, in a few facts. */
+@Composable
+private fun OutcomeFacts(o: BackupImportOutcome, undone: Boolean) {
+    val records = "${o.inserted.grouped()} records"
+    val categories = "${o.categoriesAdded} categories"
+    if (undone) {
+        Fact("Your earlier data is back", "$records, $categories, and your settings")
+        return
     }
-    if (!o.summariesVerified) {
-        Text(
-            "Some totals didn't match and were rebuilt. If anything looks wrong, run Data health check in Settings.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
-        )
+    when (o.mode) {
+        ImportMode.RESTORE -> Fact("Imported", "$records, $categories")
+
+        ImportMode.REPLACE -> {
+            Fact("Replaced with", "$records, $categories")
+            Text(
+                "Your previous data is kept as a copy. Undo puts it back, now or later in Settings › Backup.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        ImportMode.MERGE -> {
+            Fact("Added", if (o.categoriesAdded > 0) "$records, $categories" else records)
+            if (o.updated > 0) Fact("Updated by newer edits", o.updated.grouped())
+            Fact("Already here", o.unchanged.grouped())
+        }
     }
-    PrimaryButton("Open Spendly", onClick = onFinished)
 }
 
 @Composable

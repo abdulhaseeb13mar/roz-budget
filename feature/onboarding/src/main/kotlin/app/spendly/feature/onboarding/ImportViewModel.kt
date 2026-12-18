@@ -44,6 +44,8 @@ data class PreviewModel(
     val updatedRecords: Int,
     val unchangedRecords: Int,
     val newCategories: Int,
+    /** Expenses on this phone now, which a Replace would take away (a copy is kept). */
+    val currentExpenses: Int = 0,
 ) {
     val changes: Int get() = newRecords + updatedRecords
 }
@@ -51,13 +53,20 @@ data class PreviewModel(
 sealed interface ImportUiState {
     data object Idle : ImportUiState
     data object Reading : ImportUiState
-    data class Preview(val model: PreviewModel) : ImportUiState
+
+    /** [replace]: the file goes in place of this phone's data instead of merging (only when merging applies). */
+    data class Preview(val model: PreviewModel, val replace: Boolean = false) : ImportUiState
     data object Importing : ImportUiState
-    data class Done(val outcome: BackupImportOutcome) : ImportUiState
+
+    /** [undone]: the outcome of putting the data from before a Replace back. */
+    data class Done(val outcome: BackupImportOutcome, val undone: Boolean = false) : ImportUiState
     data class Failed(val message: String) : ImportUiState
 }
 
-/** Imports a Spendly backup file: whole into an empty Spendly, merged into existing data otherwise. */
+/**
+ * Imports a Spendly backup file: whole into an empty Spendly; into existing data merged, or, if
+ * chosen, in place of it (a copy is kept, and Undo puts it back).
+ */
 @HiltViewModel
 class ImportViewModel @Inject constructor(private val backups: BackupService, private val settings: SettingsRepository) : ViewModel() {
 
@@ -78,18 +87,36 @@ class ImportViewModel @Inject constructor(private val backups: BackupService, pr
         }
     }
 
+    fun onReplaceChosen(replace: Boolean) {
+        val current = mutable.value as? ImportUiState.Preview ?: return
+        if (current.model.merging) mutable.value = current.copy(replace = replace)
+    }
+
     fun onImport() {
         val p = preview ?: return
+        val replace = (mutable.value as? ImportUiState.Preview)?.replace == true
         mutable.value = ImportUiState.Importing
         viewModelScope.launch {
             mutable.value = try {
-                val outcome = backups.importFile(p)
+                val outcome = backups.importFile(p, replace)
                 settings.update { it.copy(onboardingCompleted = true) }
                 ImportUiState.Done(outcome)
             } catch (e: BackupException) {
                 ImportUiState.Failed("Nothing was changed. ${e.message}")
             } catch (e: Exception) {
                 ImportUiState.Failed("Import failed and nothing was changed: ${e.message}")
+            }
+        }
+    }
+
+    /** After a Replace: puts the data from before it back. */
+    fun onUndo() {
+        mutable.value = ImportUiState.Importing
+        viewModelScope.launch {
+            mutable.value = try {
+                ImportUiState.Done(backups.undoReplace(), undone = true)
+            } catch (e: Exception) {
+                ImportUiState.Failed("Couldn't put your earlier data back: ${e.message}. It is still kept; try again from Settings › Backup.")
             }
         }
     }
@@ -121,6 +148,7 @@ class ImportViewModel @Inject constructor(private val backups: BackupService, pr
                 updatedRecords = p.updatedRecords,
                 unchangedRecords = p.unchangedRecords,
                 newCategories = p.newCategories,
+                currentExpenses = p.currentExpenses,
             )
         }
     }

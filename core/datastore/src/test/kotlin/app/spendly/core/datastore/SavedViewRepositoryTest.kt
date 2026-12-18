@@ -66,6 +66,16 @@ class SavedViewRepositoryTest {
         assertThat(repo.views.first()).isEmpty()
     }
 
+    @Test fun upsertAllUpdatesByIdAddsNewOnesAndKeepsTheRest() = runTest(UnconfinedTestDispatcher()) {
+        val repo = PreferencesSavedViewRepository(store())
+        val mine = SavedView("mine", "Mine", RangeSpec.AllTime, ExploreView.LIST, ExpenseFilter.NONE)
+        repo.save(mine)
+        repo.save(full)
+        repo.upsertAll(listOf(full.copy(name = "From backup"), mine.copy(id = "new", name = "New")))
+        assertThat(repo.views.first().map { it.id to it.name })
+            .containsExactly("mine" to "Mine", "v1" to "From backup", "new" to "New").inOrder()
+    }
+
     @Test fun anUnreadableEntryIsSkippedNotFatal() = runTest(UnconfinedTestDispatcher()) {
         val store = store()
         val good = PreferencesSavedViewRepository.encode(listOf(full)).removeSuffix("]")

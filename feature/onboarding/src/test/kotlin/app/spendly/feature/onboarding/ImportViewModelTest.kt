@@ -46,15 +46,51 @@ class ImportViewModelTest {
 
     private class FakeBackups(private val preview: BackupImportPreview?, private val importFails: Boolean = false) : BackupService {
         var imported: BackupImportPreview? = null
+        var replaced: Boolean? = null
+        var undone = false
         override suspend fun exportForSharing(): ExportedBackup = error("unused")
         override suspend fun previousInstallSnapshot(): BackupSummary? = null
         override suspend fun restorePreviousInstall(): RestoreOutcome = error("unused")
         override suspend fun inspectFile(uri: String) = preview ?: throw BackupException("This file isn't a Spendly backup")
-        override suspend fun importFile(preview: BackupImportPreview): BackupImportOutcome {
+        override suspend fun importFile(preview: BackupImportPreview, replace: Boolean): BackupImportOutcome {
             if (importFails) throw BackupException("The file changed after it was checked. Choose it again.")
             imported = preview
-            return BackupImportOutcome(preview.mode, preview.newRecords, preview.updatedRecords, preview.unchangedRecords, 1, 3_912, 3_912, true)
+            replaced = replace
+            val mode = if (replace && preview.mode == ImportMode.MERGE) ImportMode.REPLACE else preview.mode
+            return BackupImportOutcome(mode, preview.newRecords, preview.updatedRecords, preview.unchangedRecords, 1, 3_912, 3_912, true)
         }
+        override suspend fun safetyCopy(): BackupSummary? = null
+        override suspend fun undoReplace(): BackupImportOutcome {
+            undone = true
+            return BackupImportOutcome(ImportMode.REPLACE, 830, 0, 0, 40, 830, 830, true)
+        }
+    }
+
+    @Test fun replaceIsOfferedOnlyWhenMergingAndUndoPutsDataBack() = runTest(main.dispatcher) {
+        val backups = FakeBackups(preview(ImportMode.MERGE, new = 2, updated = 0, unchanged = 4_055))
+        val vm = ImportViewModel(backups, FakeSettingsRepository())
+        vm.onFilePicked("content://picked/1")
+        vm.onReplaceChosen(true)
+        assertThat((vm.state.value as ImportUiState.Preview).replace).isTrue()
+        vm.onImport()
+        assertThat(backups.replaced).isTrue()
+        val done = vm.state.value as ImportUiState.Done
+        assertThat(done.outcome.mode).isEqualTo(ImportMode.REPLACE)
+        assertThat(done.undone).isFalse()
+
+        vm.onUndo()
+        assertThat(backups.undone).isTrue()
+        assertThat((vm.state.value as ImportUiState.Done).undone).isTrue()
+    }
+
+    @Test fun replaceCannotBeChosenForAPlainRestore() = runTest(main.dispatcher) {
+        val backups = FakeBackups(preview())
+        val vm = ImportViewModel(backups, FakeSettingsRepository())
+        vm.onFilePicked("content://picked/1")
+        vm.onReplaceChosen(true)
+        assertThat((vm.state.value as ImportUiState.Preview).replace).isFalse()
+        vm.onImport()
+        assertThat(backups.replaced).isFalse()
     }
 
     @Test fun previewDescribesTheFile() {

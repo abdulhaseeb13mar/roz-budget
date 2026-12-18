@@ -11,8 +11,11 @@ data class ExportedBackup(val shareUri: String, val fileName: String, val sizeBy
 
 data class RestoreOutcome(val categories: Int, val transactions: Int, val summariesVerified: Boolean)
 
-/** How a backup file goes in: whole into an empty Spendly, or merged into existing data. */
-enum class ImportMode { RESTORE, MERGE }
+/**
+ * How a backup file goes in: whole into an empty Spendly ([RESTORE]), merged into existing data
+ * ([MERGE]), or in place of existing data after a safety copy of it is kept ([REPLACE]).
+ */
+enum class ImportMode { RESTORE, MERGE, REPLACE }
 
 data class BackupGroup(val name: String, val categories: List<String>)
 
@@ -37,6 +40,8 @@ data class BackupImportPreview(
     val updatedRecords: Int,
     val unchangedRecords: Int,
     val newCategories: Int,
+    /** Expenses on this phone now: what a Replace would take away (kept in the safety copy). */
+    val currentExpenses: Int = 0,
 ) {
     val changes: Int get() = newRecords + updatedRecords
 }
@@ -76,7 +81,15 @@ interface BackupService {
 
     /**
      * Imports the previewed file atomically: restores it whole into an empty Spendly (settings
-     * included), otherwise merges it (docs/PLAN.md §10.5). Then verifies every record.
+     * included), otherwise merges it (docs/PLAN.md §10.5), or with [replace] puts it in place of
+     * the data on this phone after keeping a safety copy of that data ([safetyCopy]). Then
+     * verifies every record.
      */
-    suspend fun importFile(preview: BackupImportPreview): BackupImportOutcome
+    suspend fun importFile(preview: BackupImportPreview, replace: Boolean = false): BackupImportOutcome
+
+    /** The data from before the last Replace, while it can still be put back. */
+    suspend fun safetyCopy(): BackupSummary?
+
+    /** Puts the [safetyCopy] back in place of the current data, then discards it. */
+    suspend fun undoReplace(): BackupImportOutcome
 }

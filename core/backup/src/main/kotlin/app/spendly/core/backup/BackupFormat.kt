@@ -5,6 +5,7 @@ import app.spendly.core.domain.backup.BackupSummary
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
@@ -115,6 +116,11 @@ data class BackupData(
     val transactions: List<TransactionRecord>,
     val importBatches: List<ImportBatchRecord> = emptyList(),
     val settings: SettingsRecord = SettingsRecord(),
+    /**
+     * Saved Explore views in the app's own JSON form (core:datastore `SavedViewsJson`), in the
+     * order they are shown. Absent when there are none, so such backups keep their old bytes.
+     */
+    val savedViews: JsonArray? = null,
 ) {
     /** Canonical order: everything sorted by id. */
     fun canonical() = copy(

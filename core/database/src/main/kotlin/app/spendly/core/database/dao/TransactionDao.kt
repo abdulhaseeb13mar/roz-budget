@@ -81,6 +81,10 @@ interface TransactionDao {
     @Query("SELECT COUNT(*) FROM transactions")
     suspend fun countAll(): Int
 
+    /** Removes every row, deletes included (Replace restore only; summaries follow via trigger). */
+    @Query("DELETE FROM transactions")
+    suspend fun deleteAll()
+
     @Query("SELECT COUNT(*) FROM transactions WHERE type = 'EXPENSE' AND deleted_at IS NULL")
     suspend fun countActiveExpenses(): Int
 

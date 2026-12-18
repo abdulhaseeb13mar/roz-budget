@@ -118,6 +118,12 @@ class FakeSavedViewRepository : app.spendly.core.domain.explore.SavedViewReposit
     }
 
     override suspend fun delete(id: String) = state.update { list -> list.filterNot { it.id == id } }
+
+    override suspend fun upsertAll(views: List<app.spendly.core.domain.explore.SavedView>) = state.update { list ->
+        val incoming = views.associateBy { it.id }
+        val known = list.mapTo(HashSet()) { it.id }
+        list.map { incoming[it.id] ?: it } + views.filter { it.id !in known }
+    }
 }
 
 /** Records written files instead of touching the disk. */

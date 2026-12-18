@@ -3,11 +3,16 @@ package app.spendly.core.backup
 import androidx.room3.withReadTransaction
 import androidx.room3.withWriteTransaction
 import app.spendly.core.database.SpendlyDatabase
+import app.spendly.core.datastore.SavedViewsJson
 import app.spendly.core.domain.backup.BackupException
+import app.spendly.core.domain.explore.SavedViewRepository
 import app.spendly.core.domain.ledger.ChangeReason
 import app.spendly.core.domain.ledger.LedgerChangeListener
 import app.spendly.core.domain.repository.SettingsRepository
+import app.spendly.core.model.CategoryId
 import kotlinx.coroutines.flow.first
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
 import javax.inject.Inject
 import javax.inject.Provider
 
@@ -15,6 +20,7 @@ import javax.inject.Provider
 class LedgerSnapshots @Inject constructor(
     private val db: SpendlyDatabase,
     private val settings: SettingsRepository,
+    private val savedViews: SavedViewRepository,
     // Provider: the listener set contains the device snapshot writer, which depends on this class.
     private val listeners: Provider<Set<@JvmSuppressWildcards LedgerChangeListener>>,
 ) {
@@ -32,6 +38,7 @@ class LedgerSnapshots @Inject constructor(
             transactions = transactions.map { it.toRecord() },
             importBatches = batches.map { it.toRecord() },
             settings = settings.settings.first().toRecord(),
+            savedViews = savedViews.views.first().takeIf { it.isNotEmpty() }?.let { Json.parseToJsonElement(SavedViewsJson.encode(it)).jsonArray },
         ).canonical()
     }
 
@@ -41,6 +48,8 @@ class LedgerSnapshots @Inject constructor(
     }
 
     suspend fun hasTransactions(): Boolean = db.transactionDao().countAll() > 0
+
+    suspend fun activeExpenses(): Int = db.transactionDao().countActiveExpenses()
 
     /**
      * Restores [data] into a ledger without transactions, atomically. Unused starter categories
@@ -54,16 +63,54 @@ class LedgerSnapshots @Inject constructor(
             }
             db.categoryDao().deleteAll()
             db.importBatchDao().deleteAll()
-            db.importBatchDao().insertAll(data.importBatches.map { it.toEntity() })
-            // Parents before children; merge targets are linked after every category exists.
-            val ordered = data.categories.sortedWith(compareBy({ it.parentId != null }, { it.id }))
-            db.categoryDao().insertAll(ordered.map { it.toEntity().copy(mergedIntoId = null) })
-            val merged = data.categories.filter { it.mergedIntoId != null }.map { it.toEntity() }
-            if (merged.isNotEmpty()) db.categoryDao().updateAll(merged)
-            data.transactions.chunked(CHUNK).forEach { chunk -> db.transactionDao().insertAll(chunk.map { it.toEntity() }) }
+            insertAll(data)
         }
+        afterWholeRestore(data)
+    }
+
+    /**
+     * Replaces everything on this phone with [data] in one transaction (the Replace restore):
+     * records, deletes, categories and import history, then the backup's settings. The caller
+     * keeps a safety copy first.
+     */
+    suspend fun replaceAll(data: BackupData) {
+        BackupCodec.validate(data)
+        db.withWriteTransaction {
+            db.transactionDao().deleteAll()
+            db.summaryDao().clear() // the delete trigger empties it already; this makes it certain
+            db.categoryDao().deleteAll()
+            db.importBatchDao().deleteAll()
+            insertAll(data)
+        }
+        afterWholeRestore(data)
+    }
+
+    private suspend fun insertAll(data: BackupData) {
+        db.importBatchDao().insertAll(data.importBatches.map { it.toEntity() })
+        // Parents before children; merge targets are linked after every category exists.
+        val ordered = data.categories.sortedWith(compareBy({ it.parentId != null }, { it.id }))
+        db.categoryDao().insertAll(ordered.map { it.toEntity().copy(mergedIntoId = null) })
+        val merged = data.categories.filter { it.mergedIntoId != null }.map { it.toEntity() }
+        if (merged.isNotEmpty()) db.categoryDao().updateAll(merged)
+        data.transactions.chunked(CHUNK).forEach { chunk -> db.transactionDao().insertAll(chunk.map { it.toEntity() }) }
+    }
+
+    private suspend fun afterWholeRestore(data: BackupData) {
         settings.update { data.settings.applyTo(it).copy(onboardingCompleted = true) }
+        restoreViews(data) { it }
         listeners.get().forEach { it.onLedgerChanged(ChangeReason.BULK_IMPORT) }
+    }
+
+    /**
+     * Saved views from [data] are added, or replace those with the same id; views only this phone
+     * has are kept. Their category filters follow the categories the records landed in.
+     */
+    private suspend fun restoreViews(data: BackupData, categoryFor: (String) -> String) {
+        val raw = data.savedViews ?: return
+        val views = SavedViewsJson.decode(raw.toString()).map { v ->
+            v.copy(filter = v.filter.copy(categoryIds = v.filter.categoryIds.mapTo(LinkedHashSet()) { CategoryId(categoryFor(it.value)) }))
+        }
+        savedViews.upsertAll(views)
     }
 
     /** What merging [data] would change. Reads only. */
@@ -84,6 +131,7 @@ class LedgerSnapshots @Inject constructor(
             p.transactionUpdates.chunked(CHUNK).forEach { db.transactionDao().updateAll(it) }
             p
         }
+        restoreViews(data, plan.categoryFor)
         if (!plan.isEmpty) listeners.get().forEach { it.onLedgerChanged(ChangeReason.BULK_IMPORT) }
         return plan
     }

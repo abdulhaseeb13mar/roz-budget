@@ -14,6 +14,8 @@ internal class MergePlan(
     val transactionInserts: List<TransactionEntity>,
     val transactionUpdates: List<TransactionEntity>,
     val transactionsUnchanged: Int,
+    /** A category id from the file → the category its records land in on this phone. */
+    val categoryFor: (String) -> String = { it },
 ) {
     val isEmpty: Boolean
         get() = categoryInserts.isEmpty() && categoryUpdates.isEmpty() && batchInserts.isEmpty() &&
@@ -113,6 +115,7 @@ internal object BackupMerge {
             transactionInserts = txInserts,
             transactionUpdates = txUpdates,
             transactionsUnchanged = unchanged,
+            categoryFor = { resolve(idMap[it] ?: it) },
         )
     }
 

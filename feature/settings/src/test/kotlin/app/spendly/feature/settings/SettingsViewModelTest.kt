@@ -54,7 +54,9 @@ class SettingsViewModelTest {
         override suspend fun previousInstallSnapshot(): BackupSummary? = null
         override suspend fun restorePreviousInstall(): RestoreOutcome = error("unused")
         override suspend fun inspectFile(uri: String): BackupImportPreview = error("unused")
-        override suspend fun importFile(preview: BackupImportPreview): BackupImportOutcome = error("unused")
+        override suspend fun importFile(preview: BackupImportPreview, replace: Boolean): BackupImportOutcome = error("unused")
+        override suspend fun safetyCopy(): BackupSummary? = null
+        override suspend fun undoReplace(): BackupImportOutcome = error("unused")
     }
 
     private fun vm(summaries: SummaryRepository = FakeSummaries(true)) =

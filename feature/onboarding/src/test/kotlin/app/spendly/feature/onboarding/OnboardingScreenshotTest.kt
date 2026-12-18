@@ -44,14 +44,43 @@ class OnboardingScreenshotTest {
         updatedRecords = if (merging) 3 else 0,
         unchangedRecords = if (merging) 1_205 else 0,
         newCategories = if (merging) 1 else 7,
+        currentExpenses = if (merging) 830 else 0,
     )
 
     @Test fun preview() = shot("import_preview") {
-        ImportScreen(state = ImportUiState.Preview(model(merging = false)), onBack = {}, onPick = {}, onImport = {}, onRetry = {}, onFinished = {})
+        ImportScreen(state = ImportUiState.Preview(model(merging = false)), onBack = {
+        }, onPick = {}, onReplaceChosen = {}, onImport = {}, onUndo = {}, onRetry = {}, onFinished = {})
     }
 
     @Test fun mergePreview() = shot("import_merge") {
-        ImportScreen(state = ImportUiState.Preview(model(merging = true)), onBack = {}, onPick = {}, onImport = {}, onRetry = {}, onFinished = {})
+        ImportScreen(state = ImportUiState.Preview(model(merging = true)), onBack = {
+        }, onPick = {}, onReplaceChosen = {}, onImport = {}, onUndo = {}, onRetry = {}, onFinished = {})
+    }
+
+    @Test fun replacePreview() = shot("import_replace") {
+        ImportScreen(
+            state = ImportUiState.Preview(model(merging = true), replace = true),
+            onBack = {},
+            onPick = {},
+            onReplaceChosen = {},
+            onImport = {},
+            onUndo = {},
+            onRetry = {},
+            onFinished = {},
+        )
+    }
+
+    @Test fun replaceDone() = shot("import_replace_done") {
+        ImportScreen(
+            state = ImportUiState.Done(BackupImportOutcome(ImportMode.REPLACE, 1_250, 0, 0, 7, 1_250, 1_250, summariesVerified = true)),
+            onBack = {},
+            onPick = {},
+            onReplaceChosen = {},
+            onImport = {},
+            onUndo = {},
+            onRetry = {},
+            onFinished = {},
+        )
     }
 
     @Test fun done() = shot("import_done") {
@@ -59,7 +88,9 @@ class OnboardingScreenshotTest {
             state = ImportUiState.Done(BackupImportOutcome(ImportMode.RESTORE, 1_250, 0, 0, 7, 1_250, 1_250, summariesVerified = true)),
             onBack = {},
             onPick = {},
+            onReplaceChosen = {},
             onImport = {},
+            onUndo = {},
             onRetry = {},
             onFinished = {},
         )

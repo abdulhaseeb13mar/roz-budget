@@ -142,4 +142,7 @@ interface SavedViewRepository {
     /** Adds [view], or replaces the one with the same id. */
     suspend fun save(view: SavedView)
     suspend fun delete(id: String)
+
+    /** Adds [views], replacing those with the same id and keeping the rest (restoring backups). */
+    suspend fun upsertAll(views: List<SavedView>)
 }

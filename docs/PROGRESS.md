@@ -17,6 +17,7 @@
   foundation, P3-03–P3-06 (Insights dashboard, category detail, compare, months-by-year table, insight rules),
   P3-07 real-data golden check. P3-08 gate: emulator criteria met ([reports/phase-3.md](reports/phase-3.md));
   left: release 0.3.0 on the phone after the Phase 2 gate and a fresh backup, then tag `phase-3`.
+- **Phase 4 in progress** (started 18 Dec). Done: P4-01. Next: P4-02 Drive transport.
 
 ## Decisions log
 
@@ -66,6 +67,8 @@
 | 2026-12-18 | T59 | A range before the first record is unknown, not empty: Compare shows "No records" and says so instead of Rs 0 with every category "new", and notes when records start partway through the base range. Comparisons whose base isn't covered are dropped from Overview and the cards. | Claude |
 | 2026-12-18 | T60 | Unfinished periods are never measured against themselves: the trend's 3-period average for a running bucket is the three finished buckets before it, and the months-by-year shading runs from the lowest to the highest finished month, with the running month outlined. Heat cells are capped at 45% tint so the theme's text keeps 4.5:1 in both themes. | Claude |
 | 2026-12-18 | T61 | "Recurring" means one payment a month: a monthly-spaced run counts only if at most one other expense of the same category (and note) falls inside it, so daily groceries or weekly dinners never show as subscriptions. | Claude |
+| 2026-12-18 | T62 | Replace restore keeps the replaced data as a backup file (`files/safety/before-replace.spendly`, written and synced first; outside the Auto Backup folder). If that copy can't be written, nothing changes. Undo puts it back and then discards it; the next Replace overwrites it. The backup's settings come with a Replace, like a restore into an empty Spendly. | Claude |
+| 2026-12-18 | T63 | Saved views go in backups as an optional `savedViews` field of `data.json` (the app's own saved-view JSON), written only when views exist, so earlier backups keep their bytes and format v1 stays readable both ways (unknown fields are ignored). Importing adds views or updates them by id and keeps views only this phone has, in every mode; category filters follow where the categories landed. Supersedes T42's "format v2". | Claude |
 | 2026-12-18 | T33 | Performance assertions run alone (`-Pspendly.perf=true` in `verify.sh`); in a parallel suite they measure contention. Long ranges are served by a per-day series (`dateTotals`) or per-category totals; per-day-per-category is for ranges up to a year. | Claude |
 | 2026-12-18 | T34 | Slack compose-lints enforced as errors: public screens take a `modifier`, helpers have one root, view models are default parameters (assisted ones too). | Claude |
 | 2026-12-18 | T22 | Rollup triggers use `INSERT … WHERE NOT EXISTS` + `UPDATE`, never `INSERT OR IGNORE`: an outer `INSERT OR ABORT` (Room's default) overrides a trigger's conflict clause. Triggers/views are versioned (`SchemaExtras.VERSION`) and self-heal on open. | Claude |
@@ -190,6 +193,32 @@
   `InsightsBenchmark` on five years of made-up data, loaded by a seeding screen that exists only in the
   benchmark builds (`app/src/benchmarkRelease`, shell-only). 121 ms median vs the 300 ms budget. Baseline
   profile regenerated with an Insights journey. Left: phone install and tag.
+
+## Phase 4 — Backup, restore & release
+
+Started 18 Dec (owner: "can you start phase 4"), alongside the Phase 2/3 phone steps. The owner's history is
+already in Spendly (U5, T36), so P4-08 is install + first Drive backup + test restore, not a data import.
+
+- [x] P4-01 Replace restore (T62): with existing data the import preview offers Merge (recommended, default) or
+  Replace, confirmed in a dialog; a safety copy of the current data is written and synced before one write
+  transaction swaps everything; the result screen offers Undo (also to come in Settings › Backup, P4-04).
+  Saved views travel in backups and follow merged categories (T63). Tests: replace and undo (data, deletes,
+  summaries, settings), no safety copy → nothing changes, replace into empty = restore, views round trip,
+  merge and old backups; a property test merges 25 random pairs of overlapping ledgers (newer edit wins,
+  ties keep the phone's, nothing lost, second merge empty, summaries exact); view-model and screenshot
+  tests (light and dark).
+- [ ] P4-02 Google Drive transport in the release app: auth, re-consent, folder, upload, list, download,
+  delete, errors and backoff, mock-server tests
+- [ ] P4-03 Scheduler and retention: frequencies (§10.4, default 2×/day), `isDue`, skip unchanged, catch-up
+  when overdue (T52), retention on Drive, failure notifications, WorkManager tests
+- [ ] P4-04 Backup & restore UI: connect/disconnect Drive, frequency, Back up now, status and history,
+  restore from Drive (list → preview → Merge/Replace), import/export file
+- [ ] P4-05 Settings completion and data tools: digit grouping, decimals, data health check, delete all data
+  (backs up first), crash log export, licences
+- [ ] P4-06 Performance hardening
+- [ ] P4-07 Accessibility and polish
+- [ ] P4-08 Release 1.0 on the phone, first Drive backup, test restore into the dev app, `docs/USER_GUIDE.md`
+- [ ] P4-09 Phase 4 gate, tag `v1.0.0`
 
 ## Open items needing the owner
 

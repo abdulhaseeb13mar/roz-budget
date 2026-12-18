@@ -32,6 +32,7 @@ class RoomBackupService @Inject constructor(
     private val snapshots: LedgerSnapshots,
     private val store: DeviceSnapshotStore,
     private val writer: DeviceSnapshotWriter,
+    private val safety: SafetyCopyStore,
     private val summaries: SummaryRepository,
     private val appInfo: AppInfo,
     private val clock: AppClock,
@@ -99,10 +100,11 @@ class RoomBackupService @Inject constructor(
             updatedRecords = plan?.transactionUpdates?.size ?: 0,
             unchangedRecords = plan?.transactionsUnchanged ?: 0,
             newCategories = plan?.categoryInserts?.size ?: data.categories.size,
+            currentExpenses = if (restore) 0 else snapshots.activeExpenses(),
         )
     }
 
-    override suspend fun importFile(preview: BackupImportPreview): BackupImportOutcome {
+    override suspend fun importFile(preview: BackupImportPreview, replace: Boolean): BackupImportOutcome {
         val (_, bytes) = read(preview.uri)
         val decoded = withContext(Dispatchers.Default) { BackupCodec.decode(bytes) }
         if (decoded.manifest.dataSha256 != preview.fingerprint) {
@@ -111,16 +113,11 @@ class RoomBackupService @Inject constructor(
         val data = decoded.data
         return if (!snapshots.hasTransactions()) {
             snapshots.restoreIntoEmpty(data)
-            BackupImportOutcome(
-                mode = ImportMode.RESTORE,
-                inserted = data.transactions.size,
-                updated = 0,
-                unchanged = 0,
-                categoriesAdded = data.categories.size,
-                records = data.transactions.size,
-                verified = snapshots.verifyRecords(data, data.transactions.mapTo(HashSet()) { it.id }),
-                summariesVerified = summaries.verify(),
-            )
+            wholeOutcome(ImportMode.RESTORE, data)
+        } else if (replace) {
+            keepSafetyCopy()
+            snapshots.replaceAll(data)
+            wholeOutcome(ImportMode.REPLACE, data)
         } else {
             val plan = snapshots.merge(data)
             val written = (plan.transactionInserts + plan.transactionUpdates).mapTo(HashSet()) { it.id }
@@ -136,6 +133,38 @@ class RoomBackupService @Inject constructor(
             )
         }
     }
+
+    override suspend fun safetyCopy(): BackupSummary? = safety.read()?.let { runCatching { BackupCodec.readManifest(it).toSummary() }.getOrNull() }
+
+    override suspend fun undoReplace(): BackupImportOutcome {
+        val bytes = safety.read() ?: throw BackupException("There is nothing to put back")
+        val data = withContext(Dispatchers.Default) { BackupCodec.decode(bytes) }.data
+        snapshots.replaceAll(data)
+        val outcome = wholeOutcome(ImportMode.REPLACE, data)
+        if (outcome.fullyVerified) safety.delete()
+        return outcome
+    }
+
+    /** The current data as a backup file, on disk before anything is replaced. */
+    private suspend fun keepSafetyCopy() {
+        try {
+            val bytes = BackupCodec.encode(snapshots.capture(), SpendlyDatabase.VERSION, appInfo.versionName, clock.instant())
+            safety.write(bytes)
+        } catch (e: Exception) {
+            throw BackupException("Couldn't keep a copy of your current data, so nothing was changed", e)
+        }
+    }
+
+    private suspend fun wholeOutcome(mode: ImportMode, data: BackupData) = BackupImportOutcome(
+        mode = mode,
+        inserted = data.transactions.size,
+        updated = 0,
+        unchanged = 0,
+        categoriesAdded = data.categories.size,
+        records = data.transactions.size,
+        verified = snapshots.verifyRecords(data, data.transactions.mapTo(HashSet()) { it.id }),
+        summariesVerified = summaries.verify(),
+    )
 
     /** The picked file's name and bytes. Backups are small (5 years ≈ 200 KB), so 50 MB is a generous cap. */
     private suspend fun read(uri: String): Pair<String?, ByteArray> = withContext(Dispatchers.IO) {

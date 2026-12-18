@@ -54,18 +54,40 @@ class PreferencesSavedViewRepository @Inject constructor(private val store: Data
         store.edit { prefs -> prefs[KEY] = encode(decode(prefs[KEY]).filterNot { it.id == id }) }
     }
 
+    override suspend fun upsertAll(views: List<SavedView>) {
+        if (views.isEmpty()) return
+        store.edit { prefs ->
+            val incoming = views.associateBy { it.id }
+            val current = decode(prefs[KEY])
+            val kept = current.map { incoming[it.id] ?: it }
+            val known = current.mapTo(HashSet()) { it.id }
+            prefs[KEY] = encode(kept + views.filter { it.id !in known })
+        }
+    }
+
     internal companion object {
         val KEY = stringPreferencesKey("saved_views")
-        private val json = Json { ignoreUnknownKeys = true }
 
-        fun encode(views: List<SavedView>): String = json.encodeToString(views.map { it.toDto() })
+        fun encode(views: List<SavedView>): String = SavedViewsJson.encode(views)
 
-        fun decode(raw: String?): List<SavedView> {
-            if (raw.isNullOrBlank()) return emptyList()
-            val array = runCatching { json.parseToJsonElement(raw) as? JsonArray }.getOrNull() ?: return emptyList()
-            return array.mapNotNull { element: JsonElement ->
-                runCatching { json.decodeFromJsonElement(SavedViewDto.serializer(), element).toModel() }.getOrNull()
-            }
+        fun decode(raw: String?): List<SavedView> = SavedViewsJson.decode(raw)
+    }
+}
+
+/**
+ * The JSON form of saved views, shared by the settings store and backup files. Each entry is
+ * decoded on its own: an unreadable one (say, from a newer app version) is skipped.
+ */
+object SavedViewsJson {
+    private val json = Json { ignoreUnknownKeys = true }
+
+    fun encode(views: List<SavedView>): String = json.encodeToString(views.map { it.toDto() })
+
+    fun decode(raw: String?): List<SavedView> {
+        if (raw.isNullOrBlank()) return emptyList()
+        val array = runCatching { json.parseToJsonElement(raw) as? JsonArray }.getOrNull() ?: return emptyList()
+        return array.mapNotNull { element: JsonElement ->
+            runCatching { json.decodeFromJsonElement(SavedViewDto.serializer(), element).toModel() }.getOrNull()
         }
     }
 }

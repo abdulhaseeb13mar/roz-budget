@@ -32,7 +32,9 @@ class WelcomeViewModelTest {
             return RestoreOutcome(60, 3_912, summariesVerified = true)
         }
         override suspend fun inspectFile(uri: String): BackupImportPreview = error("unused")
-        override suspend fun importFile(preview: BackupImportPreview): BackupImportOutcome = error("unused")
+        override suspend fun importFile(preview: BackupImportPreview, replace: Boolean): BackupImportOutcome = error("unused")
+        override suspend fun safetyCopy(): BackupSummary? = null
+        override suspend fun undoReplace(): BackupImportOutcome = error("unused")
     }
 
     private class FakeSeeder : CategorySeeder {

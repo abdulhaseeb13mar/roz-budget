@@ -16,12 +16,18 @@ import app.spendly.core.database.entity.TransactionEntity
 import app.spendly.core.domain.AppInfo
 import app.spendly.core.domain.backup.BackupException
 import app.spendly.core.domain.backup.ImportMode
+import app.spendly.core.domain.explore.ExpenseFilter
+import app.spendly.core.domain.explore.ExploreView
+import app.spendly.core.domain.explore.RangeSpec
+import app.spendly.core.domain.explore.SavedView
 import app.spendly.core.domain.ledger.ExpenseDraft
 import app.spendly.core.domain.time.FixedClock
+import app.spendly.core.domain.time.RangePreset
 import app.spendly.core.model.CategoryId
 import app.spendly.core.model.ThemeMode
 import app.spendly.core.model.TransactionId
 import app.spendly.core.model.TransactionSource
+import app.spendly.core.testing.FakeSavedViewRepository
 import app.spendly.core.testing.FakeSettingsRepository
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.test.TestScope
@@ -45,7 +51,11 @@ class LedgerRoundTripTest {
     private val dbs = mutableListOf<SpendlyDatabase>()
     private val info = AppInfo("0.1.0", 1, true, "app.spendly.dev")
 
-    private inner class Install(val settings: FakeSettingsRepository = FakeSettingsRepository()) {
+    private inner class Install(
+        val settings: FakeSettingsRepository = FakeSettingsRepository(),
+        val safety: SafetyCopyStore = SafetyCopyStore(tmp.newFolder()),
+    ) {
+        val views = FakeSavedViewRepository()
         val db = DatabaseFactory.inMemory(ApplicationProvider.getApplicationContext()).also { dbs += it }
         lateinit var snapshots: LedgerSnapshots
         lateinit var writer: DeviceSnapshotWriter
@@ -56,11 +66,11 @@ class LedgerRoundTripTest {
         val summaries = RoomSummaryRepository(db, db.summaryDao())
 
         fun build(scope: TestScope) = apply {
-            snapshots = LedgerSnapshots(db, settings) { listeners }
+            snapshots = LedgerSnapshots(db, settings, views) { listeners }
             writer = DeviceSnapshotWriter(store, snapshots, info, clock, scope.backgroundScope)
         }
 
-        fun service() = RoomBackupService(ApplicationProvider.getApplicationContext(), snapshots, store, writer, summaries, info, clock)
+        fun service() = RoomBackupService(ApplicationProvider.getApplicationContext(), snapshots, store, writer, safety, summaries, info, clock)
 
         suspend fun category(name: String) = db.categoryDao().getAllIncludingDeleted().first { it.name == name }
 
@@ -448,5 +458,167 @@ class LedgerRoundTripTest {
         val decoded = BackupCodec.decode(golden.readBytes())
         assertThat(decoded.manifest.formatVersion).isEqualTo(1)
         assertThat(decoded.data).isEqualTo(Samples.data.canonical())
+    }
+
+    // ---- Replace (P4-01) ----
+
+    private suspend fun fileOf(install: Install, name: String = "backup.spendly") = tmp.newFile(name).also {
+        it.writeBytes(BackupCodec.encode(install.snapshots.capture(), SpendlyDatabase.VERSION, "0.1.0", clock.instant()))
+    }
+
+    @Test fun replaceKeepsASafetyCopyAndCanBeUndone() = runTest {
+        val a = Install().build(this).apply { populate() }
+        val file = fileOf(a)
+        val b = Install().build(this).apply { seeder.seedDefaultsIfEmpty() }
+        b.expense(45_000, "Taxi", LocalDateTime.of(2026, 12, 10, 18, 0))
+        b.expense(9_900, "Restaurants", LocalDateTime.of(2026, 12, 11, 19, 0))
+        val before = b.snapshots.capture()
+        val summariesBefore = b.db.summaryDao().all()
+
+        val preview = b.service().inspectFile(Uri.fromFile(file).toString())
+        assertThat(preview.mode).isEqualTo(ImportMode.MERGE)
+        assertThat(preview.currentExpenses).isEqualTo(2)
+        assertThat(b.service().safetyCopy()).isNull()
+
+        val outcome = b.service().importFile(preview, replace = true)
+
+        assertThat(outcome.mode).isEqualTo(ImportMode.REPLACE)
+        assertThat(outcome.fullyVerified).isTrue()
+        val after = b.snapshots.capture()
+        assertThat(after.transactions).isEqualTo(a.snapshots.capture().transactions) // b's own two are gone
+        assertThat(after.categories).isEqualTo(a.snapshots.capture().categories)
+        assertThat(after.importBatches).isEqualTo(a.snapshots.capture().importBatches)
+        assertThat(b.db.summaryDao().all()).isEqualTo(a.db.summaryDao().all())
+        assertThat(b.settings.state.value.themeMode).isEqualTo(ThemeMode.DARK)
+        assertThat(b.service().safetyCopy()!!.transactions).isEqualTo(2)
+
+        val undone = b.service().undoReplace()
+
+        assertThat(undone.fullyVerified).isTrue()
+        assertThat(b.snapshots.capture()).isEqualTo(before)
+        assertThat(b.db.summaryDao().all()).isEqualTo(summariesBefore)
+        assertThat(b.service().safetyCopy()).isNull()
+    }
+
+    @Test fun withoutASafetyCopyNothingIsReplaced() = runTest {
+        val a = Install().build(this).apply { populate() }
+        val file = fileOf(a)
+        val unwritable = SafetyCopyStore(tmp.newFile("not-a-folder"))
+        val b = Install(safety = unwritable).build(this).apply { seeder.seedDefaultsIfEmpty() }
+        b.expense(45_000, "Taxi", LocalDateTime.of(2026, 12, 10, 18, 0))
+        val before = b.snapshots.capture()
+        val preview = b.service().inspectFile(Uri.fromFile(file).toString())
+
+        val e = assertThrows(BackupException::class.java) { kotlinx.coroutines.runBlocking { b.service().importFile(preview, replace = true) } }
+
+        assertThat(e.message).contains("nothing was changed")
+        assertThat(b.snapshots.capture()).isEqualTo(before)
+    }
+
+    @Test fun replaceIntoAnEmptySpendlyIsAPlainRestore() = runTest {
+        val a = Install().build(this).apply { populate() }
+        val file = fileOf(a)
+        val b = Install().build(this).apply { seeder.seedDefaultsIfEmpty() }
+
+        val preview = b.service().inspectFile(Uri.fromFile(file).toString())
+        val outcome = b.service().importFile(preview, replace = true)
+
+        assertThat(outcome.mode).isEqualTo(ImportMode.RESTORE)
+        assertThat(preview.currentExpenses).isEqualTo(0)
+        assertThat(b.service().safetyCopy()).isNull() // nothing was there to keep
+    }
+
+    // ---- Saved views in backups ----
+
+    private fun view(id: String, vararg categories: String) = SavedView(
+        id = id,
+        name = "View $id",
+        range = RangeSpec.Preset(RangePreset.THIS_MONTH),
+        view = ExploreView.LIST,
+        filter = ExpenseFilter(categoryIds = categories.mapTo(LinkedHashSet()) { CategoryId(it) }),
+    )
+
+    private suspend fun Install.addPets(id: String) {
+        val fuel = category("Fuel")
+        db.categoryDao().insertAll(listOf(fuel.copy(id = id, name = "Pets", sortOrder = 99)))
+    }
+
+    @Test fun savedViewsTravelAndFollowCategoriesOnMerge() = runTest {
+        val a = Install().build(this).apply { populate() }
+        a.addPets("pets-a")
+        a.views.save(view("v1", "pets-a"))
+        val file = fileOf(a)
+        val b = Install().build(this).apply { seeder.seedDefaultsIfEmpty() }
+        b.addPets("pets-b") // same name, same group: the file's Pets maps onto this one
+        b.expense(45_000, "Taxi", LocalDateTime.of(2026, 12, 10, 18, 0))
+        b.views.save(view("mine"))
+
+        b.service().importFile(b.service().inspectFile(Uri.fromFile(file).toString()))
+
+        assertThat(b.views.state.value.map { it.id }).containsExactly("mine", "v1").inOrder()
+        assertThat(b.views.state.value.last().filter.categoryIds).containsExactly(CategoryId("pets-b"))
+    }
+
+    @Test fun aBackupWithoutViewsKeepsItsBytesAndLeavesViewsAlone() = runTest {
+        val a = Install().build(this).apply { populate() }
+        assertThat(a.snapshots.capture().savedViews).isNull()
+        val file = fileOf(a)
+        val b = Install().build(this).apply { seeder.seedDefaultsIfEmpty() }
+        b.expense(45_000, "Taxi", LocalDateTime.of(2026, 12, 10, 18, 0))
+        b.views.save(view("mine"))
+
+        b.service().importFile(b.service().inspectFile(Uri.fromFile(file).toString()), replace = true)
+
+        assertThat(b.views.state.value.map { it.id }).containsExactly("mine")
+    }
+
+    @Test fun savedViewsRoundTripThroughAFile() = runTest {
+        val a = Install().build(this).apply { populate() }
+        a.views.save(view("v1", a.category("Fuel").id))
+        a.views.save(view("v2"))
+        val bytes = BackupCodec.encode(a.snapshots.capture(), SpendlyDatabase.VERSION, "0.1.0", clock.instant())
+
+        val target = Install().build(this)
+        target.snapshots.restoreIntoEmpty(BackupCodec.decode(bytes).data)
+
+        assertThat(target.views.state.value).isEqualTo(a.views.state.value)
+    }
+
+    // ---- Merge properties over random ledgers (PLAN §10.5) ----
+
+    @Test fun mergePropertiesHoldForRandomLedgers() = runTest {
+        val template = Install().build(this).apply { seeder.seedDefaultsIfEmpty() }.snapshots.capture()
+        val leaves = template.categories.filter { it.parentId != null }.map { it.id }
+        val day = LocalDate.of(2026, 1, 1).toEpochDay()
+        repeat(25) { seed ->
+            val rnd = kotlin.random.Random(seed)
+            fun record(id: String) = TransactionRecord(
+                id = id, type = "EXPENSE", amountMinor = rnd.nextLong(1, 1_000_000), currency = "PKR",
+                categoryId = leaves.random(rnd), occurredAt = 1_767_225_600_000L + rnd.nextLong(0, 300) * 86_400_000L,
+                utcOffsetMin = 300, localDate = day + rnd.nextLong(0, 300), note = if (rnd.nextBoolean()) "n$id" else null,
+                source = "APP", createdAt = 1, updatedAt = rnd.nextLong(2, 50), deletedAt = if (rnd.nextInt(5) == 0) 60 else null,
+            )
+            val ids = (0 until 40).map { "t$it" }
+            val local = ids.filter { rnd.nextInt(3) != 0 }.map(::record)
+            val incoming = ids.filter { rnd.nextInt(3) != 0 }.map(::record)
+            val here = Install().build(this)
+            here.snapshots.restoreIntoEmpty(template.copy(transactions = local))
+            val file = template.copy(transactions = incoming)
+
+            here.snapshots.merge(file)
+
+            val after = here.snapshots.capture().transactions.associateBy { it.id }
+            val mine = local.associateBy { it.id }
+            val theirs = incoming.associateBy { it.id }
+            assertThat(after.keys).isEqualTo(mine.keys + theirs.keys) // nothing lost, nothing invented
+            for (id in after.keys) {
+                val m = mine[id]
+                val t = theirs[id]
+                val expected = if (m == null || (t != null && t.updatedAt > m.updatedAt)) t else m // a tie keeps this phone's
+                assertThat(after.getValue(id)).isEqualTo(expected)
+            }
+            assertThat(here.snapshots.planMerge(file).isEmpty).isTrue() // a second merge changes nothing
+            assertThat(here.summaries.verify()).isTrue()
+        }
     }
 }
