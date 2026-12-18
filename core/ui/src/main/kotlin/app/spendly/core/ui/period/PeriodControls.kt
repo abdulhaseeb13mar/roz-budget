@@ -82,10 +82,13 @@ fun PeriodChips(spec: RangeSpec, onChange: (RangeSpec) -> Unit, modifier: Modifi
         item(key = "more") { FilterChip(selected = false, onClick = { dialog = RangeDialog.MORE }, label = { Text("More…") }) }
     }
     when (dialog) {
-        RangeDialog.CUSTOM -> CustomRangeDialog(onPick = { a, b ->
-            onChange(RangeSpec.Custom(DateRange(minOf(a, b), maxOf(a, b))))
-            dialog = null
-        }) { dialog = null }
+        RangeDialog.CUSTOM -> DateRangeDialog(
+            onPick = { a, b ->
+                onChange(RangeSpec.Custom(DateRange(minOf(a, b), maxOf(a, b))))
+                dialog = null
+            },
+            onDismiss = { dialog = null },
+        )
 
         RangeDialog.MORE -> MoreRangesDialog(onPick = {
             onChange(RangeSpec.Preset(it))
@@ -96,9 +99,10 @@ fun PeriodChips(spec: RangeSpec, onChange: (RangeSpec) -> Unit, modifier: Modifi
     }
 }
 
+/** Picks a start and end date (the end may be left out for a single day). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CustomRangeDialog(onPick: (LocalDate, LocalDate) -> Unit, onDismiss: () -> Unit) {
+fun DateRangeDialog(onPick: (LocalDate, LocalDate) -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     val state = rememberDateRangePickerState()
     fun day(ms: Long?) = ms?.let { Instant.ofEpochMilli(it).atOffset(ZoneOffset.UTC).toLocalDate() }
     DatePickerDialog(
@@ -110,7 +114,7 @@ private fun CustomRangeDialog(onPick: (LocalDate, LocalDate) -> Unit, onDismiss:
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     ) {
-        DateRangePicker(state = state, modifier = Modifier.weight(1f), showModeToggle = true)
+        DateRangePicker(state = state, modifier = modifier.weight(1f), showModeToggle = true)
     }
 }
 

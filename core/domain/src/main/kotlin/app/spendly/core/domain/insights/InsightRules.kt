@@ -85,6 +85,9 @@ object InsightThresholds {
     const val RECURRING_ACTIVE_DAYS = 40L
     const val RECURRING_LOOKBACK_DAYS = 200L
 
+    /** Other expenses allowed in the same category (and note) during a recurring run. */
+    const val RECURRING_STRAYS = 1
+
     /** Weekend-heavy: a weekend day at least this many × a weekday, over at least two weeks. */
     const val WEEKEND_RATIO = 1.5
     const val WEEKEND_MIN_DAYS = 14L
@@ -192,6 +195,10 @@ object InsightRules {
         return groups.mapNotNull { (key, items) ->
             val chain = longestMonthlyChain(items.sortedBy { it.localDate }) ?: return@mapNotNull null
             if (ChronoUnit.DAYS.between(chain.last().localDate, today) > InsightThresholds.RECURRING_ACTIVE_DAYS) return@mapNotNull null
+            // A payment a month, not frequent spending that happens to contain one: daily groceries
+            // or weekly dinners hold monthly-spaced chains too, but much else besides.
+            val span = chain.first().localDate..chain.last().localDate
+            if (items.count { it.localDate in span } > chain.size + InsightThresholds.RECURRING_STRAYS) return@mapNotNull null
             val monthly = percentile(chain.map { it.amountMinor }.sorted(), 0.5)
             val note = items.firstNotNullOfOrNull { it.note?.trim()?.takeIf(String::isNotEmpty) }.takeIf { key.second != null }
             Insight.Recurring(key.first, note, monthly, chain.size, chain.last().localDate, score = 0.8 + 0.05 * chain.size)

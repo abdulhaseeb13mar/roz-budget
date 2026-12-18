@@ -160,6 +160,17 @@ class InsightRulesTest {
         assertThat(InsightRules.recurring(series(1_000), november, today)).isEmpty()
     }
 
+    @Test fun frequentSpendingIsNotRecurring() {
+        // Daily groceries and weekly dinners contain month-spaced runs, but they are not one payment a month.
+        val daily = (0L until 150L).map { tx("groc", 1_000 + (it % 3) * 50, LocalDate.parse("2026-07-20").plusDays(it).toString()) }
+        val weekly = (0L until 20L).map { tx("rest", 2_400, LocalDate.parse("2026-08-01").plusWeeks(it).toString()) }
+        assertThat(InsightRules.recurring(daily + weekly, december, today)).isEmpty()
+        // One stray expense in the same category still leaves a monthly payment visible.
+        val bill = listOf("2026-09-10", "2026-10-10", "2026-11-10", "2026-12-10").map { tx("subs", 2_000, it) } + tx("subs", 300, "2026-10-22")
+        assertThat(InsightRules.recurring(bill, december, today).single().monthlyMinor).isEqualTo(rs(2_000))
+        assertThat(InsightRules.recurring(bill + tx("subs", 300, "2026-11-22"), december, today)).isEmpty()
+    }
+
     // ---- period shape ---------------------------------------------------------------------
 
     private fun weekly(weekend: Long) = DailyIndex.of(

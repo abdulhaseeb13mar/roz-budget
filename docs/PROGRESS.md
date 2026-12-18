@@ -13,7 +13,9 @@
   and "Open the app on"; P2-08 widgets. Left: P2-01 Drive spike (consent and round trips pass on the
   phone, including a background silent token past the 1-hour expiry; the 24 h+ check runs ~19 Dec
   16:30) and the P2-10 gate.
-- **Phase 3 in progress** (started 18 Dec, alongside the Phase 2 Drive wait). Done: P3-01 Summary Engine v2, P3-02 chart foundation.
+- **Phase 3 in progress** (started 18 Dec, alongside the Phase 2 Drive wait). Done: P3-01 Summary Engine v2, P3-02 chart
+  foundation, P3-03–P3-06 (Insights dashboard, category detail, compare, months-by-year table, insight rules).
+  Left: P3-07 golden numbers on the real data and the P3-08 gate.
 
 ## Decisions log
 
@@ -56,8 +58,13 @@
 | 2026-12-18 | T52 | For P4 auto-backups (same finding): scheduled backup work can wait many hours while Battery Saver is on, typically until the phone charges. Plan: periodic WorkManager backup plus a catch-up when the app is opened or an expense is saved and the last backup is overdue (expedited work, which Battery Saver doesn't hold — verify in P4), and Settings shows the last backup time. | Claude |
 | 2026-12-18 | T53 | Explore's average for weeks, weekends, months, quarters and years leaves out the unfinished current period when finished ones exist ("Average … per finished month"), like "Lowest" already did: a week 1–2 days in counted as a whole week could understate a weekly average by ~20%. A day average still counts today, matching the per-day figure. | Claude |
 | 2026-12-18 | T54 | Figures derived from the real export had slipped into test fixtures (lifetime and monthly totals, record count) and two docs. Replaced with made-up values; `verify.sh` now runs `scripts/privacy-scan.py` when the git-ignored export is present: it recomputes monthly, yearly, category and lifetime totals at run time and fails on any tracked file containing one, printing only file:line. The values remain in earlier commits (local only, no remote); a history rewrite before any push is the owner's call. | Claude |
-| 2026-12-18 | T55 | Insights charts are drawn with Compose Canvas in `core:designsystem` instead of Vico (planned in §4): we need five simple chart kinds (bars, stacked bars, lines, a weekday strip and a calendar heatmap), each with tap-to-select, TalkBack descriptions and theme colours; drawing them ourselves costs a few hundred lines, adds no dependency or API churn, and keeps Insights' first frame light. | Claude |
+| 2026-12-18 | T55 | Insights charts are drawn with Compose Canvas in `core:ui` instead of Vico (planned in §4): we need five simple chart kinds (bars, stacked bars, lines, a weekday strip and a calendar heatmap), each with tap-to-select, TalkBack descriptions and theme colours; drawing them ourselves costs a few hundred lines, adds no dependency or API churn, and keeps Insights' first frame light. | Claude |
 | 2026-12-18 | T56 | Summary Engine v2 (`core/domain/insights`) works on a `DailyIndex`: prefix sums over the daily rollup, so the total of any range is O(1) and the 5-year comparisons, pace and projections need no extra queries. While a period runs, every comparison uses the same days of the other period. The month-end projection is spent-so-far plus what the last six months (at least three) usually added after this day; with less history it extends the pace from day 7. | Claude |
+| 2026-12-18 | T57 | Insights puts the highlight cards right after Overview instead of sixth (§7.5): they are the shortest route to what changed, and each links to its evidence (a category, an expense, or a card further down). The other cards keep the planned order. | Claude |
+| 2026-12-18 | T58 | Explore and Insights share one period (`PeriodSelection`, an in-memory singleton): stepping a month on either screen, in category detail or in Compare moves them all, and tapping a month in the months-by-year table opens it on Insights. A fresh start opens on This month. | Claude |
+| 2026-12-18 | T59 | A range before the first record is unknown, not empty: Compare shows "No records" and says so instead of Rs 0 with every category "new", and notes when records start partway through the base range. Comparisons whose base isn't covered are dropped from Overview and the cards. | Claude |
+| 2026-12-18 | T60 | Unfinished periods are never measured against themselves: the trend's 3-period average for a running bucket is the three finished buckets before it, and the months-by-year shading runs from the lowest to the highest finished month, with the running month outlined. Heat cells are capped at 45% tint so the theme's text keeps 4.5:1 in both themes. | Claude |
+| 2026-12-18 | T61 | "Recurring" means one payment a month: a monthly-spaced run counts only if at most one other expense of the same category (and note) falls inside it, so daily groceries or weekly dinners never show as subscriptions. | Claude |
 | 2026-12-18 | T33 | Performance assertions run alone (`-Pspendly.perf=true` in `verify.sh`); in a parallel suite they measure contention. Long ranges are served by a per-day series (`dateTotals`) or per-category totals; per-day-per-category is for ranges up to a year. | Claude |
 | 2026-12-18 | T34 | Slack compose-lints enforced as errors: public screens take a `modifier`, helpers have one root, view models are default parameters (assisted ones too). | Claude |
 | 2026-12-18 | T22 | Rollup triggers use `INSERT … WHERE NOT EXISTS` + `UPDATE`, never `INSERT OR IGNORE`: an outer `INSERT OR ABORT` (Room's default) overrides a trigger's conflict clause. Triggers/views are versioned (`SchemaExtras.VERSION`) and self-heal on open. | Claude |
@@ -157,10 +164,21 @@
   Next/Previous accessibility actions and a live readout. Palette checker (`distinctColors`, CIEDE2000 ≥ 12):
   a part keeps its category colour unless it's close to one already drawn or to Other's grey; tested over
   every pair and triple of categories and 3,000 random top-five sets in both themes. Goldens reviewed.
-- [ ] P3-03 Insights dashboard (§7.5) with the period control shared with Explore
-- [ ] P3-04 Category detail
-- [ ] P3-05 Compare two periods and the year-over-year matrix
-- [ ] P3-06 Insight rules
+- [x] P3-03 Insights dashboard (§7.5, highlights moved up per T57) in `feature:insights`, sharing the period
+  with Explore (T58): Overview (total, count, per day, vs previous period and a year earlier, projection),
+  Highlights, Spending pace, Categories (donut, group or category level, change and sparkline per row),
+  Trend (weeks to years, stacked by the top five groups, 3-period average), Patterns (weekday, weekend split,
+  hour, calendar, no-spend days), Top expenses. One shared data source (`InsightsSource`) keeps a single
+  `DailyIndex` for all screens; work runs on the compute dispatcher.
+- [x] P3-04 Category detail: figures (total, count, share, average expense, times per week, change), the last
+  12 months, the split by category for a group, and its expenses; rows open the editor.
+- [x] P3-05 Compare (previous period, a year earlier or any dates; same days while a period runs; T59) and the
+  months-by-year table (T60), both from icons in the Insights bar.
+- [x] P3-06 Insight rules (`InsightRules`, 16 tests on both sides of every threshold): movers vs the 6-month
+  average, unusual expenses (3× the 90th percentile and a robust z-score), recurring payments (T61), weekend
+  share, no-spend days, pace warning, one category above half the spending. Each card names its figures and
+  opens its evidence. Feature tests: 10 presenter, 6 view-model, 8 screenshot (12 goldens, reviewed in both
+  themes); checked end to end on the emulator (navigation, shared period, editor and Back).
 - [ ] P3-07 Golden numbers on real data (git-ignored)
 - [ ] P3-08 Phase 3 gate
 

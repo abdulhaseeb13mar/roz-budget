@@ -24,7 +24,7 @@ echo "== Gradle: ${tasks[*]}"
 ./gradlew "${tasks[@]}" -Proborazzi.test.verify=true --continue --console=plain -q
 
 echo "== Test summary"
-for m in core/domain core/database core/datastore core/data core/backup core/designsystem core/ui feature/home feature/entry feature/settings feature/onboarding feature/categories feature/explore widget sync/gdrive; do
+for m in core/domain core/database core/datastore core/data core/backup core/designsystem core/ui feature/home feature/entry feature/settings feature/onboarding feature/categories feature/explore feature/insights widget sync/gdrive; do
   python3 -I scripts/test-summary.py "$m" | tail -1 | sed "s|^|$m: |"
 done
 if [[ "${1:-}" == "--coverage" ]]; then python3 -I scripts/coverage-summary.py; fi

@@ -31,3 +31,10 @@ sealed interface TabKey : NavKey
 @Serializable data class CategoryReorderKey(val parentId: String? = null) : NavKey
 
 @Serializable data object RecentlyDeletedKey : NavKey
+
+/** Insights for one category or group over the shared period. */
+@Serializable data class CategoryInsightKey(val id: String) : NavKey
+
+@Serializable data object CompareKey : NavKey
+
+@Serializable data object YearTableKey : NavKey

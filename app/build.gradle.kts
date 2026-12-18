@@ -90,6 +90,7 @@ dependencies {
     implementation(projects.feature.onboarding)
     implementation(projects.feature.categories)
     implementation(projects.feature.explore)
+    implementation(projects.feature.insights)
     implementation(projects.widget)
     implementation(libs.androidx.work.runtime)
     debugImplementation(projects.sync.gdrive) // P2-01 spike; becomes implementation in P4-02

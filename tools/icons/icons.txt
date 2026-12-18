@@ -25,6 +25,7 @@ close
 cloud_done
 cloud_off
 cloud_upload
+compare_arrows
 content_copy
 dark_mode
 date_range
@@ -35,6 +36,7 @@ edit
 edit_note
 error
 event
+event_repeat
 expand_less
 expand_more
 filter_list
@@ -46,10 +48,12 @@ insights fill
 ios_share
 keyboard
 light_mode
+lightbulb
 merge
 more_vert
 notes
 open_in_new
+pie_chart
 push_pin fill
 query_stats fill
 restore_from_trash
@@ -59,8 +63,10 @@ select_all
 sell
 settings fill
 share
+speed
 swap_vert
 sync
+table_chart
 today
 trending_down
 trending_flat

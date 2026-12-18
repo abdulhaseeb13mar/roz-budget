@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -70,7 +71,9 @@ fun ChartReadout(text: String, modifier: Modifier = Modifier) {
         text,
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
+        minLines = 2,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
         modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
     )
 }

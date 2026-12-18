@@ -190,6 +190,8 @@ class InsightsEngineTest {
         trend.totals.indices.forEach { i -> assertThat(trend.stacks.sumOf { it.totals[i] }).isEqualTo(trend.totals[i]) }
         assertThat(trend.rolling.take(2)).containsExactly(null, null)
         assertThat(trend.rolling[2]).isEqualTo(Math.round(trend.totals.take(3).average()))
+        // December is still running: its yardstick is September to November.
+        assertThat(trend.rolling.last()).isEqualTo(Math.round(trend.totals.subList(8, 11).average()))
     }
 
     // ---- patterns ------------------------------------------------------------------------

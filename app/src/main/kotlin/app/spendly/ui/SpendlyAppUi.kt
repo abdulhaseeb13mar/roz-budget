@@ -40,12 +40,18 @@ import app.spendly.feature.entry.EntryRoute
 import app.spendly.feature.explore.ExploreRoute
 import app.spendly.feature.explore.RecentlyDeletedRoute
 import app.spendly.feature.home.HomeRoute
+import app.spendly.feature.insights.CategoryInsightRoute
+import app.spendly.feature.insights.CompareRoute
+import app.spendly.feature.insights.InsightsRoute
+import app.spendly.feature.insights.YearTableRoute
 import app.spendly.feature.onboarding.ImportRoute
 import app.spendly.feature.onboarding.WelcomeRoute
 import app.spendly.feature.settings.SettingsRoute
 import app.spendly.navigation.CategoriesKey
 import app.spendly.navigation.CategoryEditKey
+import app.spendly.navigation.CategoryInsightKey
 import app.spendly.navigation.CategoryReorderKey
+import app.spendly.navigation.CompareKey
 import app.spendly.navigation.EntryKey
 import app.spendly.navigation.ExploreKey
 import app.spendly.navigation.HomeKey
@@ -55,6 +61,7 @@ import app.spendly.navigation.RecentlyDeletedKey
 import app.spendly.navigation.SettingsKey
 import app.spendly.navigation.TabKey
 import app.spendly.navigation.WelcomeKey
+import app.spendly.navigation.YearTableKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -158,7 +165,27 @@ fun SpendlyAppUi(
                     RecentlyDeletedRoute(onBack = { backStack.remove(RecentlyDeletedKey) })
                 }
                 entry<InsightsKey> {
-                    ComingSoon(padding, "insights", "Insights are on the way", "Trends, top categories and where you could cut back.")
+                    InsightsRoute(
+                        contentPadding = padding,
+                        onCategory = { id -> backStack.add(CategoryInsightKey(id)) },
+                        onExpense = { id -> backStack.add(EntryKey(editId = id)) },
+                        onCompare = { backStack.add(CompareKey) },
+                        onYears = { backStack.add(YearTableKey) },
+                    )
+                }
+                entry<CategoryInsightKey> { key ->
+                    CategoryInsightRoute(
+                        id = key.id,
+                        onBack = { backStack.remove(key) },
+                        onCategory = { id -> backStack.add(CategoryInsightKey(id)) },
+                        onExpense = { id -> backStack.add(EntryKey(editId = id)) },
+                    )
+                }
+                entry<CompareKey> {
+                    CompareRoute(onBack = { backStack.remove(CompareKey) })
+                }
+                entry<YearTableKey> {
+                    YearTableRoute(onBack = { backStack.remove(YearTableKey) }, onMonth = { backStack.remove(YearTableKey) })
                 }
                 entry<EntryKey> { key ->
                     EntryRoute(
@@ -209,11 +236,6 @@ fun SpendlyAppUi(
             },
         )
     }
-}
-
-@Composable
-private fun ComingSoon(padding: androidx.compose.foundation.layout.PaddingValues, icon: String, title: String, body: String) {
-    EmptyState(icon = icon, title = title, body = body, modifier = Modifier.fillMaxSize().padding(padding))
 }
 
 /**

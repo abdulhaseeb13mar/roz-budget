@@ -177,9 +177,15 @@ object InsightsEngine {
         val stacks = top.map { id -> TrendStack(id, perBucket.map { it[id]?.get(0) ?: 0L }) }
         val other = totals.mapIndexed { i, t -> t - stacks.sumOf { it.totals[i] } }
         val withOther = if (top.isNotEmpty() && other.any { it > 0 }) stacks + TrendStack(null, other) else stacks
-        val rolling = totals.indices.map { i -> if (i < 2) null else Math.round(totals.subList(i - 2, i + 1).average()) }
         val last = buckets.last()
-        return Trend(granularity, buckets, totals, withOther, rolling, lastIsPartial = today in last && today.isBefore(last.endInclusive))
+        val partial = today in last && today.isBefore(last.endInclusive)
+        // Three buckets ending here; an unfinished bucket is measured against the three finished
+        // ones before it, since averaging it in would drag the yardstick down.
+        val rolling = totals.indices.map { i ->
+            val end = if (partial && i == totals.lastIndex) i else i + 1
+            if (end < 3) null else Math.round(totals.subList(end - 3, end).average())
+        }
+        return Trend(granularity, buckets, totals, withOther, rolling, lastIsPartial = partial)
     }
 
     // ---- Patterns ------------------------------------------------------------------------

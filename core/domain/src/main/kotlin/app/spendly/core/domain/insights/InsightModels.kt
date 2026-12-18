@@ -44,7 +44,7 @@ data class PeriodFrame(val range: DateRange, val granularity: Granularity?) {
 }
 
 /** The first [days] days of [range] (all of it when shorter). */
-internal fun DateRange.firstDays(days: Long): DateRange = DateRange(start, minOf(endInclusive, start.plusDays(maxOf(days, 1) - 1)))
+fun DateRange.firstDays(days: Long): DateRange = DateRange(start, minOf(endInclusive, start.plusDays(maxOf(days, 1) - 1)))
 
 /** A total against a base total over [base]. [ratio] is 0.27 for +27%, null without a base. */
 data class Change(val currentMinor: Long, val baseMinor: Long, val base: DateRange) {
@@ -99,7 +99,10 @@ data class Trend(
     val buckets: List<DateRange>,
     val totals: List<Long>,
     val stacks: List<TrendStack>,
-    /** Average of each bucket and the two before it; null for the first two. */
+    /**
+     * Average of each bucket and the two before it (null for the first two). An unfinished last
+     * bucket gets the average of the three finished buckets before it instead.
+     */
     val rolling: List<Long?>,
     /** The last bucket is still running. */
     val lastIsPartial: Boolean,
