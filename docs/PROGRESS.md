@@ -13,6 +13,7 @@
   and "Open the app on"; P2-08 widgets. Left: P2-01 Drive spike (consent and round trips pass on the
   phone, including a background silent token past the 1-hour expiry; the 24 h+ check runs ~19 Dec
   16:30) and the P2-10 gate.
+- **Phase 3 in progress** (started 18 Dec, alongside the Phase 2 Drive wait). Done: P3-01 Summary Engine v2.
 
 ## Decisions log
 
@@ -55,6 +56,8 @@
 | 2026-12-18 | T52 | For P4 auto-backups (same finding): scheduled backup work can wait many hours while Battery Saver is on, typically until the phone charges. Plan: periodic WorkManager backup plus a catch-up when the app is opened or an expense is saved and the last backup is overdue (expedited work, which Battery Saver doesn't hold — verify in P4), and Settings shows the last backup time. | Claude |
 | 2026-12-18 | T53 | Explore's average for weeks, weekends, months, quarters and years leaves out the unfinished current period when finished ones exist ("Average … per finished month"), like "Lowest" already did: a week 1–2 days in counted as a whole week could understate a weekly average by ~20%. A day average still counts today, matching the per-day figure. | Claude |
 | 2026-12-18 | T54 | Figures derived from the real export had slipped into test fixtures (lifetime and monthly totals, record count) and two docs. Replaced with made-up values; `verify.sh` now runs `scripts/privacy-scan.py` when the git-ignored export is present: it recomputes monthly, yearly, category and lifetime totals at run time and fails on any tracked file containing one, printing only file:line. The values remain in earlier commits (local only, no remote); a history rewrite before any push is the owner's call. | Claude |
+| 2026-12-18 | T55 | Insights charts are drawn with Compose Canvas in `core:designsystem` instead of Vico (planned in §4): we need five simple chart kinds (bars, stacked bars, lines, a weekday strip and a calendar heatmap), each with tap-to-select, TalkBack descriptions and theme colours; drawing them ourselves costs a few hundred lines, adds no dependency or API churn, and keeps Insights' first frame light. | Claude |
+| 2026-12-18 | T56 | Summary Engine v2 (`core/domain/insights`) works on a `DailyIndex`: prefix sums over the daily rollup, so the total of any range is O(1) and the 5-year comparisons, pace and projections need no extra queries. While a period runs, every comparison uses the same days of the other period. The month-end projection is spent-so-far plus what the last six months (at least three) usually added after this day; with less history it extends the pace from day 7. | Claude |
 | 2026-12-18 | T33 | Performance assertions run alone (`-Pspendly.perf=true` in `verify.sh`); in a parallel suite they measure contention. Long ranges are served by a per-day series (`dateTotals`) or per-category totals; per-day-per-category is for ranges up to a year. | Claude |
 | 2026-12-18 | T34 | Slack compose-lints enforced as errors: public screens take a `modifier`, helpers have one root, view models are default parameters (assisted ones too). | Claude |
 | 2026-12-18 | T22 | Rollup triggers use `INSERT … WHERE NOT EXISTS` + `UPDATE`, never `INSERT OR IGNORE`: an outer `INSERT OR ABORT` (Room's default) overrides a trigger's conflict clause. Triggers/views are versioned (`SchemaExtras.VERSION`) and self-heal on open. | Claude |
@@ -140,6 +143,22 @@
   release 0.2.0 (versionCode 2) installed on the phone after the owner's fresh backup (18 Dec 17:50),
   health check "All good", phone medians as installed: cold 138 ms first frame / 169 ms data, warm 26 ms,
   Quick Add 152 / 190 ms. **Left:** the 24 h Drive check (P2-01), then tag `phase-2`.
+
+## Phase 3 — Insights
+
+- [x] P3-01 Summary Engine v2 (`core/domain/insights`): `DailyIndex`, overview with like-for-like
+  comparisons (previous period, last year), month-end projection, cumulative pace vs last month and the
+  six-month average, category movers with sparklines, stacked trends with a 3-period rolling average,
+  weekday/weekend/hour patterns, calendar, no-spend days, top expenses, month × year table (fiscal years
+  too), compare two periods, category detail. 16 unit tests on a made-up household.
+- [ ] P3-02 Chart foundation (Compose Canvas, T55): Midnight Lime axes/grid/markers, donut, heatmap,
+  TalkBack summaries, tap-for-value, category palette check in light and dark
+- [ ] P3-03 Insights dashboard (§7.5) with the period control shared with Explore
+- [ ] P3-04 Category detail
+- [ ] P3-05 Compare two periods and the year-over-year matrix
+- [ ] P3-06 Insight rules
+- [ ] P3-07 Golden numbers on real data (git-ignored)
+- [ ] P3-08 Phase 3 gate
 
 ## Open items needing the owner
 
