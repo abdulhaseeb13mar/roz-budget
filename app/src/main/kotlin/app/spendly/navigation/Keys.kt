@@ -19,8 +19,14 @@ sealed interface TabKey : NavKey
 
 @Serializable data object WelcomeKey : NavKey
 
-/** Import of a Spendly backup file; [fromOnboarding] decides where "Open Spendly" leads. */
-@Serializable data class ImportKey(val fromOnboarding: Boolean) : NavKey
+/**
+ * Import of a Spendly backup file; [fromOnboarding] decides where "Open Spendly" leads. [uri]: a file
+ * already chosen (a Google Drive backup). [undo]: put back the data from before the last Replace.
+ */
+@Serializable data class ImportKey(val fromOnboarding: Boolean, val uri: String? = null, val undo: Boolean = false) : NavKey
+
+/** Backup & restore: Google Drive, backup files. */
+@Serializable data class BackupKey(val fromOnboarding: Boolean = false) : NavKey
 
 @Serializable data object CategoriesKey : NavKey
 

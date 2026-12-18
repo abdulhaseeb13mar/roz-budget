@@ -12,6 +12,7 @@ import app.spendly.core.domain.backup.BackupImportOutcome
 import app.spendly.core.domain.backup.BackupImportPreview
 import app.spendly.core.domain.backup.BackupService
 import app.spendly.core.domain.backup.BackupSummary
+import app.spendly.core.domain.backup.CreatedBackup
 import app.spendly.core.domain.backup.ExportedBackup
 import app.spendly.core.domain.backup.ImportMode
 import app.spendly.core.domain.backup.RestoreOutcome
@@ -39,17 +40,23 @@ class RoomBackupService @Inject constructor(
 ) : BackupService {
 
     override suspend fun exportForSharing(): ExportedBackup {
-        val data = snapshots.capture()
-        val now = clock.instant()
-        val bytes = BackupCodec.encode(data, SpendlyDatabase.VERSION, appInfo.versionName, now)
-        val name = "spendly-backup-${LocalDateTime.ofInstant(now, clock.zone()).format(FILE_TIME)}.$BACKUP_EXTENSION"
+        val backup = createBackup()
         val file = withContext(Dispatchers.IO) {
             val dir = File(context.cacheDir, EXPORTS).apply { mkdirs() }
             dir.listFiles()?.forEach { it.delete() } // only the newest export is kept
-            File(dir, name).apply { writeBytes(bytes) }
+            File(dir, backup.fileName).apply { writeBytes(backup.bytes) }
         }
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.backupfiles", file)
-        return ExportedBackup(uri.toString(), name, bytes.size.toLong(), BackupCodec.readManifest(bytes).toSummary())
+        return ExportedBackup(uri.toString(), backup.fileName, backup.bytes.size.toLong(), backup.summary)
+    }
+
+    override suspend fun createBackup(): CreatedBackup {
+        val data = snapshots.capture()
+        val now = clock.instant()
+        val bytes = withContext(Dispatchers.Default) { BackupCodec.encode(data, SpendlyDatabase.VERSION, appInfo.versionName, now) }
+        val manifest = BackupCodec.readManifest(bytes)
+        val name = "$BACKUP_FILE_PREFIX${LocalDateTime.ofInstant(now, clock.zone()).format(FILE_TIME)}.$BACKUP_EXTENSION"
+        return CreatedBackup(bytes, name, manifest.dataSha256, manifest.toSummary())
     }
 
     override suspend fun previousInstallSnapshot(): BackupSummary? {

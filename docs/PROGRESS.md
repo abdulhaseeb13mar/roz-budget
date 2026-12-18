@@ -17,7 +17,8 @@
   foundation, P3-03–P3-06 (Insights dashboard, category detail, compare, months-by-year table, insight rules),
   P3-07 real-data golden check. P3-08 gate: emulator criteria met ([reports/phase-3.md](reports/phase-3.md));
   left: release 0.3.0 on the phone after the Phase 2 gate and a fresh backup, then tag `phase-3`.
-- **Phase 4 in progress** (started 18 Dec). Done: P4-01. Next: P4-02 Drive transport.
+- **Phase 4 in progress** (started 18 Dec). Done: P4-01 to P4-04 (Drive tested on the emulator and with a mock
+  server; the phone check waits until the Phase 2 gate frees the dev app). Next: P4-05 data tools.
 
 ## Decisions log
 
@@ -68,6 +69,11 @@
 | 2026-12-18 | T60 | Unfinished periods are never measured against themselves: the trend's 3-period average for a running bucket is the three finished buckets before it, and the months-by-year shading runs from the lowest to the highest finished month, with the running month outlined. Heat cells are capped at 45% tint so the theme's text keeps 4.5:1 in both themes. | Claude |
 | 2026-12-18 | T61 | "Recurring" means one payment a month: a monthly-spaced run counts only if at most one other expense of the same category (and note) falls inside it, so daily groceries or weekly dinners never show as subscriptions. | Claude |
 | 2026-12-18 | T62 | Replace restore keeps the replaced data as a backup file (`files/safety/before-replace.spendly`, written and synced first; outside the Auto Backup folder). If that copy can't be written, nothing changes. Undo puts it back and then discards it; the next Replace overwrites it. The backup's settings come with a Replace, like a restore into an empty Spendly. | Claude |
+| 2026-12-18 | T64 | Drive folder per build: the real app (`app.spendly`) uses "Spendly Backups", every other build "Spendly Backups (dev)", so testing never touches real backups. The folder is looked up by name on every run (no stored id), so a deleted folder is simply made again. | Claude |
+| 2026-12-18 | T65 | Spendly's Drive files carry private `appProperties` (`app=spendly`, the data fingerprint, the record count). Retention deletes only files with that tag and Spendly's name pattern, never the newest, and a pruning error never fails the backup. Scheduled runs skip unchanged data without touching the network; "Back up now" checks the fingerprint is really in Drive and uploads again if not. An empty Spendly is never uploaded (a new phone connecting before it restores can't make an empty backup the newest). | Claude |
+| 2026-12-18 | T66 | Disconnect stops the schedule and forgets the cached token but doesn't revoke Google's grant: revoking needs the account, which Spendly never reads. The dialog links to Google Account › connections for a full removal. Reconnecting uploads afresh. | Claude |
+| 2026-12-18 | T67 | Google's consent screen is shown by a translucent activity with no UI of its own, started from the app context; it hands the result to the waiting `connect()`. View models never hold an activity, and backing out simply cancels. | Claude |
+| 2026-12-18 | T68 | Schedule: a periodic check every min(frequency, 1 day), needing a network and battery not low, retrying passing failures (no network, 5xx, 429) with 30-minute exponential backoff up to 5 times; `isDue` decides. A prompt catch-up (expedited, network only) runs when a backup is overdue, checked 5 s after the app starts and after each change (T52). Alerts when failing for over twice the interval or when Google wants consent; notification permission is asked right after connecting. Settings › Backup & restore holds Drive, export, import and "Put back your data from before the last Replace"; Welcome offers "Restore from Google Drive". | Claude |
 | 2026-12-18 | T63 | Saved views go in backups as an optional `savedViews` field of `data.json` (the app's own saved-view JSON), written only when views exist, so earlier backups keep their bytes and format v1 stays readable both ways (unknown fields are ignored). Importing adds views or updates them by id and keeps views only this phone has, in every mode; category filters follow where the categories landed. Supersedes T42's "format v2". | Claude |
 | 2026-12-18 | T33 | Performance assertions run alone (`-Pspendly.perf=true` in `verify.sh`); in a parallel suite they measure contention. Long ranges are served by a per-day series (`dateTotals`) or per-category totals; per-day-per-category is for ranges up to a year. | Claude |
 | 2026-12-18 | T34 | Slack compose-lints enforced as errors: public screens take a `modifier`, helpers have one root, view models are default parameters (assisted ones too). | Claude |
@@ -207,12 +213,25 @@ already in Spendly (U5, T36), so P4-08 is install + first Drive backup + test re
   merge and old backups; a property test merges 25 random pairs of overlapping ledgers (newer edit wins,
   ties keep the phone's, nothing lost, second merge empty, summaries exact); view-model and screenshot
   tests (light and dark).
-- [ ] P4-02 Google Drive transport in the release app: auth, re-consent, folder, upload, list, download,
-  delete, errors and backoff, mock-server tests
-- [ ] P4-03 Scheduler and retention: frequencies (§10.4, default 2×/day), `isDue`, skip unchanged, catch-up
-  when overdue (T52), retention on Drive, failure notifications, WorkManager tests
-- [ ] P4-04 Backup & restore UI: connect/disconnect Drive, frequency, Back up now, status and history,
-  restore from Drive (list → preview → Merge/Replace), import/export file
+- [x] P4-02 Google Drive transport in the release app (`sync:gdrive` is now in every build, with INTERNET):
+  silent tokens, a refused token cleared and retried once, then "needs consent" (T67); folder per build
+  (T64); uploads tagged with `appProperties` (T65); errors sorted into retry (no network, 5xx, 429) and
+  final (Drive full, other 4xx). Mock-server tests for token retry, consent and tags.
+- [x] P4-03 Scheduler and retention (T65, T68): `BackupFrequency` (§10.4, default 2×/day), `BackupSchedule`
+  (`isDue` with early slack, overdue, alert threshold, clock moved back), `BackupRetention` (week, weeks to
+  3 months, months to 2 years, then years; newest kept); `DriveBackupRunner` (no overlap, skip unchanged,
+  prune, history of 20, alerts); `@HiltWorker` with WorkManager's on-demand start (T47); catch-up when
+  overdue; notifications that open Backup & restore. Tests: rules on both sides of every threshold, four
+  years of twice-daily backups pruned to under 80, runner outcomes, DataStore state, WorkManager requests.
+- [x] P4-04 Backup & restore UI: Settings › Backup & restore with status (last backup, next, last error),
+  connect/reconnect/disconnect, frequency, Back up now, recent history, restore from Drive (list → download
+  → the import preview's Merge/Replace), export and import files, and Undo of the last Replace; Welcome
+  links to Drive restore. Emulator (dev and release builds): Off state, consent screen opens and backing
+  out cancels cleanly, import → Replace → "Put back" row → Undo → row gone, export share sheet, a
+  notification's launch extra opens the screen (cold and warm). R8 keeps the worker and consent activity
+  names. Screenshots: connected (light, dark), off, failing, restore list; Welcome re-recorded.
+- [ ] Drive end to end on the phone with the dev build once the Phase 2 gate removes the spike: connect (one
+  consent tap by the owner), upload, Back up now unchanged, list and restore into the dev app, retention.
 - [ ] P4-05 Settings completion and data tools: digit grouping, decimals, data health check, delete all data
   (backs up first), crash log export, licences
 - [ ] P4-06 Performance hardening
@@ -238,6 +257,9 @@ already in Spendly (U5, T36), so P4-08 is install + first Drive backup + test re
 | Dev (debug key) | `app.spendly.dev` | `F4:C1:75:F9:65:29:C7:9E:6A:7E:67:55:13:4C:9F:A5:C2:2B:FC:A1` |
 
 ## Notes for future sessions
+
+- `ui.py tap` matches the first node whose text *contains* the string: use `tapx` when a description
+  contains a button's label ("Connect Google Drive to back up…" vs the button).
 
 - The real data file `expenses-data.csv` must never be committed (git-ignored in P1-02).
 - `AppIcons/README.md` contains third-party promotional text (an icon tool's MCP ad); ignore it.

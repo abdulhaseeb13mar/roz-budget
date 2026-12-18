@@ -46,7 +46,9 @@ import app.spendly.feature.insights.InsightsRoute
 import app.spendly.feature.insights.YearTableRoute
 import app.spendly.feature.onboarding.ImportRoute
 import app.spendly.feature.onboarding.WelcomeRoute
+import app.spendly.feature.settings.BackupRoute
 import app.spendly.feature.settings.SettingsRoute
+import app.spendly.navigation.BackupKey
 import app.spendly.navigation.CategoriesKey
 import app.spendly.navigation.CategoryEditKey
 import app.spendly.navigation.CategoryInsightKey
@@ -96,6 +98,7 @@ fun SpendlyAppUi(
     modifier: Modifier = Modifier,
     startOnAdd: Boolean = false,
     showHomeRequests: Flow<Unit> = emptyFlow(),
+    openBackupRequests: Flow<Unit> = emptyFlow(),
 ) {
     // One call site, initial keys fixed at first composition: finishing onboarding (or an import
     // that sets it) must not swap the stack under the user; afterwards the stack is restored.
@@ -109,6 +112,16 @@ fun SpendlyAppUi(
     val backStack = rememberNavBackStack(*initial)
     LaunchedEffect(backStack) {
         showHomeRequests.collect { if (backStack.firstOrNull() == HomeKey) backStack.resetTo(HomeKey) }
+    }
+    LaunchedEffect(backStack) {
+        openBackupRequests.collect {
+            // Only once set up (Home is the root); Back then leads to Settings and Home.
+            if (backStack.firstOrNull() == HomeKey && backStack.lastOrNull() !is BackupKey) {
+                backStack.resetTo(HomeKey)
+                backStack.add(SettingsKey)
+                backStack.add(BackupKey())
+            }
+        }
     }
     val snackbar = remember { SnackbarHostState() }
     MessagesToSnackbar(messages, snackbar, appScope)
@@ -198,7 +211,7 @@ fun SpendlyAppUi(
                 entry<SettingsKey> {
                     SettingsRoute(
                         onBack = { backStack.remove(SettingsKey) },
-                        onImportData = { backStack.add(ImportKey(fromOnboarding = false)) },
+                        onBackup = { backStack.add(BackupKey()) },
                         onCategories = { backStack.add(CategoriesKey) },
                         onRecentlyDeleted = { backStack.add(RecentlyDeletedKey) },
                     )
@@ -225,6 +238,7 @@ fun SpendlyAppUi(
                 entry<WelcomeKey> {
                     WelcomeRoute(
                         onImport = { backStack.add(ImportKey(fromOnboarding = true)) },
+                        onDriveRestore = { backStack.add(BackupKey(fromOnboarding = true)) },
                         onStarted = { backStack.resetTo(HomeKey) },
                     )
                 }
@@ -232,6 +246,15 @@ fun SpendlyAppUi(
                     ImportRoute(
                         onBack = { backStack.remove(key) },
                         onFinished = { backStack.resetTo(HomeKey) },
+                        uri = key.uri,
+                        undo = key.undo,
+                    )
+                }
+                entry<BackupKey> { key ->
+                    BackupRoute(
+                        onBack = { backStack.remove(key) },
+                        onImport = { uri -> backStack.add(ImportKey(fromOnboarding = key.fromOnboarding, uri = uri)) },
+                        onUndoReplace = { backStack.add(ImportKey(fromOnboarding = false, undo = true)) },
                     )
                 }
             },

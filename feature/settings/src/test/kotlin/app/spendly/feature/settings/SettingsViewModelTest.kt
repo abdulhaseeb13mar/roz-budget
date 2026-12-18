@@ -1,18 +1,15 @@
 package app.spendly.feature.settings
 
 import app.spendly.core.domain.AppInfo
-import app.spendly.core.domain.backup.BackupImportOutcome
-import app.spendly.core.domain.backup.BackupImportPreview
-import app.spendly.core.domain.backup.BackupService
-import app.spendly.core.domain.backup.BackupSummary
-import app.spendly.core.domain.backup.ExportedBackup
-import app.spendly.core.domain.backup.RestoreOutcome
+import app.spendly.core.domain.backup.cloud.CloudBackupState
 import app.spendly.core.domain.repository.SummaryRepository
+import app.spendly.core.domain.time.FixedClock
 import app.spendly.core.model.CategoryTotal
 import app.spendly.core.model.DailyCategoryTotal
 import app.spendly.core.model.DateRange
 import app.spendly.core.model.DigitGrouping
 import app.spendly.core.model.ThemeMode
+import app.spendly.core.testing.FakeCloudBackups
 import app.spendly.core.testing.FakeLedger
 import app.spendly.core.testing.FakeSettingsRepository
 import app.spendly.core.testing.MainDispatcherRule
@@ -27,7 +24,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
 import java.time.DayOfWeek
-import java.time.Instant
+import java.time.LocalDateTime
 import java.time.Month
 
 class SettingsViewModelTest {
@@ -48,27 +45,25 @@ class SettingsViewModelTest {
 
     private val repo = FakeSettingsRepository()
     private val messages = AppMessages()
-    private class FakeBackups : BackupService {
-        override suspend fun exportForSharing() =
-            ExportedBackup("content://x/spendly-backup.spendly", "spendly-backup.spendly", 10, BackupSummary(Instant.EPOCH, "0.1.0", 3, 42))
-        override suspend fun previousInstallSnapshot(): BackupSummary? = null
-        override suspend fun restorePreviousInstall(): RestoreOutcome = error("unused")
-        override suspend fun inspectFile(uri: String): BackupImportPreview = error("unused")
-        override suspend fun importFile(preview: BackupImportPreview, replace: Boolean): BackupImportOutcome = error("unused")
-        override suspend fun safetyCopy(): BackupSummary? = null
-        override suspend fun undoReplace(): BackupImportOutcome = error("unused")
-    }
+    private val cloud = FakeCloudBackups()
+    private val clock = FixedClock.at(LocalDateTime.of(2026, 12, 18, 21, 0))
 
     private fun vm(summaries: SummaryRepository = FakeSummaries(true)) =
-        SettingsViewModel(repo, summaries, FakeLedger(), messages, FakeBackups(), AppInfo("0.1.0", 1, true, "app.spendly.dev"))
+        SettingsViewModel(repo, summaries, FakeLedger(), messages, cloud, clock, AppInfo("0.1.0", 1, true, "app.spendly.dev"))
 
-    @Test fun exportOpensShareSheetOnce() = runTest(main.dispatcher) {
+    @Test fun backupRowSummarisesDrive() = runTest(main.dispatcher) {
         val vm = vm()
-        vm.exportBackup()
-        val request = vm.shareRequests.first()
-        assertThat(request.fileName).isEqualTo("spendly-backup.spendly")
-        assertThat(request.description).isEqualTo("42 records")
-        assertThat(vm.exportRunning.value).isFalse()
+        backgroundScope.launch { vm.backupSummary.collect {} }
+        assertThat(vm.backupSummary.value).isEqualTo("Google Drive is off · backup files")
+
+        cloud.state.value = CloudBackupState(connected = true)
+        assertThat(vm.backupSummary.value).isEqualTo("Google Drive · first backup coming up")
+
+        cloud.state.value = CloudBackupState(connected = true, lastSuccessAt = clock.instant().minusSeconds(3_600))
+        assertThat(vm.backupSummary.value).isEqualTo("Google Drive · last backup today, 8:00 pm")
+
+        cloud.state.value = cloud.state.value.copy(failingSince = clock.instant())
+        assertThat(vm.backupSummary.value).isEqualTo("Google Drive · not working, tap to see why")
     }
 
     @Test fun editsAreValidatedAndPersisted() = runTest(main.dispatcher) {

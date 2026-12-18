@@ -49,6 +49,7 @@ class ImportViewModelTest {
         var replaced: Boolean? = null
         var undone = false
         override suspend fun exportForSharing(): ExportedBackup = error("unused")
+        override suspend fun createBackup(): app.spendly.core.domain.backup.CreatedBackup = error("unused")
         override suspend fun previousInstallSnapshot(): BackupSummary? = null
         override suspend fun restorePreviousInstall(): RestoreOutcome = error("unused")
         override suspend fun inspectFile(uri: String) = preview ?: throw BackupException("This file isn't a Spendly backup")
@@ -81,6 +82,30 @@ class ImportViewModelTest {
         vm.onUndo()
         assertThat(backups.undone).isTrue()
         assertThat((vm.state.value as ImportUiState.Done).undone).isTrue()
+    }
+
+    @Test fun aFileChosenElsewhereOpensItsPreviewOnce() = runTest(main.dispatcher) {
+        val vm = ImportViewModel(FakeBackups(preview(ImportMode.MERGE, new = 2, updated = 0, unchanged = 9)), FakeSettingsRepository())
+        vm.start("file:///cache/drive-downloads/spendly-backup-a.spendly", undo = false)
+        assertThat(vm.state.value).isInstanceOf(ImportUiState.Preview::class.java)
+
+        vm.onReplaceChosen(true)
+        vm.start("file:///cache/drive-downloads/spendly-backup-a.spendly", undo = false) // recomposed: no restart
+        assertThat((vm.state.value as ImportUiState.Preview).replace).isTrue()
+    }
+
+    @Test fun undoFromBackupSettingsPutsDataBack() = runTest(main.dispatcher) {
+        val backups = FakeBackups(null)
+        val vm = ImportViewModel(backups, FakeSettingsRepository())
+        vm.start(uri = null, undo = true)
+        assertThat(backups.undone).isTrue()
+        assertThat((vm.state.value as ImportUiState.Done).undone).isTrue()
+    }
+
+    @Test fun noFileMeansThePicker() = runTest(main.dispatcher) {
+        val vm = ImportViewModel(FakeBackups(null), FakeSettingsRepository())
+        vm.start(uri = null, undo = false)
+        assertThat(vm.state.value).isEqualTo(ImportUiState.Idle)
     }
 
     @Test fun replaceCannotBeChosenForAPlainRestore() = runTest(main.dispatcher) {

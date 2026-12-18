@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
+import app.spendly.core.domain.backup.cloud.CloudBackupStore
 import app.spendly.core.domain.explore.SavedViewRepository
 import app.spendly.core.domain.repository.SettingsRepository
 import dagger.Binds
@@ -26,6 +27,8 @@ abstract class DataStoreModule {
     @Binds abstract fun settingsRepository(impl: PreferencesSettingsRepository): SettingsRepository
 
     @Binds abstract fun savedViewRepository(impl: PreferencesSavedViewRepository): SavedViewRepository
+
+    @Binds abstract fun cloudBackupStore(impl: PreferencesCloudBackupStore): CloudBackupStore
 
     companion object {
         const val SETTINGS_FILE = "settings"

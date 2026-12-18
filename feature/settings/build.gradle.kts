@@ -7,6 +7,10 @@ android {
     namespace = "app.spendly.feature.settings"
 }
 
+dependencies {
+    implementation(libs.androidx.activity.compose)
+}
+
 roborazzi {
     outputDir.set(file("src/test/screenshots"))
 }

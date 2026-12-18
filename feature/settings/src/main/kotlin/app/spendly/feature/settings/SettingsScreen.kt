@@ -1,7 +1,5 @@
 package app.spendly.feature.settings
 
-import android.content.ClipData
-import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,7 +27,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,10 +34,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.spendly.core.designsystem.icon.SpendlyIcon
@@ -60,34 +55,20 @@ import java.util.Locale
 @Composable
 fun SettingsRoute(
     onBack: () -> Unit,
-    onImportData: () -> Unit,
+    onBackup: () -> Unit,
     onCategories: () -> Unit,
     onRecentlyDeleted: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val checking by viewModel.healthCheckRunning.collectAsStateWithLifecycle()
-    val exporting by viewModel.exportRunning.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    LaunchedEffect(viewModel) {
-        viewModel.shareRequests.collect { request ->
-            val send = Intent(Intent.ACTION_SEND).apply {
-                type = "application/octet-stream"
-                putExtra(Intent.EXTRA_STREAM, request.uri.toUri())
-                putExtra(Intent.EXTRA_SUBJECT, request.fileName)
-                putExtra(Intent.EXTRA_TEXT, "Spendly backup · ${request.description}")
-                clipData = ClipData.newRawUri(request.fileName, request.uri.toUri())
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            context.startActivity(Intent.createChooser(send, "Save or send backup"))
-        }
-    }
+    val backup by viewModel.backupSummary.collectAsStateWithLifecycle()
     settings?.let {
         SettingsScreen(
             settings = it,
             appInfo = viewModel.appInfo,
             healthCheckRunning = checking,
-            exportRunning = exporting,
+            backupSummary = backup,
             actions = SettingsActions(
                 onBack = onBack,
                 onTheme = viewModel::setTheme,
@@ -99,11 +80,10 @@ fun SettingsRoute(
                 onWeekendDays = viewModel::setWeekendDays,
                 onMonthStart = viewModel::setMonthStartDay,
                 onYearStart = viewModel::setYearStartMonth,
-                onImportData = onImportData,
+                onBackup = onBackup,
                 onCategories = onCategories,
                 onRecentlyDeleted = onRecentlyDeleted,
                 onOpenOn = viewModel::setOpenOn,
-                onBackupExport = viewModel::exportBackup,
                 onHealthCheck = viewModel::runHealthCheck,
             ),
         )
@@ -121,11 +101,10 @@ class SettingsActions(
     val onWeekendDays: (Set<DayOfWeek>) -> Unit = {},
     val onMonthStart: (Int) -> Unit = {},
     val onYearStart: (Month) -> Unit = {},
-    val onImportData: () -> Unit = {},
+    val onBackup: () -> Unit = {},
     val onCategories: () -> Unit = {},
     val onRecentlyDeleted: () -> Unit = {},
     val onOpenOn: (StartScreen) -> Unit = {},
-    val onBackupExport: () -> Unit = {},
     val onHealthCheck: () -> Unit = {},
 )
 
@@ -159,7 +138,7 @@ fun SettingsScreen(
     healthCheckRunning: Boolean,
     actions: SettingsActions,
     modifier: Modifier = Modifier,
-    exportRunning: Boolean = false,
+    backupSummary: String? = null,
 ) {
     var dialog by rememberSaveable { mutableStateOf<Dialog?>(null) }
     val config = settings.periodConfig
@@ -223,22 +202,7 @@ fun SettingsScreen(
             item { Item("restore_from_trash", "Recently deleted", "Bring back expenses you deleted", onClick = actions.onRecentlyDeleted) }
 
             item { SectionHeader("Data") }
-            item {
-                Item(
-                    "upload_file",
-                    "Import existing Spendly data",
-                    "From a Spendly backup file. Merges with your data; safe to repeat.",
-                    onClick = actions.onImportData,
-                )
-            }
-            item {
-                Item(
-                    "share",
-                    "Export backup file",
-                    if (exportRunning) "Preparing…" else "Save or send a copy of all your data",
-                    onClick = actions.onBackupExport,
-                )
-            }
+            item { Item("cloud_upload", "Backup & restore", backupSummary ?: "Google Drive and backup files", onClick = actions.onBackup) }
             item {
                 Item("health_and_safety", "Data health check", if (healthCheckRunning) "Checking…" else "Verify that all totals match your records") {
                     actions.onHealthCheck()
@@ -283,7 +247,7 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun Item(icon: String, title: String, summary: String?, onClick: (() -> Unit)?) {
+internal fun Item(icon: String, title: String, summary: String?, onClick: (() -> Unit)?) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 64.dp)
             .let { if (onClick != null) it.clickable(onClick = onClick) else it }
@@ -318,7 +282,7 @@ private fun SwitchItem(icon: String, title: String, summary: String, checked: Bo
 }
 
 @Composable
-private fun <T> ChoiceDialog(title: String, options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit, onDismiss: () -> Unit) {
+internal fun <T> ChoiceDialog(title: String, options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },

@@ -25,6 +25,7 @@ class WelcomeViewModelTest {
     private class FakeBackups(val summary: BackupSummary?, val fail: Boolean = false) : BackupService {
         var restores = 0
         override suspend fun exportForSharing(): ExportedBackup = error("unused")
+        override suspend fun createBackup(): app.spendly.core.domain.backup.CreatedBackup = error("unused")
         override suspend fun previousInstallSnapshot() = summary
         override suspend fun restorePreviousInstall(): RestoreOutcome {
             restores++

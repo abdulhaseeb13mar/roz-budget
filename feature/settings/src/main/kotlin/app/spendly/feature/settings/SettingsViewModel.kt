@@ -3,10 +3,12 @@ package app.spendly.feature.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.spendly.core.domain.AppInfo
-import app.spendly.core.domain.backup.BackupService
+import app.spendly.core.domain.backup.cloud.CloudBackupState
+import app.spendly.core.domain.backup.cloud.CloudBackups
 import app.spendly.core.domain.repository.SettingsRepository
 import app.spendly.core.domain.repository.SummaryRepository
 import app.spendly.core.domain.repository.TransactionRepository
+import app.spendly.core.domain.time.AppClock
 import app.spendly.core.model.DigitGrouping
 import app.spendly.core.model.KeypadLayout
 import app.spendly.core.model.StartScreen
@@ -15,13 +17,11 @@ import app.spendly.core.model.UserSettings
 import app.spendly.core.ui.AppMessages
 import app.spendly.core.ui.UserMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
@@ -36,35 +36,18 @@ class SettingsViewModel @Inject constructor(
     private val summaries: SummaryRepository,
     private val transactions: TransactionRepository,
     private val messages: AppMessages,
-    private val backups: BackupService,
+    cloud: CloudBackups,
+    private val clock: AppClock,
     val appInfo: AppInfo,
 ) : ViewModel() {
 
     val settings: StateFlow<UserSettings?> = repository.settings
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    private val shares = Channel<ShareRequest>(Channel.BUFFERED)
-
-    /** One-shot: open the share sheet for an exported backup. */
-    val shareRequests: Flow<ShareRequest> = shares.receiveAsFlow()
-
-    private val exporting = MutableStateFlow(false)
-    val exportRunning: StateFlow<Boolean> = exporting.asStateFlow()
-
-    fun exportBackup() {
-        if (exporting.value) return
-        exporting.value = true
-        viewModelScope.launch {
-            try {
-                val exported = backups.exportForSharing()
-                shares.send(ShareRequest(exported.shareUri, exported.fileName, "${exported.summary.transactions} records"))
-            } catch (e: Exception) {
-                messages.post(UserMessage("Couldn't create the backup: ${e.message}"))
-            } finally {
-                exporting.value = false
-            }
-        }
-    }
+    /** The Backup & restore row's summary: Drive status at a glance. */
+    val backupSummary: StateFlow<String?> = cloud.state
+        .map { backupSummary(it, clock) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val checking = MutableStateFlow(false)
     val healthCheckRunning: StateFlow<Boolean> = checking.asStateFlow()
@@ -110,7 +93,16 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { repository.update(transform) }
     }
 
-    private companion object {
+    internal companion object {
         const val MAX_SYMBOL = 4
+
+        fun backupSummary(s: CloudBackupState, clock: AppClock): String = when {
+            !s.connected -> "Google Drive is off · backup files"
+
+            s.needsConsent || s.failingSince != null -> "Google Drive · not working, tap to see why"
+
+            else -> s.lastSuccessAt?.let { "Google Drive · last backup ${BackupViewModel.at(it, clock.instant(), clock.zone(), inSentence = true)}" }
+                ?: "Google Drive · first backup coming up"
+        }
     }
 }

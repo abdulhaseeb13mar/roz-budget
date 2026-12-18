@@ -25,6 +25,9 @@ const val BACKUP_FORMAT_NAME = "spendly-backup"
 const val BACKUP_FORMAT_VERSION = 1
 const val BACKUP_EXTENSION = "spendly"
 
+/** Backup file names: `spendly-backup-2026-12-18T0930.spendly`. */
+const val BACKUP_FILE_PREFIX = "spendly-backup-"
+
 @Serializable
 data class BackupCounts(val categories: Int, val transactions: Int, val deletedTransactions: Int, val importBatches: Int)
 

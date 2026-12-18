@@ -34,6 +34,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -60,11 +61,12 @@ private const val IMPORT_EXISTING = "Import existing Spendly data"
 private val BACKUP_TYPES = arrayOf("*/*")
 
 @Composable
-fun WelcomeRoute(onImport: () -> Unit, onStarted: () -> Unit, viewModel: WelcomeViewModel = hiltViewModel()) {
+fun WelcomeRoute(onImport: () -> Unit, onStarted: () -> Unit, onDriveRestore: () -> Unit = {}, viewModel: WelcomeViewModel = hiltViewModel()) {
     val offer by viewModel.deviceBackup.collectAsStateWithLifecycle()
     WelcomeScreen(
         offer = offer,
         onImport = onImport,
+        onDriveRestore = onDriveRestore,
         onStartFresh = { viewModel.startFresh(onStarted) },
         onRestore = { viewModel.restore(onStarted) },
     )
@@ -77,6 +79,7 @@ fun WelcomeScreen(
     modifier: Modifier = Modifier,
     offer: DeviceBackupOffer = DeviceBackupOffer.None,
     onRestore: () -> Unit = {},
+    onDriveRestore: () -> Unit = {},
 ) {
     Column(
         modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).systemBarsPadding().padding(24.dp),
@@ -114,6 +117,9 @@ fun WelcomeScreen(
         }
         OutlinedButton(onClick = onStartFresh, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
             Text("Start fresh")
+        }
+        TextButton(onClick = onDriveRestore, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            Text("Restore from Google Drive")
         }
         Text(
             "You can import Spendly data later in Settings.",
@@ -155,7 +161,8 @@ private fun RestoreCard(offer: DeviceBackupOffer, onRestore: () -> Unit) {
 }
 
 @Composable
-fun ImportRoute(onBack: () -> Unit, onFinished: () -> Unit, viewModel: ImportViewModel = hiltViewModel()) {
+fun ImportRoute(onBack: () -> Unit, onFinished: () -> Unit, uri: String? = null, undo: Boolean = false, viewModel: ImportViewModel = hiltViewModel()) {
+    LaunchedEffect(viewModel) { viewModel.start(uri, undo) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) viewModel.onFilePicked(uri.toString())
@@ -206,7 +213,10 @@ fun ImportScreen(
         ) {
             when (state) {
                 ImportUiState.Idle -> {
-                    Text("Choose a Spendly backup file (.spendly), made with Export backup file in Settings.", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        "Choose a Spendly backup file (.spendly), made with Export backup file in Settings › Backup & restore.",
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
                     Text(
                         "Nothing changes until you confirm. By default your data is kept: the file adds what's new, the newer edit of a record wins, and importing the same file again changes nothing.",
                         style = MaterialTheme.typography.bodyMedium,
@@ -294,7 +304,7 @@ private fun Preview(m: PreviewModel, replace: Boolean, onReplaceChosen: (Boolean
                 text = {
                     Text(
                         "The ${m.currentExpenses.grouped()} ${plural(m.currentExpenses, "expense")} on this phone, your categories and settings are " +
-                            "replaced by the backup's. A copy of them is kept: Undo on the next screen, or later in Settings › Backup, puts them back.",
+                            "replaced by the backup's. A copy of them is kept: Undo on the next screen, or later in Settings › Backup & restore, puts them back.",
                     )
                 },
                 confirmButton = {
@@ -382,7 +392,7 @@ private fun OutcomeFacts(o: BackupImportOutcome, undone: Boolean) {
         ImportMode.REPLACE -> {
             Fact("Replaced with", "$records, $categories")
             Text(
-                "Your previous data is kept as a copy. Undo puts it back, now or later in Settings › Backup.",
+                "Your previous data is kept as a copy. Undo puts it back, now or later in Settings › Backup & restore.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

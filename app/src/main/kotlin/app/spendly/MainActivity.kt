@@ -12,12 +12,15 @@ import app.spendly.core.designsystem.theme.SpendlyTheme
 import app.spendly.core.domain.di.ApplicationScope
 import app.spendly.core.model.StartScreen
 import app.spendly.core.ui.AppMessages
+import app.spendly.sync.gdrive.BackupNotifications
 import app.spendly.ui.SpendlyAppUi
 import app.spendly.ui.SystemBarsFor
 import app.spendly.ui.isDark
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -32,12 +35,16 @@ class MainActivity : ComponentActivity() {
     /** The month widget was tapped while the app was open: go back to Home. */
     private val showHome = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
+    /** A backup notification was tapped: open Backup & restore. Kept until the UI collects it. */
+    private val openBackup = Channel<Unit>(Channel.CONFLATED)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Held only until settings (theme, onboarding) are read: typically a few ms.
         installSplashScreen().setKeepOnScreenCondition { viewModel.state.value is MainState.Loading }
         super.onCreate(savedInstanceState)
         // "Open the app on Add expense" applies to a fresh launch from the launcher only.
         val launcherStart = savedInstanceState == null && intent?.action == Intent.ACTION_MAIN
+        if (savedInstanceState == null) handleOpen(intent)
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
             val ready = state as? MainState.Ready
@@ -51,6 +58,7 @@ class MainActivity : ComponentActivity() {
                         messages = messages,
                         appScope = appScope,
                         showHomeRequests = showHome,
+                        openBackupRequests = openBackup.receiveAsFlow(),
                     )
                 }
             }
@@ -60,6 +68,11 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.getBooleanExtra(EXTRA_SHOW_HOME, false)) showHome.tryEmit(Unit)
+        handleOpen(intent)
+    }
+
+    private fun handleOpen(intent: Intent?) {
+        if (intent?.getStringExtra(BackupNotifications.EXTRA_OPEN) == BackupNotifications.OPEN_BACKUP) openBackup.trySend(Unit)
     }
 
     companion object {

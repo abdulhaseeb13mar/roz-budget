@@ -17,7 +17,15 @@ import okhttp3.Response
 
 /** A file Spendly created in Drive. Drive sends sizes as strings (int64). */
 @Serializable
-data class DriveFile(val id: String, val name: String = "", val size: String? = null, val createdTime: String? = null, val md5Checksum: String? = null) {
+data class DriveFile(
+    val id: String,
+    val name: String = "",
+    val size: String? = null,
+    val createdTime: String? = null,
+    val md5Checksum: String? = null,
+    /** Private key-value pairs only Spendly sees (its tag and the data fingerprint). */
+    val appProperties: Map<String, String>? = null,
+) {
     val bytes: Long? get() = size?.toLongOrNull()
 }
 
@@ -54,8 +62,8 @@ class DriveClient(
     }
 
     /** Uploads [content] as a new file in [folderId] (one multipart request: metadata, then bytes). */
-    suspend fun upload(folderId: String, name: String, content: ByteArray, mimeType: String): DriveFile {
-        val metadata = json.encodeToString(Metadata(name = name, parents = listOf(folderId)))
+    suspend fun upload(folderId: String, name: String, content: ByteArray, mimeType: String, appProperties: Map<String, String> = emptyMap()): DriveFile {
+        val metadata = json.encodeToString(Metadata(name = name, parents = listOf(folderId), appProperties = appProperties.ifEmpty { null }))
         val body = MultipartBody.Builder()
             .setType(MULTIPART_RELATED)
             .addPart(metadata.toRequestBody(JSON))
@@ -127,7 +135,12 @@ class DriveClient(
     }
 
     @Serializable
-    private data class Metadata(val name: String, val mimeType: String? = null, val parents: List<String>? = null)
+    private data class Metadata(
+        val name: String,
+        val mimeType: String? = null,
+        val parents: List<String>? = null,
+        val appProperties: Map<String, String>? = null,
+    )
 
     @Serializable
     private data class FileList(val files: List<DriveFile> = emptyList(), @SerialName("nextPageToken") val nextPageToken: String? = null)
@@ -135,7 +148,7 @@ class DriveClient(
     companion object {
         val GOOGLE_APIS = "https://www.googleapis.com/".toHttpUrl()
         const val FOLDER_MIME = "application/vnd.google-apps.folder"
-        const val FILE_FIELDS = "id,name,size,createdTime,md5Checksum"
+        const val FILE_FIELDS = "id,name,size,createdTime,md5Checksum,appProperties"
         private const val MAX_ERROR_BYTES = 4_096L
         private val JSON = "application/json; charset=UTF-8".toMediaType()
         private val MULTIPART_RELATED = "multipart/related".toMediaType()

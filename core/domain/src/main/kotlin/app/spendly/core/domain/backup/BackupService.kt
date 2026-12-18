@@ -6,6 +6,9 @@ import java.time.LocalDate
 /** What a backup holds, read from its manifest without loading the data. */
 data class BackupSummary(val createdAt: Instant, val appVersion: String, val categories: Int, val transactions: Int)
 
+/** A complete backup in memory, for uploading. [fingerprint] is the SHA-256 of its data (unchanged data, same value). */
+class CreatedBackup(val bytes: ByteArray, val fileName: String, val fingerprint: String, val summary: BackupSummary)
+
 /** An exported backup file ready for the share sheet. [shareUri] is a content:// URI. */
 data class ExportedBackup(val shareUri: String, val fileName: String, val sizeBytes: Long, val summary: BackupSummary)
 
@@ -66,6 +69,9 @@ class BackupException(message: String, cause: Throwable? = null) : Exception(mes
 interface BackupService {
     /** Writes a complete backup file and returns a URI the share sheet can read. */
     suspend fun exportForSharing(): ExportedBackup
+
+    /** A complete backup of the data as it is now, in memory (automatic Drive backups). */
+    suspend fun createBackup(): CreatedBackup
 
     /**
      * A snapshot restored by Android Auto Backup from a previous install, offered only while

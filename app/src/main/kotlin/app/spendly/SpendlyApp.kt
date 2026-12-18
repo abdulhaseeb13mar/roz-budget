@@ -5,14 +5,17 @@ import android.app.Application
 import android.os.Bundle
 import android.os.StrictMode
 import android.widget.Toast
+import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import app.spendly.core.backup.DeviceSnapshotWriter
+import app.spendly.core.domain.backup.cloud.CloudBackups
 import app.spendly.core.domain.di.ApplicationScope
 import app.spendly.core.ui.AppMessages
 import app.spendly.widget.WidgetUpdater
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -30,9 +33,13 @@ class SpendlyApp :
 
     @Inject lateinit var widgetUpdater: dagger.Lazy<WidgetUpdater>
 
+    @Inject lateinit var workerFactory: dagger.Lazy<HiltWorkerFactory>
+
+    @Inject lateinit var cloudBackups: dagger.Lazy<CloudBackups>
+
     /** On-demand WorkManager: nothing is initialised at start-up (see the manifest). */
     override val workManagerConfiguration: Configuration
-        get() = Configuration.Builder().build()
+        get() = Configuration.Builder().setWorkerFactory(workerFactory.get()).build()
 
     /** MainActivity instances currently started: they show messages as snackbars themselves. */
     private var visibleMain = 0
@@ -46,6 +53,12 @@ class SpendlyApp :
         // Also reads settings early, off the main thread: Quick Add and Home can then usually draw their
         // content in the first frame instead of a blank one (measured on the emulator, 18 Dec).
         appScope.launch(Dispatchers.Default) { widgetUpdater.get().watchSettings() }
+        // A Drive backup that Battery Saver held back runs soon after the app is opened (T52). Delayed
+        // so it stays out of start-up.
+        appScope.launch(Dispatchers.IO) {
+            delay(CATCH_UP_DELAY_MS)
+            runCatching { cloudBackups.get().catchUpIfOverdue() }
+        }
         // Messages posted while no snackbar can show them (e.g. Quick add just finished) become toasts.
         appScope.launch {
             messages.messages.collect { message ->
@@ -80,5 +93,9 @@ class SpendlyApp :
         override fun onActivityPaused(activity: Activity) = Unit
         override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
         override fun onActivityDestroyed(activity: Activity) = Unit
+    }
+
+    private companion object {
+        const val CATCH_UP_DELAY_MS = 5_000L
     }
 }

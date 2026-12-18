@@ -73,6 +73,17 @@ class ImportViewModel @Inject constructor(private val backups: BackupService, pr
     private val mutable = MutableStateFlow<ImportUiState>(ImportUiState.Idle)
     val state: StateFlow<ImportUiState> = mutable.asStateFlow()
     private var preview: BackupImportPreview? = null
+    private var started = false
+
+    /** Opens on a file chosen elsewhere (a Google Drive backup), or puts back the data from before the last Replace. Once per screen. */
+    fun start(uri: String?, undo: Boolean) {
+        if (started) return
+        started = true
+        when {
+            undo -> onUndo()
+            uri != null -> onFilePicked(uri)
+        }
+    }
 
     fun onFilePicked(uri: String) {
         mutable.value = ImportUiState.Reading
@@ -116,7 +127,7 @@ class ImportViewModel @Inject constructor(private val backups: BackupService, pr
             mutable.value = try {
                 ImportUiState.Done(backups.undoReplace(), undone = true)
             } catch (e: Exception) {
-                ImportUiState.Failed("Couldn't put your earlier data back: ${e.message}. It is still kept; try again from Settings › Backup.")
+                ImportUiState.Failed("Couldn't put your earlier data back: ${e.message}. It is still kept; try again from Settings › Backup & restore.")
             }
         }
     }

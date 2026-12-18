@@ -8,7 +8,9 @@ import com.google.android.gms.auth.api.identity.ClearTokenRequest
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.Scope
 import com.google.android.gms.tasks.Task
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.suspendCancellableCoroutine
+import javax.inject.Inject
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -26,7 +28,7 @@ sealed interface DriveAccess {
  * `drive.file` scope: Spendly sees just the files it created. After one approval, later calls return a
  * token silently, including from background work, which is what the P2-01 spike checks.
  */
-class DriveAuthorizer(private val context: Context) {
+class DriveAuthorizer @Inject constructor(@param:ApplicationContext private val context: Context) {
     private val client get() = Identity.getAuthorizationClient(context)
 
     suspend fun authorize(): DriveAccess {
