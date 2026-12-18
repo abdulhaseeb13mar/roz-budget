@@ -3,6 +3,7 @@ agp = "9.5.3"
 kotlin = "2.5.0"
 ksp = "2.3.16"
 hilt = "2.61"
+aboutlibraries = "15.3.0"
 androidxHilt = "1.4.0"
 coroutines = "1.11.0"
 serialization = "1.13.0"
@@ -145,6 +146,8 @@ baselineprofile = { id = "androidx.baselineprofile", version.ref = "benchmark" }
 roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
 kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
+# Generates the open-source licence list (res/raw/aboutlibraries.json) at build time; no runtime library.
+aboutlibraries = { id = "com.mikepenz.aboutlibraries.plugin.android", version.ref = "aboutlibraries" }
 
 # Convention plugins (build-logic)
 spendly-android-application = { id = "spendly.android.application" }

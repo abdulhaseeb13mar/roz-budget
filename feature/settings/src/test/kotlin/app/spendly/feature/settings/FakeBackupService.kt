@@ -20,3 +20,24 @@ internal class FakeBackupService(var safety: BackupSummary? = null) : BackupServ
     override suspend fun safetyCopy(): BackupSummary? = safety
     override suspend fun undoReplace(): BackupImportOutcome = error("unused")
 }
+
+internal class FakeCrashLog(var crashes: Int = 0) : app.spendly.core.domain.diagnostics.CrashLog {
+    override suspend fun count() = crashes
+    override suspend fun export() = if (crashes ==
+        0
+    ) {
+        null
+    } else {
+        app.spendly.core.domain.diagnostics.SharedFile("content://x/log.txt", "spendly-crash-log.txt", "text/plain")
+    }
+    override suspend fun clear() {
+        crashes = 0
+    }
+}
+
+internal class FakeEraser : app.spendly.core.domain.diagnostics.DataEraser {
+    var erased = false
+    override suspend fun eraseEverything() {
+        erased = true
+    }
+}

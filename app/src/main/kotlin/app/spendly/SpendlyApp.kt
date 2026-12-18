@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import app.spendly.core.backup.DeviceSnapshotWriter
+import app.spendly.core.data.diagnostics.FileCrashLog
 import app.spendly.core.domain.backup.cloud.CloudBackups
 import app.spendly.core.domain.di.ApplicationScope
 import app.spendly.core.ui.AppMessages
@@ -45,6 +46,8 @@ class SpendlyApp :
     private var visibleMain = 0
 
     override fun onCreate() {
+        // First, so even a crash during start-up is recorded (on this phone only, T18).
+        FileCrashLog.install(this, "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})${if (BuildConfig.DEBUG) " debug" else ""}")
         if (BuildConfig.DEBUG) enableStrictMode()
         super.onCreate()
         registerActivityLifecycleCallbacks(MainVisibility())

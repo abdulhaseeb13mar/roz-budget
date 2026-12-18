@@ -44,6 +44,10 @@ abstract class DataModule {
 
     @Binds abstract fun ledgerWriter(impl: RoomLedgerWriter): LedgerWriter
 
+    @Binds abstract fun crashLog(impl: app.spendly.core.data.diagnostics.FileCrashLog): app.spendly.core.domain.diagnostics.CrashLog
+
+    @Binds abstract fun dataEraser(impl: app.spendly.core.data.diagnostics.AppDataEraser): app.spendly.core.domain.diagnostics.DataEraser
+
     @Binds abstract fun categoryWriter(impl: RoomCategoryWriter): CategoryWriter
 
     @Binds abstract fun categorySeeder(impl: RoomCategorySeeder): CategorySeeder

@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.spendly.hilt)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.baselineprofile)
+    alias(libs.plugins.aboutlibraries)
 }
 
 // Release signing comes from ~/.gradle/gradle.properties (never the repo). Without it, release

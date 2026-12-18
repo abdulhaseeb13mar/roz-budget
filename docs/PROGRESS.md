@@ -17,8 +17,8 @@
   foundation, P3-03–P3-06 (Insights dashboard, category detail, compare, months-by-year table, insight rules),
   P3-07 real-data golden check. P3-08 gate: emulator criteria met ([reports/phase-3.md](reports/phase-3.md));
   left: release 0.3.0 on the phone after the Phase 2 gate and a fresh backup, then tag `phase-3`.
-- **Phase 4 in progress** (started 18 Dec). Done: P4-01 to P4-04 (Drive tested on the emulator and with a mock
-  server; the phone check waits until the Phase 2 gate frees the dev app). Next: P4-05 data tools.
+- **Phase 4 in progress** (started 18 Dec). Done: P4-01 to P4-05 (Drive tested on the emulator and with a mock
+  server; the phone check waits until the Phase 2 gate frees the dev app). Next: P4-06 performance.
 
 ## Decisions log
 
@@ -74,6 +74,8 @@
 | 2026-12-18 | T66 | Disconnect stops the schedule and forgets the cached token but doesn't revoke Google's grant: revoking needs the account, which Spendly never reads. The dialog links to Google Account › connections for a full removal. Reconnecting uploads afresh. | Claude |
 | 2026-12-18 | T67 | Google's consent screen is shown by a translucent activity with no UI of its own, started from the app context; it hands the result to the waiting `connect()`. View models never hold an activity, and backing out simply cancels. | Claude |
 | 2026-12-18 | T68 | Schedule: a periodic check every min(frequency, 1 day), needing a network and battery not low, retrying passing failures (no network, 5xx, 429) with 30-minute exponential backoff up to 5 times; `isDue` decides. A prompt catch-up (expedited, network only) runs when a backup is overdue, checked 5 s after the app starts and after each change (T52). Alerts when failing for over twice the interval or when Google wants consent; notification permission is asked right after connecting. Settings › Backup & restore holds Drive, export, import and "Put back your data from before the last Replace"; Welcome offers "Restore from Google Drive". | Claude |
+| 2026-12-18 | T69 | "Delete all data" asks for a backup first (Back up to Google Drive when connected, or Save a backup file), with "Delete without a backup" behind its own warning. It stops Drive backups, then has Android clear the app's storage (as Settings › Apps › Clear storage does), so nothing is missed: database, settings, snapshot, safety copy, crash log, caches and scheduled work. The app closes and opens next time as a new install. | Claude |
+| 2026-12-18 | T70 | The crash log (T18) is a default uncaught-exception handler installed first in `Application.onCreate`: it writes `files/crashes/crash-<millis>.txt` (time, app version, Android version and device model, stack) and passes the crash on; the newest 10 are kept, shared only from Settings › About. Licences are listed by the AboutLibraries Gradle plugin at build time (`res/raw/aboutlibraries.json`, no runtime library) and shown with Spendly's own screen. | Claude |
 | 2026-12-18 | T63 | Saved views go in backups as an optional `savedViews` field of `data.json` (the app's own saved-view JSON), written only when views exist, so earlier backups keep their bytes and format v1 stays readable both ways (unknown fields are ignored). Importing adds views or updates them by id and keeps views only this phone has, in every mode; category filters follow where the categories landed. Supersedes T42's "format v2". | Claude |
 | 2026-12-18 | T33 | Performance assertions run alone (`-Pspendly.perf=true` in `verify.sh`); in a parallel suite they measure contention. Long ranges are served by a per-day series (`dateTotals`) or per-category totals; per-day-per-category is for ranges up to a year. | Claude |
 | 2026-12-18 | T34 | Slack compose-lints enforced as errors: public screens take a `modifier`, helpers have one root, view models are default parameters (assisted ones too). | Claude |
@@ -232,8 +234,11 @@ already in Spendly (U5, T36), so P4-08 is install + first Drive backup + test re
   names. Screenshots: connected (light, dark), off, failing, restore list; Welcome re-recorded.
 - [ ] Drive end to end on the phone with the dev build once the Phase 2 gate removes the spike: connect (one
   consent tap by the owner), upload, Back up now unchanged, list and restore into the dev app, retention.
-- [ ] P4-05 Settings completion and data tools: digit grouping, decimals, data health check, delete all data
-  (backs up first), crash log export, licences
+- [x] P4-05 Settings completion and data tools: digit grouping, decimals and the health check were already in;
+  added Delete all data (T69), the crash log and open-source licences (T70) in About. Tests: crash records
+  (newest first, same-millisecond names, 10 kept, handler passes crashes on), licence parsing, delete-screen
+  and settings view models, screenshots. Emulator: licences (157 libraries), `am crash` recorded and shared,
+  delete after a saved backup file → app reopens on Welcome with empty storage, demo data re-imported.
 - [ ] P4-06 Performance hardening
 - [ ] P4-07 Accessibility and polish
 - [ ] P4-08 Release 1.0 on the phone, first Drive backup, test restore into the dev app, `docs/USER_GUIDE.md`

@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import app.spendly.core.domain.AppInfo
 import app.spendly.core.domain.backup.cloud.CloudBackupState
 import app.spendly.core.domain.backup.cloud.CloudBackups
+import app.spendly.core.domain.diagnostics.CrashLog
+import app.spendly.core.domain.diagnostics.SharedFile
 import app.spendly.core.domain.repository.SettingsRepository
 import app.spendly.core.domain.repository.SummaryRepository
 import app.spendly.core.domain.repository.TransactionRepository
@@ -17,11 +19,14 @@ import app.spendly.core.model.UserSettings
 import app.spendly.core.ui.AppMessages
 import app.spendly.core.ui.UserMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
@@ -38,6 +43,7 @@ class SettingsViewModel @Inject constructor(
     private val messages: AppMessages,
     cloud: CloudBackups,
     private val clock: AppClock,
+    private val crashLog: CrashLog,
     val appInfo: AppInfo,
 ) : ViewModel() {
 
@@ -48,6 +54,35 @@ class SettingsViewModel @Inject constructor(
     val backupSummary: StateFlow<String?> = cloud.state
         .map { backupSummary(it, clock) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private val crashes = MutableStateFlow(0)
+
+    /** Crashes recorded on this phone (T18). */
+    val crashCount: StateFlow<Int> = crashes.asStateFlow()
+
+    private val files = Channel<SharedFile>(Channel.BUFFERED)
+
+    /** One-shot: open the share sheet for the crash log. */
+    val shareRequests: Flow<SharedFile> = files.receiveAsFlow()
+
+    fun refreshCrashCount() {
+        viewModelScope.launch { crashes.value = runCatching { crashLog.count() }.getOrDefault(0) }
+    }
+
+    fun shareCrashLog() {
+        viewModelScope.launch {
+            val file = runCatching { crashLog.export() }.getOrNull()
+            if (file != null) files.send(file) else messages.post(UserMessage("No crashes recorded"))
+        }
+    }
+
+    fun clearCrashLog() {
+        viewModelScope.launch {
+            crashLog.clear()
+            crashes.value = 0
+            messages.post(UserMessage("Crash log deleted"))
+        }
+    }
 
     private val checking = MutableStateFlow(false)
     val healthCheckRunning: StateFlow<Boolean> = checking.asStateFlow()

@@ -47,6 +47,8 @@ import app.spendly.feature.insights.YearTableRoute
 import app.spendly.feature.onboarding.ImportRoute
 import app.spendly.feature.onboarding.WelcomeRoute
 import app.spendly.feature.settings.BackupRoute
+import app.spendly.feature.settings.DeleteDataRoute
+import app.spendly.feature.settings.LicencesRoute
 import app.spendly.feature.settings.SettingsRoute
 import app.spendly.navigation.BackupKey
 import app.spendly.navigation.CategoriesKey
@@ -54,11 +56,13 @@ import app.spendly.navigation.CategoryEditKey
 import app.spendly.navigation.CategoryInsightKey
 import app.spendly.navigation.CategoryReorderKey
 import app.spendly.navigation.CompareKey
+import app.spendly.navigation.DeleteDataKey
 import app.spendly.navigation.EntryKey
 import app.spendly.navigation.ExploreKey
 import app.spendly.navigation.HomeKey
 import app.spendly.navigation.ImportKey
 import app.spendly.navigation.InsightsKey
+import app.spendly.navigation.LicencesKey
 import app.spendly.navigation.RecentlyDeletedKey
 import app.spendly.navigation.SettingsKey
 import app.spendly.navigation.TabKey
@@ -212,6 +216,8 @@ fun SpendlyAppUi(
                     SettingsRoute(
                         onBack = { backStack.remove(SettingsKey) },
                         onBackup = { backStack.add(BackupKey()) },
+                        onDeleteAll = { backStack.add(DeleteDataKey) },
+                        onLicences = { backStack.add(LicencesKey) },
                         onCategories = { backStack.add(CategoriesKey) },
                         onRecentlyDeleted = { backStack.add(RecentlyDeletedKey) },
                     )
@@ -249,6 +255,12 @@ fun SpendlyAppUi(
                         uri = key.uri,
                         undo = key.undo,
                     )
+                }
+                entry<DeleteDataKey> {
+                    DeleteDataRoute(onBack = { backStack.remove(DeleteDataKey) })
+                }
+                entry<LicencesKey> {
+                    LicencesRoute(onBack = { backStack.remove(LicencesKey) })
                 }
                 entry<BackupKey> { key ->
                     BackupRoute(

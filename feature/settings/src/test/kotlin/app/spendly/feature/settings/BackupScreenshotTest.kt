@@ -76,3 +76,16 @@ class BackupScreenshotTest {
         shot("backup_restore_list_light", dark = false, state(connected), RestoreList.Loaded(rows))
     }
 }
+
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w411dp-h891dp-xxhdpi")
+class DeleteDataScreenshotTest {
+    private fun shot(name: String, dark: Boolean, state: DeleteDataUiState) = captureRoboImage("src/test/screenshots/$name.png") {
+        SpendlyTheme(darkTheme = dark) { DeleteDataScreen(state, onBack = {}, onBackUpToDrive = {}, onSaveFile = {}, onDelete = {}) }
+    }
+
+    @Test fun beforeABackup() = shot("delete_data_light", dark = false, DeleteDataUiState(driveConnected = true))
+
+    @Test fun afterABackup() = shot("delete_data_ready_dark", dark = true, DeleteDataUiState(driveConnected = true, backedUp = "Backed up to Google Drive"))
+}

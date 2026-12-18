@@ -1,7 +1,6 @@
 package app.spendly.feature.settings
 
 import android.Manifest
-import android.content.ClipData
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -69,17 +68,8 @@ fun BackupRoute(onBack: () -> Unit, onImport: (uri: String?) -> Unit, onUndoRepl
     LaunchedEffect(viewModel) {
         viewModel.eventFlow.collect { event ->
             when (event) {
-                is BackupEvent.Share -> {
-                    val request = event.request
-                    val send = Intent(Intent.ACTION_SEND).apply {
-                        type = "application/octet-stream"
-                        putExtra(Intent.EXTRA_STREAM, request.uri.toUri())
-                        putExtra(Intent.EXTRA_SUBJECT, request.fileName)
-                        putExtra(Intent.EXTRA_TEXT, "Spendly backup · ${request.description}")
-                        clipData = ClipData.newRawUri(request.fileName, request.uri.toUri())
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    }
-                    context.startActivity(Intent.createChooser(send, "Save or send backup"))
+                is BackupEvent.Share -> event.request.let {
+                    context.shareFile(it.uri, it.fileName, "application/octet-stream", "Spendly backup · ${it.description}")
                 }
 
                 is BackupEvent.OpenImport -> onImport(event.uri)

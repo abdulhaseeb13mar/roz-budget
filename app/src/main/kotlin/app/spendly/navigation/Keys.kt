@@ -25,6 +25,10 @@ sealed interface TabKey : NavKey
  */
 @Serializable data class ImportKey(val fromOnboarding: Boolean, val uri: String? = null, val undo: Boolean = false) : NavKey
 
+@Serializable data object DeleteDataKey : NavKey
+
+@Serializable data object LicencesKey : NavKey
+
 /** Backup & restore: Google Drive, backup files. */
 @Serializable data class BackupKey(val fromOnboarding: Boolean = false) : NavKey
 

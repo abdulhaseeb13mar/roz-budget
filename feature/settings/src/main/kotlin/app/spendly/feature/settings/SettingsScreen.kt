@@ -27,6 +27,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,9 +35,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.spendly.core.designsystem.icon.SpendlyIcon
 import app.spendly.core.domain.AppInfo
@@ -56,6 +59,8 @@ import java.util.Locale
 fun SettingsRoute(
     onBack: () -> Unit,
     onBackup: () -> Unit,
+    onDeleteAll: () -> Unit,
+    onLicences: () -> Unit,
     onCategories: () -> Unit,
     onRecentlyDeleted: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
@@ -63,12 +68,22 @@ fun SettingsRoute(
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val checking by viewModel.healthCheckRunning.collectAsStateWithLifecycle()
     val backup by viewModel.backupSummary.collectAsStateWithLifecycle()
+    val crashes by viewModel.crashCount.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    LifecycleResumeEffect(Unit) {
+        viewModel.refreshCrashCount()
+        onPauseOrDispose { }
+    }
+    LaunchedEffect(viewModel) {
+        viewModel.shareRequests.collect { context.shareFile(it.uri, it.fileName, it.mimeType, "Spendly crash log") }
+    }
     settings?.let {
         SettingsScreen(
             settings = it,
             appInfo = viewModel.appInfo,
             healthCheckRunning = checking,
             backupSummary = backup,
+            crashCount = crashes,
             actions = SettingsActions(
                 onBack = onBack,
                 onTheme = viewModel::setTheme,
@@ -81,6 +96,10 @@ fun SettingsRoute(
                 onMonthStart = viewModel::setMonthStartDay,
                 onYearStart = viewModel::setYearStartMonth,
                 onBackup = onBackup,
+                onDeleteAll = onDeleteAll,
+                onLicences = onLicences,
+                onShareCrashLog = viewModel::shareCrashLog,
+                onClearCrashLog = viewModel::clearCrashLog,
                 onCategories = onCategories,
                 onRecentlyDeleted = onRecentlyDeleted,
                 onOpenOn = viewModel::setOpenOn,
@@ -102,13 +121,17 @@ class SettingsActions(
     val onMonthStart: (Int) -> Unit = {},
     val onYearStart: (Month) -> Unit = {},
     val onBackup: () -> Unit = {},
+    val onDeleteAll: () -> Unit = {},
+    val onLicences: () -> Unit = {},
+    val onShareCrashLog: () -> Unit = {},
+    val onClearCrashLog: () -> Unit = {},
     val onCategories: () -> Unit = {},
     val onRecentlyDeleted: () -> Unit = {},
     val onOpenOn: (StartScreen) -> Unit = {},
     val onHealthCheck: () -> Unit = {},
 )
 
-private enum class Dialog { THEME, OPEN_ON, KEYPAD, SYMBOL, GROUPING, WEEK_START, WEEKEND, MONTH_START, YEAR_START }
+private enum class Dialog { CRASH_LOG, THEME, OPEN_ON, KEYPAD, SYMBOL, GROUPING, WEEK_START, WEEKEND, MONTH_START, YEAR_START }
 
 private fun DayOfWeek.label() = getDisplayName(TextStyle.FULL, Locale.ENGLISH)
 private fun Month.label() = getDisplayName(TextStyle.FULL, Locale.ENGLISH)
@@ -139,6 +162,7 @@ fun SettingsScreen(
     actions: SettingsActions,
     modifier: Modifier = Modifier,
     backupSummary: String? = null,
+    crashCount: Int = 0,
 ) {
     var dialog by rememberSaveable { mutableStateOf<Dialog?>(null) }
     val config = settings.periodConfig
@@ -208,6 +232,7 @@ fun SettingsScreen(
                     actions.onHealthCheck()
                 }
             }
+            item { Item("delete", "Delete all data", "Keep a backup, then remove everything from this phone", onClick = actions.onDeleteAll) }
 
             item { SectionHeader("About") }
             item {
@@ -218,10 +243,54 @@ fun SettingsScreen(
                     onClick = null,
                 )
             }
+            item { Item("gavel", "Open-source licences", "The libraries Spendly is built with", onClick = actions.onLicences) }
+            item {
+                Item(
+                    "receipt_long",
+                    "Crash log",
+                    when (crashCount) {
+                        0 -> "No crashes recorded"
+                        1 -> "1 crash recorded on this phone"
+                        else -> "$crashCount crashes recorded on this phone"
+                    },
+                ) { dialog = Dialog.CRASH_LOG }
+            }
         }
     }
 
     when (dialog) {
+        Dialog.CRASH_LOG -> AlertDialog(
+            onDismissRequest = { dialog = null },
+            title = { Text("Crash log") },
+            text = {
+                Text(
+                    if (crashCount == 0) {
+                        "No crashes recorded. If Spendly ever crashes, the details are kept here on this phone."
+                    } else {
+                        "Spendly keeps crash details on this phone only; nothing is sent anywhere. Share the log if you want to report a problem."
+                    },
+                )
+            },
+            confirmButton = {
+                if (crashCount > 0) {
+                    TextButton(onClick = {
+                        dialog = null
+                        actions.onShareCrashLog()
+                    }) { Text("Share") }
+                } else {
+                    TextButton(onClick = { dialog = null }) { Text("Close") }
+                }
+            },
+            dismissButton = {
+                if (crashCount > 0) {
+                    TextButton(onClick = {
+                        dialog = null
+                        actions.onClearCrashLog()
+                    }) { Text("Delete log") }
+                }
+            },
+        )
+
         Dialog.THEME -> ChoiceDialog("Theme", ThemeMode.entries, settings.themeMode, { it.label() }, actions.onTheme) { dialog = null }
 
         Dialog.OPEN_ON -> ChoiceDialog("Open the app on", StartScreen.entries, settings.openAppOn, { it.label() }, actions.onOpenOn) { dialog = null }

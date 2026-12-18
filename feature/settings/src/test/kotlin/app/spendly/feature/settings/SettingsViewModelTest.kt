@@ -47,9 +47,10 @@ class SettingsViewModelTest {
     private val messages = AppMessages()
     private val cloud = FakeCloudBackups()
     private val clock = FixedClock.at(LocalDateTime.of(2026, 12, 18, 21, 0))
+    private val crashLog = FakeCrashLog()
 
     private fun vm(summaries: SummaryRepository = FakeSummaries(true)) =
-        SettingsViewModel(repo, summaries, FakeLedger(), messages, cloud, clock, AppInfo("0.1.0", 1, true, "app.spendly.dev"))
+        SettingsViewModel(repo, summaries, FakeLedger(), messages, cloud, clock, crashLog, AppInfo("0.1.0", 1, true, "app.spendly.dev"))
 
     @Test fun backupRowSummarisesDrive() = runTest(main.dispatcher) {
         val vm = vm()
@@ -64,6 +65,20 @@ class SettingsViewModelTest {
 
         cloud.state.value = cloud.state.value.copy(failingSince = clock.instant())
         assertThat(vm.backupSummary.value).isEqualTo("Google Drive · not working, tap to see why")
+    }
+
+    @Test fun crashLogIsCountedSharedAndCleared() = runTest(main.dispatcher) {
+        crashLog.crashes = 2
+        val vm = vm()
+        vm.refreshCrashCount()
+        assertThat(vm.crashCount.value).isEqualTo(2)
+
+        vm.shareCrashLog()
+        assertThat(vm.shareRequests.first().fileName).isEqualTo("spendly-crash-log.txt")
+
+        vm.clearCrashLog()
+        assertThat(vm.crashCount.value).isEqualTo(0)
+        assertThat(crashLog.crashes).isEqualTo(0)
     }
 
     @Test fun editsAreValidatedAndPersisted() = runTest(main.dispatcher) {
