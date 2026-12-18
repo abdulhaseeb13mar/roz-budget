@@ -115,7 +115,8 @@
 - [x] P2-08 Widgets: month donut (2×2 compact total; wider sizes add a legend that folds into "Other"),
   1×1 quick add; `+` opens Quick Add (source Widget), a tap elsewhere opens Home. Redraws ~1 s after
   any expense, category, money-format or month-start change, after midnight/month rollover, reboot, time and time-zone changes; light/dark by the
-  launcher. Checked on the emulator: placement, resize, add, rollover, time zone, dark mode, reboot.
+  launcher. Checked on the emulator: placement, resize, add, rollover, time zone, dark mode, reboot,
+  and the R8-minified signed release (widget renders, `+` opens Quick Add, redraw after saving).
 - [x] P2-09 CSV export of the filtered list (UTF-8 with BOM, formula-guarded, shared via FileProvider)
 - [ ] P2-10 Phase 2 gate
 
