@@ -432,7 +432,7 @@ Cards stacked vertically, sharing the period control with Explore:
 6. **Insight cards** (rule-based, each linking to its evidence). Examples:
    - "Food delivery +45% vs your 6-month average"
    - "Weekends were 38% of this month's spend"
-   - "Unusual: Rs 216,700 in Electronics, 4.1× your typical large expense"
+   - "Unusual: Rs 48,000 in Electronics, 4.1× your typical large expense"
    - "Online subscriptions look recurring: about Rs 4,200/month"
 7. **Top expenses** of the period.
 

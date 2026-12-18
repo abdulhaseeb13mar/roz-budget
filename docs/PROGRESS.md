@@ -13,7 +13,7 @@
   and "Open the app on"; P2-08 widgets. Left: P2-01 Drive spike (consent and round trips pass on the
   phone, including a background silent token past the 1-hour expiry; the 24 h+ check runs ~19 Dec
   16:30) and the P2-10 gate.
-- **Phase 3 in progress** (started 18 Dec, alongside the Phase 2 Drive wait). Done: P3-01 Summary Engine v2.
+- **Phase 3 in progress** (started 18 Dec, alongside the Phase 2 Drive wait). Done: P3-01 Summary Engine v2, P3-02 chart foundation.
 
 ## Decisions log
 
@@ -151,8 +151,12 @@
   six-month average, category movers with sparklines, stacked trends with a 3-period rolling average,
   weekday/weekend/hour patterns, calendar, no-spend days, top expenses, month × year table (fiscal years
   too), compare two periods, category detail. 16 unit tests on a made-up household.
-- [ ] P3-02 Chart foundation (Compose Canvas, T55): Midnight Lime axes/grid/markers, donut, heatmap,
-  TalkBack summaries, tap-for-value, category palette check in light and dark
+- [x] P3-02 Chart foundation (Compose Canvas, T55) in `core/ui/chart`: stacked columns with a rolling line,
+  pace lines (tap or drag), donut, sparkline, calendar heatmap (month grid or year strip; quartile shades,
+  no-spend days as empty cells). Round-number axes in a label gutter; each chart has a spoken description,
+  Next/Previous accessibility actions and a live readout. Palette checker (`distinctColors`, CIEDE2000 ≥ 12):
+  a part keeps its category colour unless it's close to one already drawn or to Other's grey; tested over
+  every pair and triple of categories and 3,000 random top-five sets in both themes. Goldens reviewed.
 - [ ] P3-03 Insights dashboard (§7.5) with the period control shared with Explore
 - [ ] P3-04 Category detail
 - [ ] P3-05 Compare two periods and the year-over-year matrix
