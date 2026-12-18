@@ -49,6 +49,7 @@
 | 2026-12-18 | T47 | WorkManager (pulled in by Glance) initialises on demand: its start-up initializer is removed and `SpendlyApp` provides the configuration, so app start-up does no WorkManager work. The Drive backup worker (P2-01) will reuse this. | Claude |
 | 2026-12-18 | T48 | The widget donut is drawn as one white mask per segment, tinted with day/night colours, so the launcher switches light/dark without the app redrawing. Its slices come from the same domain function as Home's donut (`CategoryShares`), so the two always agree. | Claude |
 | 2026-12-18 | T49 | Settings are read at app start on a background thread (the widget's settings watch). Quick Add then usually draws its content in the first frame instead of a blank one: content appears ~150 ms sooner on the emulator, though time-to-initial-display looks ~100 ms "worse" (A/B against c355bd9, traces compared). Quick Add now reports fully drawn when its data is loaded, so the benchmark measures readiness. | Claude |
+| 2026-12-18 | T50 | **Owner decision:** Drive must work for any user (a possible Play Store release later), with one "Connect Google Drive" button in the app. Google Cloud setup is therefore an **External** app moved to **In production** (no 7-day expiry; `drive.file` is non-sensitive, so no verification or user cap), replacing Personal mode (single account, one-time choice) as the primary in PLAN §10.3. Users never see the Cloud console. For a Play release later: register the Play app-signing SHA-1 as another Android client, and add a home page + privacy policy on an owned domain for brand verification (so the consent screen shows "Spendly"). | Owner |
 | 2026-12-18 | T33 | Performance assertions run alone (`-Pspendly.perf=true` in `verify.sh`); in a parallel suite they measure contention. Long ranges are served by a per-day series (`dateTotals`) or per-category totals; per-day-per-category is for ranges up to a year. | Claude |
 | 2026-12-18 | T34 | Slack compose-lints enforced as errors: public screens take a `modifier`, helpers have one root, view models are default parameters (assisted ones too). | Claude |
 | 2026-12-18 | T22 | Rollup triggers use `INSERT … WHERE NOT EXISTS` + `UPDATE`, never `INSERT OR IGNORE`: an outer `INSERT OR ABORT` (Room's default) overrides a trigger's conflict clause. Triggers/views are versioned (`SchemaExtras.VERSION`) and self-heal on open. | Claude |
@@ -91,7 +92,8 @@
 
 ## Phase 2 — Organize & explore
 
-- [ ] P2-01 Drive spike (waiting for the owner's Google Cloud setup). Code ready: `:sync:gdrive` with
+- [ ] P2-01 Drive spike (waiting for the owner's Google Cloud setup, External + In production per T50;
+  first attempt 18 Dec: UNREGISTERED_ON_API_CONSOLE because nothing was set up yet). Code ready: `:sync:gdrive` with
   `DriveClient` (Drive REST v3 on OkHttp: folder, multipart upload, paged list, download, delete; 401 →
   `DriveAuthException`; errors carry only status and reason; 9 tests) and `DriveAuthorizer`
   (AuthorizationClient, `drive.file`, consent, silent token, clear token). Dev-only spike screen and
