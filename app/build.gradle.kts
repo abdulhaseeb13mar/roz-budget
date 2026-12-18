@@ -14,8 +14,8 @@ android {
     namespace = "app.spendly"
     defaultConfig {
         applicationId = "app.spendly"
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
     }
     buildFeatures {
         buildConfig = true

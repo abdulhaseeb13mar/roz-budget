@@ -12,7 +12,9 @@ Status and decisions: `docs/PROGRESS.md` (update it after every task). Data rule
 ## Hard rules
 
 - **Never commit real data.** `expenses-data.csv` and anything derived from it stay out of git. Tests on real
-  data live only in git-ignored `**/realdata/` folders. Check `git ls-files` before committing.
+  data live only in git-ignored `**/realdata/` folders. Check `git ls-files` before committing. Fixtures,
+  goldens and docs use made-up figures, never totals or counts seen in the owner's data:
+  `scripts/privacy-scan.py` (run by `verify.sh`) fails on any tracked file containing a real total.
 - Keep the owner's personal details out of anything sent to external services.
 - **Device safety**: on the owner's phone, automated testing uses only the dev build `app.spendly.dev`. The real app
   `app.spendly` holds their data: never clear, uninstall or downgrade it, and install or update it only as an

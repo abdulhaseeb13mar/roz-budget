@@ -135,7 +135,11 @@
   launcher. The midnight refresh has a Battery-Saver-proof fallback alarm (T51). Checked on the emulator: placement, resize, add, rollover, time zone, dark mode, reboot,
   and the R8-minified signed release (widget renders, `+` opens Quick Add, redraw after saving).
 - [x] P2-09 CSV export of the filtered list (UTF-8 with BOM, formula-guarded, shared via FileProvider)
-- [ ] P2-10 Phase 2 gate
+- [ ] P2-10 Phase 2 gate ([reports/phase-2.md](reports/phase-2.md)): verify.sh green, benchmarks A/B vs
+  `phase-1` (no regression; no-compilation start 366 → 348 ms over 20 runs), release E2E on the emulator,
+  release 0.2.0 (versionCode 2) installed on the phone after the owner's fresh backup (18 Dec 17:50),
+  health check "All good", phone medians as installed: cold 138 ms first frame / 169 ms data, warm 26 ms,
+  Quick Add 152 / 190 ms. **Left:** the 24 h Drive check (P2-01), then tag `phase-2`.
 
 ## Open items needing the owner
 
