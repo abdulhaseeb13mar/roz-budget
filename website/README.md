@@ -95,9 +95,10 @@ composed from the Roborazzi golden `feature/settings/src/test/screenshots/backup
 
 ## Owner steps still open
 
-1. **Google Search Console.** Add the domain property `rozbudget.download` and verify it (Cloudflare can
-   add the TXT record for you when Search Console offers it). Google needs it to accept the domain when
-   it reviews the branding.
+1. ~~Google Search Console~~ **Done 19 Dec:** domain property `rozbudget.download` verified by the owner's
+   Gmail account (an Owner of the Cloud project, which Google requires; a Gmail login keeps working even if
+   the domain lapses). The proof is a TXT record `google-site-verification=…` at the apex: keep it, or the
+   verification lapses.
 2. **Google Auth Platform › Audience › Publish app** (Testing → In production). While the app is in
    Testing, Google ends the Drive connection after 7 days. `drive.file` is non-sensitive, so no security
    review is needed. Then submit brand verification if the Verification Center asks for it (a few days).
