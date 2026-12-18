@@ -22,6 +22,7 @@
   phone, after the Phase 2 gate, the 0.3.0 install and a fresh backup from the owner.
 - **Website live** at https://rozbudget.download (19 Dec, T73): home page, user guide, privacy policy and
   terms for Google's Branding page, under the app's future name Roz Budget. Source in `website/`.
+  `hello@rozbudget.download` receives and replies (T74).
 
 ## Decisions log
 
@@ -82,6 +83,7 @@
 | 2026-12-18 | T71 | Accessibility is checked by an instrumented walk on the emulator (Compose's Accessibility Test Framework integration), not in Robolectric tests, where the framework checks nothing. JVM tests keep the screenshots, including 200% font. The walk's script refuses phones, since installing it there would replace the dev app. |
 | 2026-12-18 | T72 | Widgets start from still layouts (the empty card; Quick Add's +), not Glance's default spinner, and every Spendly widget is redrawn 5 s after each app start and with the daily clock refresh. A Quick Add widget whose update was lost (the process restarted during an install) stayed on the spinner for good: + did nothing, and the launcher redrew at 60 fps (the emulator used ~10 host cores idle; ~10% after the fix). |
 | 2026-12-19 | T73 | **Website** for the app's future name **Roz Budget** (the owner bought rozbudget.download and will rename the app later): static files in `website/` (no framework or build step; one CSS, one JS, self-hosted fonts, screenshots from the bench build's made-up data), served by Cloudflare Workers static assets on the owner's account (Worker `rozbudget-site` with the apex as a custom domain; `rozbudget-www-redirect` sends www to the apex). Pages: home, `/guide`, `/privacy` (with the Google user data section and Limited Use statement), `/terms`, 404. Strict CSP (no inline styles or scripts), no cookies, analytics or third-party requests. Public contact `hello@rozbudget.download` through Cloudflare Email Routing, set up by the owner. Replaces the drafts in `docs/site/`. | Claude |
+| 2026-12-19 | T74 | **Domain mail and Google branding**, set up by the owner with Claude's steps: Email Routing forwards `hello@rozbudget.download` to the owner's Gmail; replies leave through Resend's SMTP (Gmail "Send mail as"), because Gmail's own servers can't sign for the domain. DMARC `p=reject` with strict alignment, so any new sender needs this domain's DKIM first. DNSSEC, Always Use HTTPS and TLS 1.2 minimum are on. The Branding page uses Roz Budget and `hello@` as the support email (a Google account without Gmail, a project Owner); the developer contact stays the owner's Gmail. The Cloud project is kept: its display name can change, its ID can't, and users never see it. Details in `website/README.md`. | Owner |
 | 2026-12-18 | T63 | Saved views go in backups as an optional `savedViews` field of `data.json` (the app's own saved-view JSON), written only when views exist, so earlier backups keep their bytes and format v1 stays readable both ways (unknown fields are ignored). Importing adds views or updates them by id and keeps views only this phone has, in every mode; category filters follow where the categories landed. Supersedes T42's "format v2". | Claude |
 | 2026-12-18 | T33 | Performance assertions run alone (`-Pspendly.perf=true` in `verify.sh`); in a parallel suite they measure contention. Long ranges are served by a per-day series (`dateTotals`) or per-category totals; per-day-per-category is for ranges up to a year. | Claude |
 | 2026-12-18 | T34 | Slack compose-lints enforced as errors: public screens take a `modifier`, helpers have one root, view models are default parameters (assisted ones too). | Claude |
@@ -276,9 +278,10 @@ already in Spendly (U5, T36), so P4-08 is install + first Drive backup + test re
 - [x] Pair the phone for wireless debugging (18 Dec; `adb` needs `source scripts/env.sh`, so pairing runs through Claude)
 - [x] Google Cloud setup for Drive (18 Dec: project "Spendly", External, in Testing with the owner as test user)
 - [ ] (Before P4 auto-backups) Publish the Google app to In production (T50). The home page, privacy policy
-  and terms are live at https://rozbudget.download (T73). Owner steps, in order (details in
-  `website/README.md`): Email Routing for `hello@rozbudget.download`, Always Use HTTPS, verify the domain
-  in Google Search Console, fill in the Branding page as **Roz Budget**, then Publish app.
+  and terms are live at https://rozbudget.download (T73). Done 19 Dec: contact email (receives and
+  replies), Cloudflare hardening, Branding page as **Roz Budget** (T74). Left: verify the domain in Google
+  Search Console, then Audience › Publish app, then brand verification if Google asks
+  (`website/README.md`).
 - [ ] Rename the app to Roz Budget (owner, later). The privacy policy already names the Drive folder
   "Roz Budget Backups", so `DriveModule.kt` changes with the rename; checklist in `website/README.md`.
 - [x] Back up the release signing key and its four gradle properties (done by the owner, 18 Dec)

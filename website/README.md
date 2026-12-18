@@ -75,25 +75,36 @@ made in a throwaway worktree with the user-visible name changed to Roz Budget (s
 Backup & restore with Drive connected can't be shot without a Google account on the emulator, so it is
 composed from the Roborazzi golden `feature/settings/src/test/screenshots/backup_connected_dark.png`.
 
-## Owner steps outside this repo
+## Domain and email (set up 19 Dec 2026)
 
-1. **Contact email.** Cloudflare dashboard › rozbudget.download › Email › Email Routing › Get started:
-   create `hello@rozbudget.download`, forward it to your inbox, and confirm the verification email.
-   Cloudflare adds the MX and SPF records itself.
-2. **Always Use HTTPS.** SSL/TLS › Edge Certificates › Always Use HTTPS: on (plain `http://` links then
-   redirect; the site already sends HSTS).
-3. **Web Analytics (optional).** Cloudflare had switched on its Web Analytics beacon for this domain. The
-   site's `Cache-Control: no-transform` header keeps it out of the pages, but you can also turn it off in
-   Analytics & Logs › Web Analytics, so the dashboard matches the privacy policy.
-4. **Google Search Console.** Add the domain property `rozbudget.download` and verify it (Cloudflare can
-   add the TXT record for you when Search Console offers it). Google uses this to accept the domain on
-   the Branding page.
-5. **Google Auth Platform › Branding** (project "Spendly"): app name **Roz Budget**, logo
-   `website/brand/oauth-logo-120.png`, user support email (your Google account), home page
-   `https://rozbudget.download`, privacy policy `https://rozbudget.download/privacy`, terms
-   `https://rozbudget.download/terms`, authorized domain `rozbudget.download`, developer contact email.
-   Then **Audience › Publish app** (Testing → In production). `drive.file` is non-sensitive, so no
-   security review is needed; brand verification may take a few days.
+- **Cloudflare, zone rozbudget.download:** Always Use HTTPS on, minimum TLS 1.2, DNSSEC on (the registrar
+  publishes the DS record), Web Analytics off. The two Workers manage their own DNS records and certificates.
+- **Incoming mail:** Email Routing forwards `hello@rozbudget.download` to the owner's personal Gmail. It is
+  the only rule (no catch-all). Cloudflare manages the root MX and SPF records.
+- **Outgoing mail:** Gmail sends as hello@ ("Send mail as", replying from the address a message was sent to)
+  through Resend's SMTP: `smtp.resend.com`, port 587, user `resend`, password a Resend API key with sending
+  access to this domain only. Resend's records: TXT `resend._domainkey` (DKIM) and `send` (a CNAME to
+  Resend, for bounces). The free plan allows 100 emails a day.
+- **DMARC is strict:** `_dmarc` holds `v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s`, so receivers reject
+  mail that claims to be from @rozbudget.download without this domain's DKIM signature. Before anything
+  new sends as the domain (a newsletter tool, a contact form, another mailbox), set up its DKIM for
+  `rozbudget.download`. Never add a second DMARC record: two cancel each other.
+- **Google Auth Platform:** the Branding page's user support email is `hello@rozbudget.download`, a Google
+  account made with "Use your existing email" (no Gmail inbox) and added to the Cloud project as an Owner.
+  The developer contact stays the owner's Gmail, so Google's notices arrive even if the domain lapses.
+
+## Owner steps still open
+
+1. **Google Search Console.** Add the domain property `rozbudget.download` and verify it (Cloudflare can
+   add the TXT record for you when Search Console offers it). Google needs it to accept the domain when
+   it reviews the branding.
+2. **Google Auth Platform › Audience › Publish app** (Testing → In production). While the app is in
+   Testing, Google ends the Drive connection after 7 days. `drive.file` is non-sensitive, so no security
+   review is needed. Then submit brand verification if the Verification Center asks for it (a few days).
+
+The Branding page is done: app name **Roz Budget**, logo `website/brand/oauth-logo-120.png`, home page
+`https://rozbudget.download`, privacy policy `/privacy`, terms `/terms`, authorized domain
+`rozbudget.download`.
 
 ## When the app is renamed
 
@@ -103,4 +114,6 @@ The privacy policy and guide already describe the renamed app. Keep them true:
   (`sync/gdrive/.../di/DriveModule.kt`). Change both together, or change the policy.
 - Backup file names and the share sheet's text ("Spendly backup · …").
 - The Google OAuth app name on the Branding page must match the site's name.
+- The Cloud project's display name ("Spendly") can be changed in IAM & Admin › Settings; its project ID
+  can't, and users never see it.
 - Recapture the screenshots after the rename only if visible text changes (they already show Roz Budget).
