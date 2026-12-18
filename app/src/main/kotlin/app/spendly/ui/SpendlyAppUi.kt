@@ -37,6 +37,8 @@ import app.spendly.feature.categories.CategoriesRoute
 import app.spendly.feature.categories.CategoryEditRoute
 import app.spendly.feature.categories.CategoryReorderRoute
 import app.spendly.feature.entry.EntryRoute
+import app.spendly.feature.explore.ExploreRoute
+import app.spendly.feature.explore.RecentlyDeletedRoute
 import app.spendly.feature.home.HomeRoute
 import app.spendly.feature.onboarding.ImportRoute
 import app.spendly.feature.onboarding.WelcomeRoute
@@ -49,6 +51,7 @@ import app.spendly.navigation.ExploreKey
 import app.spendly.navigation.HomeKey
 import app.spendly.navigation.ImportKey
 import app.spendly.navigation.InsightsKey
+import app.spendly.navigation.RecentlyDeletedKey
 import app.spendly.navigation.SettingsKey
 import app.spendly.navigation.TabKey
 import app.spendly.navigation.WelcomeKey
@@ -76,8 +79,17 @@ private fun NavBackStack<NavKey>.resetTo(key: NavKey) {
 }
 
 @Composable
-fun SpendlyAppUi(onboarded: Boolean, messages: AppMessages, appScope: CoroutineScope, modifier: Modifier = Modifier) {
-    val backStack = rememberNavBackStack(if (onboarded) HomeKey else WelcomeKey)
+fun SpendlyAppUi(onboarded: Boolean, messages: AppMessages, appScope: CoroutineScope, modifier: Modifier = Modifier, startOnAdd: Boolean = false) {
+    // One call site, initial keys fixed at first composition: finishing onboarding (or an import
+    // that sets it) must not swap the stack under the user; afterwards the stack is restored.
+    val initial = remember {
+        when {
+            !onboarded -> arrayOf<NavKey>(WelcomeKey)
+            startOnAdd -> arrayOf(HomeKey, EntryKey())
+            else -> arrayOf(HomeKey)
+        }
+    }
+    val backStack = rememberNavBackStack(*initial)
     val snackbar = remember { SnackbarHostState() }
     MessagesToSnackbar(messages, snackbar, appScope)
 
@@ -124,7 +136,14 @@ fun SpendlyAppUi(onboarded: Boolean, messages: AppMessages, appScope: CoroutineS
                     )
                 }
                 entry<ExploreKey> {
-                    ComingSoon(padding, "query_stats", "Explore is coming next", "Filter by any date range and see totals by day, month, quarter or year.")
+                    ExploreRoute(
+                        contentPadding = padding,
+                        onEditExpense = { id -> backStack.add(EntryKey(editId = id)) },
+                        onRecentlyDeleted = { backStack.add(RecentlyDeletedKey) },
+                    )
+                }
+                entry<RecentlyDeletedKey> {
+                    RecentlyDeletedRoute(onBack = { backStack.remove(RecentlyDeletedKey) })
                 }
                 entry<InsightsKey> {
                     ComingSoon(padding, "insights", "Insights are on the way", "Trends, top categories and where you could cut back.")
@@ -141,6 +160,7 @@ fun SpendlyAppUi(onboarded: Boolean, messages: AppMessages, appScope: CoroutineS
                         onBack = { backStack.remove(SettingsKey) },
                         onImportData = { backStack.add(ImportKey(fromOnboarding = false)) },
                         onCategories = { backStack.add(CategoriesKey) },
+                        onRecentlyDeleted = { backStack.add(RecentlyDeletedKey) },
                     )
                 }
                 entry<CategoriesKey> {
@@ -171,7 +191,7 @@ fun SpendlyAppUi(onboarded: Boolean, messages: AppMessages, appScope: CoroutineS
                 entry<ImportKey> { key ->
                     ImportRoute(
                         onBack = { backStack.remove(key) },
-                        onFinished = { if (key.fromOnboarding) backStack.resetTo(HomeKey) else backStack.remove(key) },
+                        onFinished = { backStack.resetTo(HomeKey) },
                     )
                 }
             },

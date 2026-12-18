@@ -168,7 +168,7 @@ class RoomBackupService @Inject constructor(
         name to bytes
     }
 
-    private companion object {
+    internal companion object {
         const val EXPENSE = "EXPENSE"
         const val MAX_FILE_BYTES = 50L * 1024 * 1024
         const val EXPORTS = "exports"

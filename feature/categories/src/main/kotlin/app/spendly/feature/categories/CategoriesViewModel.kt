@@ -3,6 +3,7 @@ package app.spendly.feature.categories
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.spendly.core.domain.di.ComputeDispatcher
 import app.spendly.core.domain.repository.CategoryRepository
 import app.spendly.core.domain.repository.SettingsRepository
 import app.spendly.core.domain.repository.SummaryRepository
@@ -19,7 +20,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -71,8 +72,13 @@ data class CategoriesUiState(
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class CategoriesViewModel @Inject constructor(settings: SettingsRepository, categories: CategoryRepository, summaries: SummaryRepository, clock: AppClock) :
-    ViewModel() {
+class CategoriesViewModel @Inject constructor(
+    settings: SettingsRepository,
+    categories: CategoryRepository,
+    summaries: SummaryRepository,
+    clock: AppClock,
+    @ComputeDispatcher compute: CoroutineDispatcher,
+) : ViewModel() {
 
     private val period = MutableStateFlow(UsagePeriod.ALL_TIME)
 
@@ -83,7 +89,7 @@ class CategoriesViewModel @Inject constructor(settings: SettingsRepository, cate
                 build(cats, totals).copy(format = s.moneyFormat, period = p)
             }
         }
-        .flowOn(Dispatchers.Default)
+        .flowOn(compute)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CategoriesUiState())
 
     fun setPeriod(value: UsagePeriod) {

@@ -2,7 +2,6 @@ package app.spendly.feature.settings
 
 import android.content.ClipData
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.spendly.core.designsystem.icon.SpendlyIcon
@@ -48,6 +48,7 @@ import app.spendly.core.domain.AppInfo
 import app.spendly.core.domain.money.MoneyFormatter
 import app.spendly.core.model.DigitGrouping
 import app.spendly.core.model.KeypadLayout
+import app.spendly.core.model.StartScreen
 import app.spendly.core.model.ThemeMode
 import app.spendly.core.model.UserSettings
 import app.spendly.core.ui.SectionHeader
@@ -57,7 +58,13 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 @Composable
-fun SettingsRoute(onBack: () -> Unit, onImportData: () -> Unit, onCategories: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
+fun SettingsRoute(
+    onBack: () -> Unit,
+    onImportData: () -> Unit,
+    onCategories: () -> Unit,
+    onRecentlyDeleted: () -> Unit,
+    viewModel: SettingsViewModel = hiltViewModel(),
+) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val checking by viewModel.healthCheckRunning.collectAsStateWithLifecycle()
     val exporting by viewModel.exportRunning.collectAsStateWithLifecycle()
@@ -66,10 +73,10 @@ fun SettingsRoute(onBack: () -> Unit, onImportData: () -> Unit, onCategories: ()
         viewModel.shareRequests.collect { request ->
             val send = Intent(Intent.ACTION_SEND).apply {
                 type = "application/octet-stream"
-                putExtra(Intent.EXTRA_STREAM, Uri.parse(request.uri))
+                putExtra(Intent.EXTRA_STREAM, request.uri.toUri())
                 putExtra(Intent.EXTRA_SUBJECT, request.fileName)
                 putExtra(Intent.EXTRA_TEXT, "Spendly backup · ${request.description}")
-                clipData = ClipData.newRawUri(request.fileName, Uri.parse(request.uri))
+                clipData = ClipData.newRawUri(request.fileName, request.uri.toUri())
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             context.startActivity(Intent.createChooser(send, "Save or send backup"))
@@ -94,6 +101,8 @@ fun SettingsRoute(onBack: () -> Unit, onImportData: () -> Unit, onCategories: ()
                 onYearStart = viewModel::setYearStartMonth,
                 onImportData = onImportData,
                 onCategories = onCategories,
+                onRecentlyDeleted = onRecentlyDeleted,
+                onOpenOn = viewModel::setOpenOn,
                 onBackupExport = viewModel::exportBackup,
                 onHealthCheck = viewModel::runHealthCheck,
             ),
@@ -114,11 +123,13 @@ class SettingsActions(
     val onYearStart: (Month) -> Unit = {},
     val onImportData: () -> Unit = {},
     val onCategories: () -> Unit = {},
+    val onRecentlyDeleted: () -> Unit = {},
+    val onOpenOn: (StartScreen) -> Unit = {},
     val onBackupExport: () -> Unit = {},
     val onHealthCheck: () -> Unit = {},
 )
 
-private enum class Dialog { THEME, KEYPAD, SYMBOL, GROUPING, WEEK_START, WEEKEND, MONTH_START, YEAR_START }
+private enum class Dialog { THEME, OPEN_ON, KEYPAD, SYMBOL, GROUPING, WEEK_START, WEEKEND, MONTH_START, YEAR_START }
 
 private fun DayOfWeek.label() = getDisplayName(TextStyle.FULL, Locale.ENGLISH)
 private fun Month.label() = getDisplayName(TextStyle.FULL, Locale.ENGLISH)
@@ -126,6 +137,10 @@ private fun ThemeMode.label() = when (this) {
     ThemeMode.SYSTEM -> "System default"
     ThemeMode.LIGHT -> "Light"
     ThemeMode.DARK -> "Dark"
+}
+private fun StartScreen.label() = when (this) {
+    StartScreen.HOME -> "Home"
+    StartScreen.ADD_EXPENSE -> "Add expense"
 }
 private fun KeypadLayout.label() = when (this) {
     KeypadLayout.PHONE -> "Phone (1 2 3 on top)"
@@ -163,6 +178,7 @@ fun SettingsScreen(
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
             item { SectionHeader("Appearance") }
             item { Item("dark_mode", "Theme", settings.themeMode.label()) { dialog = Dialog.THEME } }
+            item { Item("home", "Open the app on", settings.openAppOn.label()) { dialog = Dialog.OPEN_ON } }
             item { Item("keyboard", "Keypad layout", settings.keypadLayout.label()) { dialog = Dialog.KEYPAD } }
 
             item { SectionHeader("Money") }
@@ -204,6 +220,7 @@ fun SettingsScreen(
 
             item { SectionHeader("Organize") }
             item { Item("category", "Categories", "Rename, reorder, archive and merge", onClick = actions.onCategories) }
+            item { Item("restore_from_trash", "Recently deleted", "Bring back expenses you deleted", onClick = actions.onRecentlyDeleted) }
 
             item { SectionHeader("Data") }
             item {
@@ -242,6 +259,8 @@ fun SettingsScreen(
 
     when (dialog) {
         Dialog.THEME -> ChoiceDialog("Theme", ThemeMode.entries, settings.themeMode, { it.label() }, actions.onTheme) { dialog = null }
+
+        Dialog.OPEN_ON -> ChoiceDialog("Open the app on", StartScreen.entries, settings.openAppOn, { it.label() }, actions.onOpenOn) { dialog = null }
 
         Dialog.KEYPAD -> ChoiceDialog("Keypad layout", KeypadLayout.entries, settings.keypadLayout, { it.label() }, actions.onKeypad) { dialog = null }
 

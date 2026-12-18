@@ -108,3 +108,23 @@ class FakeSummaryRepository(private val ledger: FakeLedger) : SummaryRepository 
     override suspend fun rebuild(): Int = 0
     override suspend fun verify(): Boolean = true
 }
+
+class FakeSavedViewRepository : app.spendly.core.domain.explore.SavedViewRepository {
+    val state = kotlinx.coroutines.flow.MutableStateFlow<List<app.spendly.core.domain.explore.SavedView>>(emptyList())
+    override val views: Flow<List<app.spendly.core.domain.explore.SavedView>> = state
+
+    override suspend fun save(view: app.spendly.core.domain.explore.SavedView) = state.update { list ->
+        if (list.any { it.id == view.id }) list.map { if (it.id == view.id) view else it } else list + view
+    }
+
+    override suspend fun delete(id: String) = state.update { list -> list.filterNot { it.id == id } }
+}
+
+/** Records written files instead of touching the disk. */
+class FakeShareableFiles : app.spendly.core.domain.export.ShareableFiles {
+    val written = mutableListOf<Triple<String, String, Boolean>>()
+    override suspend fun writeText(fileName: String, text: String, withBom: Boolean): String {
+        written += Triple(fileName, text, withBom)
+        return "content://test/$fileName"
+    }
+}

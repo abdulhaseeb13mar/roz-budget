@@ -29,3 +29,5 @@ sealed interface TabKey : NavKey
 
 /** Order the groups ([parentId] null) or the categories of one group. */
 @Serializable data class CategoryReorderKey(val parentId: String? = null) : NavKey
+
+@Serializable data object RecentlyDeletedKey : NavKey

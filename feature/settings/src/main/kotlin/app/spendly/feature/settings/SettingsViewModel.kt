@@ -9,6 +9,7 @@ import app.spendly.core.domain.repository.SummaryRepository
 import app.spendly.core.domain.repository.TransactionRepository
 import app.spendly.core.model.DigitGrouping
 import app.spendly.core.model.KeypadLayout
+import app.spendly.core.model.StartScreen
 import app.spendly.core.model.ThemeMode
 import app.spendly.core.model.UserSettings
 import app.spendly.core.ui.AppMessages
@@ -70,6 +71,7 @@ class SettingsViewModel @Inject constructor(
 
     fun setTheme(mode: ThemeMode) = edit { it.copy(themeMode = mode) }
     fun setKeypad(layout: KeypadLayout) = edit { it.copy(keypadLayout = layout) }
+    fun setOpenOn(screen: StartScreen) = edit { it.copy(openAppOn = screen) }
     fun setSymbol(symbol: String) {
         val clean = symbol.trim().take(MAX_SYMBOL)
         if (clean.isNotEmpty()) edit { it.copy(moneyFormat = it.moneyFormat.copy(symbol = clean)) }

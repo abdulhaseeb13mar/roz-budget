@@ -47,7 +47,7 @@ class CategoriesViewModelTest {
     private val messages = AppMessages()
     private val writer = FakeCategoryWriter(repo)
 
-    private fun list() = CategoriesViewModel(FakeSettingsRepository(), repo, summaries, clock)
+    private fun list() = CategoriesViewModel(FakeSettingsRepository(), repo, summaries, clock, main.dispatcher)
 
     @Test fun showsVisibleCategoriesInOrderWithGroupTotals() = runTest(main.dispatcher) {
         val vm = list()

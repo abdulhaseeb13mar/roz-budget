@@ -9,6 +9,7 @@ import app.spendly.core.data.repository.RoomTransactionRepository
 import app.spendly.core.data.repository.RoomUsageRepository
 import app.spendly.core.domain.category.CategorySeeder
 import app.spendly.core.domain.di.ApplicationScope
+import app.spendly.core.domain.di.ComputeDispatcher
 import app.spendly.core.domain.ledger.LedgerChangeListener
 import app.spendly.core.domain.ledger.LedgerWriter
 import app.spendly.core.domain.repository.CategoryRepository
@@ -24,6 +25,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.Multibinds
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -50,6 +52,9 @@ abstract class DataModule {
 
     companion object {
         @Provides fun clock(): AppClock = SystemClock
+
+        @Provides @ComputeDispatcher
+        fun computeDispatcher(): CoroutineDispatcher = Dispatchers.Default
 
         @Provides @Singleton @ApplicationScope
         fun applicationScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)

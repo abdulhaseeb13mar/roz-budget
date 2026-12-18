@@ -8,8 +8,10 @@
 - **Phase 1 passed** (18 Dec 2026, tag `phase-1`; gate report: [reports/phase-1.md](reports/phase-1.md)).
   The owner uses the release app on their Pixel 7a with all 4,058 records. On the phone: cold start
   129 ms to first frame, 155 ms to data; warm 23 ms; Quick Add cold 91 ms.
-- **Phase 2 in progress** (started 18 Dec). Done: P2-02 category management. Owner: Google Cloud
-  setup for Drive (steps sent 18 Dec) → then the P2-01 spike on the dev build.
+- **Phase 2 in progress** (started 18 Dec). Done: P2-02 category management; P2-03–P2-07 and P2-09
+  Explore (list, period totals, filters, search, saved views, bulk edit, Recently deleted, CSV export)
+  and "Open the app on". Next: P2-08 widgets. Owner: Google Cloud setup for Drive (steps sent 18 Dec)
+  → then the P2-01 spike on the dev build.
 
 ## Decisions log
 
@@ -38,6 +40,11 @@
 | 2026-12-18 | T36 | Implementing U5: history converted into a `.spendly` file (the format Export writes), not a CSV, because a backup carries categories, icons, colours and tombstones and is checksummed. Converted once with the verified importer, cross-checked by an independent script, then the importer, its parser, catalogue and tests were deleted. Provenance value `WALLET_IMPORT` → `IMPORT` (no data existed yet). Starter categories frozen as a self-contained list with their original fixed IDs. | Claude |
 | 2026-12-18 | T37 | Merge-import pulled forward from Phase 4 (P4-01, merge half): import into an empty Spendly restores whole; otherwise merges per PLAN §10.5. Supersedes T29's "merge is Phase 4". Replace-restore with a safety snapshot stays in Phase 4. | Claude |
 | 2026-12-18 | T35 | Quick Add link scheme per build: `spendly://add` (real), `spendly-dev://add`, `spendly-bench://add`, so builds installed side by side never compete. | Claude |
+| 2026-12-18 | T41 | Explore loads the range's expenses once and filters, searches and buckets them in memory on a compute dispatcher (milliseconds for years of history); one code path serves the list, the bars and the CSV, so they always agree. | Claude |
+| 2026-12-18 | T42 | Saved views keep ranges relative ("This month" stays this month; the current day, week, month, quarter or year is saved as its preset; any other period stays that fixed period, e.g. March 2026). They live in DataStore on the device and are not in backups yet (backup format v2, Phase 4). | Claude |
+| 2026-12-18 | T43 | CSV export: one row per expense, oldest first, plain decimal amounts plus a currency column, UTF-8 with BOM so Excel reads it, cells starting with = + - @ prefixed with `'`. | Claude |
+| 2026-12-18 | T44 | "Open the app on Add expense" applies only to a fresh launcher start: Home sits underneath, so Back or Save lands there; rotation, process restore and links keep their own screens. | Claude |
+| 2026-12-18 | T45 | ViewModels that build state off the main thread take an injected `@ComputeDispatcher` (Default in the app, the test dispatcher in tests), so tests leave no stray coroutines behind. | Claude |
 | 2026-12-18 | T33 | Performance assertions run alone (`-Pspendly.perf=true` in `verify.sh`); in a parallel suite they measure contention. Long ranges are served by a per-day series (`dateTotals`) or per-category totals; per-day-per-category is for ranges up to a year. | Claude |
 | 2026-12-18 | T34 | Slack compose-lints enforced as errors: public screens take a `modifier`, helpers have one root, view models are default parameters (assisted ones too). | Claude |
 | 2026-12-18 | T22 | Rollup triggers use `INSERT … WHERE NOT EXISTS` + `UPDATE`, never `INSERT OR IGNORE`: an outer `INSERT OR ABORT` (Room's default) overrides a trigger's conflict clause. Triggers/views are versioned (`SchemaExtras.VERSION`) and self-heal on open. | Claude |
@@ -84,13 +91,18 @@
 - [x] P2-02 Category management: tree with usage per period, create/edit (name, icon search, colour, group),
   move, reorder by drag (with TalkBack move actions), archive, merge (group merges move and merge
   categories), delete-if-unused, Undo for each; bulk recategorize/delete/restore in `LedgerWriter`
-- [ ] P2-03 Explore: list & periods
-- [ ] P2-04 Period totals
-- [ ] P2-05 Filters, search, saved views
-- [ ] P2-06 Bulk edit & Recently deleted
-- [ ] P2-07 Period preferences (open-app-on)
+- [x] P2-03 Explore: list by day, ◀ ▶ through periods (fiscal year and payday month honoured), presets,
+  custom range, all time
+- [x] P2-04 Period totals: Day/Week/Weekend/Month/Quarter/Year bars with average, highest, lowest; tap a
+  bar to drill down (year → months → days → list)
+- [x] P2-05 Filters (categories with group expansion, amount, days, note, source), search (note,
+  category, group, exact amount), saved views (relative ranges, pinned chips, Undo on delete)
+- [x] P2-06 Bulk edit (long-press select, select all, move to category, delete, Undo) and Recently
+  deleted (from Explore's menu and Settings › Organize; restore one, several or all, with Undo)
+- [x] P2-07 Period preferences: "Open the app on" Home or Add expense (week/month/year starts from
+  Phase 1 apply in Explore too)
 - [ ] P2-08 Widgets
-- [ ] P2-09 CSV export of the filtered list
+- [x] P2-09 CSV export of the filtered list (UTF-8 with BOM, formula-guarded, shared via FileProvider)
 - [ ] P2-10 Phase 2 gate
 
 ## Open items needing the owner

@@ -12,6 +12,7 @@ import app.spendly.core.domain.repository.SettingsRepository
 import app.spendly.core.model.KeypadLayout
 import app.spendly.core.model.MoneyFormat
 import app.spendly.core.model.PeriodConfig
+import app.spendly.core.model.StartScreen
 import app.spendly.core.model.UserSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -54,6 +55,7 @@ class PreferencesSettingsRepository @Inject constructor(private val store: DataS
         val YEAR_START = stringPreferencesKey("year_start_month")
         val KEYPAD = stringPreferencesKey("keypad_layout")
         val ONBOARDED = booleanPreferencesKey("onboarding_completed")
+        val OPEN_ON = stringPreferencesKey("open_app_on")
 
         inline fun <reified E : Enum<E>> enumOr(value: String?, default: E): E = value?.let { v -> enumValues<E>().firstOrNull { it.name == v } } ?: default
 
@@ -75,6 +77,7 @@ class PreferencesSettingsRepository @Inject constructor(private val store: DataS
                     yearStartMonth = enumOr<Month>(p[YEAR_START], d.periodConfig.yearStartMonth),
                 ),
                 keypadLayout = enumOr<KeypadLayout>(p[KEYPAD], d.keypadLayout),
+                openAppOn = enumOr<StartScreen>(p[OPEN_ON], d.openAppOn),
                 onboardingCompleted = p[ONBOARDED] ?: d.onboardingCompleted,
             )
         }
@@ -91,6 +94,7 @@ class PreferencesSettingsRepository @Inject constructor(private val store: DataS
             p[YEAR_START] = s.periodConfig.yearStartMonth.name
             p[KEYPAD] = s.keypadLayout.name
             p[ONBOARDED] = s.onboardingCompleted
+            p[OPEN_ON] = s.openAppOn.name
         }
     }
 }

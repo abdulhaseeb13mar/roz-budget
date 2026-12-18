@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.edit
 import app.spendly.core.model.DigitGrouping
 import app.spendly.core.model.KeypadLayout
+import app.spendly.core.model.StartScreen
 import app.spendly.core.model.ThemeMode
 import app.spendly.core.model.UserSettings
 import com.google.common.truth.Truth.assertThat
@@ -42,6 +43,7 @@ class PreferencesSettingsRepositoryTest {
                 yearStartMonth = Month.JULY,
             ),
             keypadLayout = KeypadLayout.CALCULATOR,
+            openAppOn = StartScreen.ADD_EXPENSE,
             onboardingCompleted = true,
         )
         repo.update { custom }

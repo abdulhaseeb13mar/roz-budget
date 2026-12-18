@@ -9,3 +9,11 @@ import javax.inject.Qualifier
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class ApplicationScope
+
+/**
+ * Dispatcher for CPU work off the main thread (screen state building). Production: Default;
+ * tests pass their test dispatcher so nothing outlives the test.
+ */
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class ComputeDispatcher
