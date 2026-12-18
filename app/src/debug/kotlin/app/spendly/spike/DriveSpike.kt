@@ -50,7 +50,8 @@ import java.util.concurrent.TimeUnit
  * `am start -n app.spendly.dev/app.spendly.spike.DriveSpikeActivity`.
  *
  * 1. Connect: the one consent tap. 2. Round trip: folder, upload, list, download, delete.
- * 3. Background checks: the same round trip from WorkManager with a silent token, now and after 25 h.
+ * 3. Background checks: the same round trip from WorkManager with a silent token, now, after 70 min
+ * (the 1-hour access token has expired, so a fresh one is needed) and after 25 h.
  * Every step is appended to a log file in app storage, which this screen shows.
  */
 class DriveSpikeActivity : ComponentActivity() {
@@ -78,6 +79,7 @@ class DriveSpikeActivity : ComponentActivity() {
                         Button(onClick = ::connect) { Text("Connect Drive") }
                         Button(onClick = ::roundTrip) { Text("Round trip") }
                         Button(onClick = { schedule(Duration.ZERO) }) { Text("Background check now") }
+                        Button(onClick = { schedule(Duration.ofMinutes(70)) }) { Text("Background check in 70 min") }
                         Button(onClick = { schedule(Duration.ofHours(25)) }) { Text("Background check in 25 h") }
                         Button(onClick = ::cleanUp) { Text("Clean up") }
                         Text(log, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
@@ -122,7 +124,7 @@ class DriveSpikeActivity : ComponentActivity() {
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .build()
         WorkManager.getInstance(applicationContext).enqueue(request)
-        lifecycleScope.launch { note("scheduled a background check in ${delay.toHours()} h") }
+        lifecycleScope.launch { note("scheduled a background check in ${delay.toMinutes()} min") }
     }
 
     private suspend fun note(line: String) {
