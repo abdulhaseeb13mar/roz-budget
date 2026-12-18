@@ -32,6 +32,9 @@ interface TransactionRepository {
     /** Count of all rows including hidden income and tombstones (diagnostics). */
     suspend fun countAll(): Int
 
+    /** Deleted expenses, most recently deleted first (Recently deleted). */
+    fun observeDeletedExpenses(): Flow<List<Transaction>>
+
     /** First and last local date of any active expense, or null when empty. */
     suspend fun expenseDateBounds(): DateRange?
 }

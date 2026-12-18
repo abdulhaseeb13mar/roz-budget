@@ -88,6 +88,7 @@ dependencies {
     implementation(projects.feature.entry)
     implementation(projects.feature.settings)
     implementation(projects.feature.onboarding)
+    implementation(projects.feature.categories)
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)

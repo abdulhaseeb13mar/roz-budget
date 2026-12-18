@@ -1,5 +1,6 @@
 package app.spendly.core.domain.ledger
 
+import app.spendly.core.domain.repository.MovedTransaction
 import app.spendly.core.model.CategoryId
 import app.spendly.core.model.TransactionId
 import app.spendly.core.model.TransactionSource
@@ -44,6 +45,21 @@ interface LedgerWriter {
     /** Soft delete (tombstone). */
     suspend fun delete(id: TransactionId)
 
-    /** Undo a soft delete. */
+    /** Undo a soft delete. A category deleted since then comes back with it. */
     suspend fun restore(id: TransactionId)
+
+    /**
+     * Moves expenses to [categoryId] in one step (bulk edit). Returns the moves made, for
+     * [undoRecategorize]; expenses already there are skipped.
+     */
+    suspend fun recategorize(ids: Collection<TransactionId>, categoryId: CategoryId): List<MovedTransaction>
+
+    /** Puts back expenses that are still where [moves] left them. */
+    suspend fun undoRecategorize(moves: List<MovedTransaction>)
+
+    /** Soft-deletes many expenses in one step; returns how many were deleted now. */
+    suspend fun deleteAll(ids: Collection<TransactionId>): Int
+
+    /** Restores many deleted expenses in one step; returns how many came back. */
+    suspend fun restoreAll(ids: Collection<TransactionId>): Int
 }

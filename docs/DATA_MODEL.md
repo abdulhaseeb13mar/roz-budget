@@ -49,7 +49,23 @@ from-scratch recomputation.
 - Every ledger write goes through `LedgerWriter` (expenses), `CategoryWriter` (categories),
   or `LedgerSnapshots` (`restoreIntoEmpty`, `merge`). Each notifies `LedgerChangeListener`s.
 - Deletes are soft. `updated_at` changes on every edit and is what backup merging compares.
-- Category names are unique per parent (case-insensitive) and at most 2 levels deep.
+- Category names are unique per parent among visible categories (case and spaces ignored; merged
+  and deleted ones don't count) and at most 2 levels deep, counting every row, deleted and merged
+  ones included (backups reject deeper nesting).
+- Category operations (`RoomCategoryWriter`), each in one transaction:
+  - **Move**: a category into another group, or out as a group. A group goes inside another group
+    only when it has no visible categories; its hidden rows move with it.
+  - **Merge A into B**: every record of A (deleted and income included) moves to B with a fresh
+    `updated_at`, and A gets `merged_into_id = B`. Group into group also moves A's categories,
+    merging same-named ones. A group can't merge into its own category, nor (with categories) into
+    a category.
+  - **Delete**: a tombstone, only when no live expense and no merged category points at it and,
+    for a group, it has no visible categories. Restoring a deleted expense brings its deleted
+    category (and group) back.
+  - Move, merge and delete return a `CategoryUndo` (rows before + records moved); Undo is a new
+    edit and leaves records edited since alone.
+- Bulk edits (`LedgerWriter.recategorize`, `deleteAll`, `restoreAll`) run in one transaction,
+  in chunks of 500 ids, and notify once.
 
 ## Backup file format v1 (`*.spendly`)
 

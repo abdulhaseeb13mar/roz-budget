@@ -8,7 +8,8 @@
 - **Phase 1 passed** (18 Dec 2026, tag `phase-1`; gate report: [reports/phase-1.md](reports/phase-1.md)).
   The owner uses the release app on their Pixel 7a with all 4,058 records. On the phone: cold start
   129 ms to first frame, 155 ms to data; warm 23 ms; Quick Add cold 91 ms.
-- Next: Phase 2 (category management, Explore, filters, widget), awaiting the owner's go-ahead.
+- **Phase 2 in progress** (started 18 Dec). Done: P2-02 category management. Owner: Google Cloud
+  setup for Drive (steps sent 18 Dec) → then the P2-01 spike on the dev build.
 
 ## Decisions log
 
@@ -40,6 +41,9 @@
 | 2026-12-18 | T33 | Performance assertions run alone (`-Pspendly.perf=true` in `verify.sh`); in a parallel suite they measure contention. Long ranges are served by a per-day series (`dateTotals`) or per-category totals; per-day-per-category is for ranges up to a year. | Claude |
 | 2026-12-18 | T34 | Slack compose-lints enforced as errors: public screens take a `modifier`, helpers have one root, view models are default parameters (assisted ones too). | Claude |
 | 2026-12-18 | T22 | Rollup triggers use `INSERT … WHERE NOT EXISTS` + `UPDATE`, never `INSERT OR IGNORE`: an outer `INSERT OR ABORT` (Room's default) overrides a trigger's conflict clause. Triggers/views are versioned (`SchemaExtras.VERSION`) and self-heal on open. | Claude |
+| 2026-12-18 | T38 | Category merge rewrites the records' `category_id` (fresh `updated_at`) rather than resolving merges at read time: summaries, filters and backups stay simple, and merges travel through backup merging. | Claude |
+| 2026-12-18 | T39 | Merged categories don't count for name uniqueness, so a retired name can be reused. Delete counts only live expenses; restoring an expense revives its deleted category. | Claude |
+| 2026-12-18 | T40 | Drag reordering uses `sh.calvin.reorderable` 3.1.0 (Apache-2.0); each row also has "Move up/down" accessibility actions. | Claude |
 
 ## Done
 
@@ -73,6 +77,21 @@
 - Add (FAB → amount → suggestion → Save), Undo, edit, delete with Undo, Quick Add via `spendly://add` (194 ms warm).
 - `bmgr` Auto Backup round trip: backup (≈197 KB, snapshot only) → uninstall → reinstall → "Welcome back… 4,058 records" → restore → totals identical.
 - Release (R8) cold start 142–189 ms before baseline profiles; export opens the share sheet with Drive.
+
+## Phase 2 — Organize & explore
+
+- [ ] P2-01 Drive spike (waiting for the owner's Google Cloud setup)
+- [x] P2-02 Category management: tree with usage per period, create/edit (name, icon search, colour, group),
+  move, reorder by drag (with TalkBack move actions), archive, merge (group merges move and merge
+  categories), delete-if-unused, Undo for each; bulk recategorize/delete/restore in `LedgerWriter`
+- [ ] P2-03 Explore: list & periods
+- [ ] P2-04 Period totals
+- [ ] P2-05 Filters, search, saved views
+- [ ] P2-06 Bulk edit & Recently deleted
+- [ ] P2-07 Period preferences (open-app-on)
+- [ ] P2-08 Widgets
+- [ ] P2-09 CSV export of the filtered list
+- [ ] P2-10 Phase 2 gate
 
 ## Open items needing the owner
 

@@ -51,7 +51,7 @@ class LedgerRoundTripTest {
         lateinit var writer: DeviceSnapshotWriter
         val listeners by lazy { setOf(writer) }
         val store = DeviceSnapshotStore(tmp.newFolder())
-        val ledger by lazy { RoomLedgerWriter(db.transactionDao(), db.categoryDao(), settings, clock, listeners) }
+        val ledger by lazy { RoomLedgerWriter(db, settings, clock, listeners) }
         val seeder by lazy { RoomCategorySeeder(db, clock, listeners) }
         val summaries = RoomSummaryRepository(db, db.summaryDao())
 

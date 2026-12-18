@@ -4,13 +4,20 @@
 
 ## ui
 add
+add_box
 add_circle
+archive
 arrow_back
 arrow_forward
 backspace
+bar_chart
+bookmark
+bookmark_add
 calendar_month
 calendar_today
 check
+check_box
+check_box_outline_blank
 check_circle
 chevron_left
 chevron_right
@@ -20,35 +27,50 @@ cloud_off
 cloud_upload
 content_copy
 dark_mode
+date_range
 delete
 download
+drag_indicator
 edit
 edit_note
 error
+event
 expand_less
 expand_more
 filter_list
+folder
 history
 home fill
 info
 insights fill
+ios_share
 keyboard
 light_mode
+merge
 more_vert
 notes
+open_in_new
+push_pin fill
 query_stats fill
+restore_from_trash
 schedule
 search
+select_all
+sell
 settings fill
 share
+swap_vert
 sync
 today
 trending_down
 trending_flat
+tune
+unarchive
 undo
 upload
 upload_file
 warning
+weekend
 widgets
 
 ## picker: Food & drink

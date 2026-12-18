@@ -57,7 +57,7 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 @Composable
-fun SettingsRoute(onBack: () -> Unit, onImportData: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
+fun SettingsRoute(onBack: () -> Unit, onImportData: () -> Unit, onCategories: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val checking by viewModel.healthCheckRunning.collectAsStateWithLifecycle()
     val exporting by viewModel.exportRunning.collectAsStateWithLifecycle()
@@ -93,6 +93,7 @@ fun SettingsRoute(onBack: () -> Unit, onImportData: () -> Unit, viewModel: Setti
                 onMonthStart = viewModel::setMonthStartDay,
                 onYearStart = viewModel::setYearStartMonth,
                 onImportData = onImportData,
+                onCategories = onCategories,
                 onBackupExport = viewModel::exportBackup,
                 onHealthCheck = viewModel::runHealthCheck,
             ),
@@ -112,6 +113,7 @@ class SettingsActions(
     val onMonthStart: (Int) -> Unit = {},
     val onYearStart: (Month) -> Unit = {},
     val onImportData: () -> Unit = {},
+    val onCategories: () -> Unit = {},
     val onBackupExport: () -> Unit = {},
     val onHealthCheck: () -> Unit = {},
 )
@@ -199,6 +201,9 @@ fun SettingsScreen(
                 }
             }
             item { Item("history", "Year starts in", config.yearStartMonth.label()) { dialog = Dialog.YEAR_START } }
+
+            item { SectionHeader("Organize") }
+            item { Item("category", "Categories", "Rename, reorder, archive and merge", onClick = actions.onCategories) }
 
             item { SectionHeader("Data") }
             item {

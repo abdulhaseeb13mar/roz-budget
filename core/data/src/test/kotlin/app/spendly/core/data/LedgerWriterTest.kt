@@ -46,8 +46,8 @@ class LedgerWriterTest {
 
     @Before fun setUp() = runTest {
         db = DatabaseFactory.inMemory(ApplicationProvider.getApplicationContext())
-        writer = RoomLedgerWriter(db.transactionDao(), db.categoryDao(), FakeSettingsRepository(), clock, setOf(listener))
-        categories = RoomCategoryWriter(db.categoryDao(), clock, setOf(listener))
+        writer = RoomLedgerWriter(db, FakeSettingsRepository(), clock, setOf(listener))
+        categories = RoomCategoryWriter(db, clock, setOf(listener))
         txRepo = RoomTransactionRepository(db.transactionDao())
         val group = categories.create(NewCategory("Food & Drinks", null, "restaurant", "cat_orange"))
         food = categories.create(NewCategory("Restaurant", group, "restaurant", "cat_orange"))

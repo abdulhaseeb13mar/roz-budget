@@ -41,6 +41,8 @@ class RoomTransactionRepository @Inject constructor(private val dao: Transaction
     override suspend fun expensesSince(since: LocalDate): List<Transaction> = dao.expensesSince(since.toEpochDay()).map { it.toModel() }
 
     override suspend fun get(id: TransactionId): Transaction? = dao.get(id.value)?.toModel()
+
+    override fun observeDeletedExpenses(): Flow<List<Transaction>> = dao.observeDeletedExpenses().map { list -> list.map { it.toModel() } }
     override fun observe(id: TransactionId): Flow<Transaction?> = dao.observe(id.value).map { it?.toModel() }
     override suspend fun countAll(): Int = dao.countAll()
 

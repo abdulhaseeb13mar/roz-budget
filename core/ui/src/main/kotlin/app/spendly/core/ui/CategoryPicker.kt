@@ -1,4 +1,4 @@
-package app.spendly.feature.entry
+package app.spendly.core.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -19,6 +19,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,11 +30,38 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.spendly.core.designsystem.icon.SpendlyIcon
-import app.spendly.core.ui.CategoryBadge
+import app.spendly.core.model.Category
+import app.spendly.core.model.CategoryTree
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
+
+@Immutable
+data class CategoryChoice(val id: String, val name: String, val groupName: String?, val iconKey: String, val colorKey: String)
+
+@Immutable
+data class PickerGroup(val group: CategoryChoice, val children: ImmutableList<CategoryChoice>)
+
+object CategoryChoices {
+    fun of(tree: CategoryTree, c: Category): CategoryChoice = CategoryChoice(c.id.value, c.name, tree.parentOf(c.id)?.name, c.iconKey, c.colorKey)
+
+    /**
+     * Picker groups in display order. [include] decides which categories appear; a group is listed
+     * when it or any of its categories is included.
+     */
+    fun groups(tree: CategoryTree, include: (Category) -> Boolean = { it.isPickable }): ImmutableList<PickerGroup> = tree.groups
+        .filter { include(it.group) || it.children.any(include) }
+        .map { g ->
+            PickerGroup(
+                group = CategoryChoice(g.group.id.value, g.group.name, null, g.group.iconKey, g.group.colorKey),
+                children = g.children.filter(include)
+                    .map { CategoryChoice(it.id.value, it.name, g.group.name, it.iconKey, it.colorKey) }
+                    .toImmutableList(),
+            )
+        }.toImmutableList()
+}
 
 /** Rows shown by the picker after search filtering: a group header (itself pickable) or a child. */
-internal sealed interface PickerRow {
+sealed interface PickerRow {
     val choice: CategoryChoice
 
     data class Group(override val choice: CategoryChoice) : PickerRow
@@ -41,7 +69,7 @@ internal sealed interface PickerRow {
 }
 
 /** Case-insensitive search over category and group names. A group match shows all its children. */
-internal fun filterPicker(groups: List<PickerGroup>, query: String): List<PickerRow> {
+fun filterPicker(groups: List<PickerGroup>, query: String): List<PickerRow> {
     val q = query.trim().lowercase()
     return groups.flatMap { g ->
         val groupMatches = q.isEmpty() || g.group.name.lowercase().contains(q)
@@ -62,6 +90,7 @@ fun CategoryPickerSheet(
     onPick: (String) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    title: String? = null,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val rows = remember(groups, query) { filterPicker(groups, query) }
@@ -71,6 +100,9 @@ fun CategoryPickerSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Column(Modifier.fillMaxHeight(0.9f)) {
+            title?.let {
+                Text(it, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
+            }
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },

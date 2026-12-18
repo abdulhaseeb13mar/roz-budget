@@ -75,6 +75,9 @@ interface TransactionDao {
     )
     suspend fun expenseDateBounds(): DateBoundsRow
 
+    @Query("SELECT * FROM transactions WHERE type = 'EXPENSE' AND deleted_at IS NOT NULL ORDER BY deleted_at DESC, occurred_at DESC")
+    fun observeDeletedExpenses(): Flow<List<TransactionEntity>>
+
     @Query("SELECT COUNT(*) FROM transactions")
     suspend fun countAll(): Int
 
@@ -94,9 +97,26 @@ interface TransactionDao {
     @Query("UPDATE transactions SET deleted_at = NULL, updated_at = :now WHERE id = :id AND deleted_at IS NOT NULL")
     suspend fun restore(id: String, now: Long): Int
 
+    @Query("UPDATE transactions SET deleted_at = :now, updated_at = :now WHERE id IN (:ids) AND deleted_at IS NULL")
+    suspend fun softDeleteAll(ids: List<String>, now: Long): Int
+
+    @Query("UPDATE transactions SET deleted_at = NULL, updated_at = :now WHERE id IN (:ids) AND deleted_at IS NOT NULL")
+    suspend fun restoreAll(ids: List<String>, now: Long): Int
+
     @Query("SELECT COUNT(*) FROM transactions WHERE category_id = :categoryId AND deleted_at IS NULL")
     suspend fun countActiveInCategory(categoryId: String): Int
 
     @Query("SELECT id FROM transactions WHERE id IN (:ids)")
     suspend fun existingIds(ids: List<String>): List<String>
+
+    /** Every record of a category, deleted ones and income included (category merges). */
+    @Query("SELECT id FROM transactions WHERE category_id = :categoryId ORDER BY id")
+    suspend fun idsInCategory(categoryId: String): List<String>
+
+    @Query("UPDATE transactions SET category_id = :to, updated_at = :now WHERE category_id = :from")
+    suspend fun moveAllToCategory(from: String, to: String, now: Long): Int
+
+    /** Moves the given records from [from] to [to]; records no longer in [from] are left alone. */
+    @Query("UPDATE transactions SET category_id = :to, updated_at = :now WHERE id IN (:ids) AND category_id = :from")
+    suspend fun moveToCategory(ids: List<String>, from: String, to: String, now: Long): Int
 }

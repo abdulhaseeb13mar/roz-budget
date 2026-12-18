@@ -21,3 +21,11 @@ sealed interface TabKey : NavKey
 
 /** Import of a Spendly backup file; [fromOnboarding] decides where "Open Spendly" leads. */
 @Serializable data class ImportKey(val fromOnboarding: Boolean) : NavKey
+
+@Serializable data object CategoriesKey : NavKey
+
+/** Create (id == null, optionally inside [parentId]) or edit a category. */
+@Serializable data class CategoryEditKey(val id: String? = null, val parentId: String? = null) : NavKey
+
+/** Order the groups ([parentId] null) or the categories of one group. */
+@Serializable data class CategoryReorderKey(val parentId: String? = null) : NavKey

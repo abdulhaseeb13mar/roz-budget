@@ -2,6 +2,8 @@ package app.spendly.feature.entry
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.spendly.core.designsystem.theme.SpendlyTheme
+import app.spendly.core.ui.CategoryChoice
+import app.spendly.core.ui.PickerGroup
 import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Test

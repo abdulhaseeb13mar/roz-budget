@@ -3,6 +3,7 @@ package app.spendly.core.testing
 import app.spendly.core.domain.ledger.ExpenseDraft
 import app.spendly.core.domain.ledger.LedgerWriter
 import app.spendly.core.domain.repository.CategoryRepository
+import app.spendly.core.domain.repository.MovedTransaction
 import app.spendly.core.domain.repository.TransactionRepository
 import app.spendly.core.domain.repository.UsageRepository
 import app.spendly.core.domain.suggest.UsageSample
@@ -67,6 +68,32 @@ class FakeLedger :
         rows.update { m -> m[id]?.let { m + (id to it.copy(deletedAt = null)) } ?: m }
     }
 
+    override suspend fun recategorize(ids: Collection<TransactionId>, categoryId: CategoryId): List<MovedTransaction> {
+        val moves = ids.distinct().mapNotNull { id ->
+            rows.value[id]?.takeIf { !it.isDeleted && it.categoryId != categoryId }?.let { MovedTransaction(id, it.categoryId, categoryId) }
+        }
+        rows.update { m -> m + moves.associate { it.id to m.getValue(it.id).copy(categoryId = categoryId) } }
+        return moves
+    }
+
+    override suspend fun undoRecategorize(moves: List<MovedTransaction>) {
+        rows.update { m ->
+            m + moves.mapNotNull { mv -> m[mv.id]?.takeIf { it.categoryId == mv.to }?.let { mv.id to it.copy(categoryId = mv.from) } }
+        }
+    }
+
+    override suspend fun deleteAll(ids: Collection<TransactionId>): Int {
+        val hit = ids.distinct().filter { rows.value[it]?.isDeleted == false }
+        rows.update { m -> m + hit.associateWith { m.getValue(it).copy(deletedAt = Instant.EPOCH) } }
+        return hit.size
+    }
+
+    override suspend fun restoreAll(ids: Collection<TransactionId>): Int {
+        val hit = ids.distinct().filter { rows.value[it]?.isDeleted == true }
+        rows.update { m -> m + hit.associateWith { m.getValue(it).copy(deletedAt = null) } }
+        return hit.size
+    }
+
     fun put(tx: Transaction) = rows.update { it + (tx.id to tx) }
 
     private fun active() = rows.value.values.filter { !it.isDeleted && it.type == TransactionType.EXPENSE }
@@ -77,6 +104,9 @@ class FakeLedger :
     override suspend fun get(id: TransactionId) = rows.value[id]
     override fun observe(id: TransactionId) = rows.map { it[id] }
     override suspend fun countAll() = rows.value.size
+    override fun observeDeletedExpenses() = rows.map { m ->
+        m.values.filter { it.isDeleted && it.type == TransactionType.EXPENSE }.sortedByDescending { it.deletedAt }
+    }
     override suspend fun expenseDateBounds(): DateRange? = active().takeIf { it.isNotEmpty() }
         ?.let { list -> DateRange(list.minOf { it.localDate }, list.maxOf { it.localDate }) }
 

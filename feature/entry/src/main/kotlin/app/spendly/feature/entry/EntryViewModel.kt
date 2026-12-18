@@ -27,7 +27,10 @@ import app.spendly.core.model.TransactionId
 import app.spendly.core.model.TransactionSource
 import app.spendly.core.model.UserSettings
 import app.spendly.core.ui.AppMessages
+import app.spendly.core.ui.CategoryChoice
+import app.spendly.core.ui.CategoryChoices
 import app.spendly.core.ui.DateLabels
+import app.spendly.core.ui.PickerGroup
 import app.spendly.core.ui.UserMessage
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -51,12 +54,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
-
-@Immutable
-data class CategoryChoice(val id: String, val name: String, val groupName: String?, val iconKey: String, val colorKey: String)
-
-@Immutable
-data class PickerGroup(val group: CategoryChoice, val children: ImmutableList<CategoryChoice>)
 
 @Immutable
 data class SavedBanner(val text: String, val count: Int, val transactionId: String)
@@ -338,21 +335,11 @@ class EntryViewModel @AssistedInject constructor(
         )
     }
 
-    private fun choice(tree: CategoryTree, id: CategoryId): CategoryChoice? {
-        val c = tree.resolve(id) ?: return null
-        return CategoryChoice(c.id.value, c.name, tree.parentOf(c.id)?.name, c.iconKey, c.colorKey)
-    }
+    private fun choice(tree: CategoryTree, id: CategoryId): CategoryChoice? = tree.resolve(id)?.let { CategoryChoices.of(tree, it) }
 
-    private fun pickerGroups(tree: CategoryTree, keepId: String?): ImmutableList<PickerGroup> {
-        fun visible(c: Category) = c.isPickable || c.id.value == keepId
-        return tree.groups.filter { visible(it.group) || it.children.any(::visible) }.map { g ->
-            PickerGroup(
-                group = CategoryChoice(g.group.id.value, g.group.name, null, g.group.iconKey, g.group.colorKey),
-                children = g.children.filter(::visible)
-                    .map { CategoryChoice(it.id.value, it.name, g.group.name, it.iconKey, it.colorKey) }
-                    .toImmutableList(),
-            )
-        }.toImmutableList()
+    private fun pickerGroups(tree: CategoryTree, keepId: String?): ImmutableList<PickerGroup> = CategoryChoices.groups(tree) {
+        it.isPickable ||
+            it.id.value == keepId
     }
 
     private companion object {

@@ -33,11 +33,17 @@ import app.spendly.core.model.TransactionSource
 import app.spendly.core.ui.AddExpenseFab
 import app.spendly.core.ui.AppMessages
 import app.spendly.core.ui.EmptyState
+import app.spendly.feature.categories.CategoriesRoute
+import app.spendly.feature.categories.CategoryEditRoute
+import app.spendly.feature.categories.CategoryReorderRoute
 import app.spendly.feature.entry.EntryRoute
 import app.spendly.feature.home.HomeRoute
 import app.spendly.feature.onboarding.ImportRoute
 import app.spendly.feature.onboarding.WelcomeRoute
 import app.spendly.feature.settings.SettingsRoute
+import app.spendly.navigation.CategoriesKey
+import app.spendly.navigation.CategoryEditKey
+import app.spendly.navigation.CategoryReorderKey
 import app.spendly.navigation.EntryKey
 import app.spendly.navigation.ExploreKey
 import app.spendly.navigation.HomeKey
@@ -134,7 +140,27 @@ fun SpendlyAppUi(onboarded: Boolean, messages: AppMessages, appScope: CoroutineS
                     SettingsRoute(
                         onBack = { backStack.remove(SettingsKey) },
                         onImportData = { backStack.add(ImportKey(fromOnboarding = false)) },
+                        onCategories = { backStack.add(CategoriesKey) },
                     )
+                }
+                entry<CategoriesKey> {
+                    CategoriesRoute(
+                        onBack = { backStack.remove(CategoriesKey) },
+                        onEdit = { id -> backStack.add(CategoryEditKey(id = id)) },
+                        onNew = { parentId -> backStack.add(CategoryEditKey(parentId = parentId)) },
+                        onReorder = { parentId -> backStack.add(CategoryReorderKey(parentId)) },
+                    )
+                }
+                entry<CategoryEditKey> { key ->
+                    CategoryEditRoute(
+                        id = key.id,
+                        parentId = key.parentId,
+                        onClose = { backStack.remove(key) },
+                        onReorder = { parentId -> backStack.add(CategoryReorderKey(parentId)) },
+                    )
+                }
+                entry<CategoryReorderKey> { key ->
+                    CategoryReorderRoute(parentId = key.parentId, onClose = { backStack.remove(key) })
                 }
                 entry<WelcomeKey> {
                     WelcomeRoute(

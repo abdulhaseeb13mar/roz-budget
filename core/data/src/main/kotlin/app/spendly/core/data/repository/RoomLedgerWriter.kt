@@ -1,8 +1,8 @@
 package app.spendly.core.data.repository
 
+import androidx.room3.withWriteTransaction
 import androidx.tracing.trace
-import app.spendly.core.database.dao.CategoryDao
-import app.spendly.core.database.dao.TransactionDao
+import app.spendly.core.database.SpendlyDatabase
 import app.spendly.core.database.entity.TransactionEntity
 import app.spendly.core.domain.id.Uuids
 import app.spendly.core.domain.ledger.ChangeReason
@@ -11,6 +11,7 @@ import app.spendly.core.domain.ledger.ExpenseRules
 import app.spendly.core.domain.ledger.LedgerChangeListener
 import app.spendly.core.domain.ledger.LedgerError
 import app.spendly.core.domain.ledger.LedgerWriter
+import app.spendly.core.domain.repository.MovedTransaction
 import app.spendly.core.domain.repository.SettingsRepository
 import app.spendly.core.domain.time.AppClock
 import app.spendly.core.domain.time.LocalDates
@@ -23,12 +24,14 @@ import javax.inject.Singleton
 
 @Singleton
 class RoomLedgerWriter @Inject constructor(
-    private val transactions: TransactionDao,
-    private val categories: CategoryDao,
+    private val db: SpendlyDatabase,
     private val settings: SettingsRepository,
     private val clock: AppClock,
     private val listeners: Set<@JvmSuppressWildcards LedgerChangeListener>,
 ) : LedgerWriter {
+
+    private val transactions get() = db.transactionDao()
+    private val categories get() = db.categoryDao()
 
     override suspend fun addExpense(draft: ExpenseDraft): TransactionId = trace("LedgerWriter.add") {
         validate(draft, currentCategory = null)
@@ -85,11 +88,81 @@ class RoomLedgerWriter @Inject constructor(
     }
 
     override suspend fun restore(id: TransactionId) {
-        if (transactions.restore(id.value, clock.instant().toEpochMilli()) == 0) {
-            transactions.get(id.value) ?: throw LedgerError.NotFound(id)
-            return // not deleted
+        val restored = db.withWriteTransaction {
+            val now = clock.instant().toEpochMilli()
+            if (transactions.restore(id.value, now) == 0) {
+                transactions.get(id.value) ?: throw LedgerError.NotFound(id)
+                return@withWriteTransaction false // not deleted
+            }
+            reviveCategoryOf(listOf(id.value), now)
+            true
         }
-        notify(ChangeReason.EXPENSE_RESTORED)
+        if (restored) notify(ChangeReason.EXPENSE_RESTORED)
+    }
+
+    override suspend fun recategorize(ids: Collection<TransactionId>, categoryId: CategoryId): List<MovedTransaction> = trace("LedgerWriter.recategorize") {
+        val moves = db.withWriteTransaction {
+            val target = categories.get(categoryId.value)
+                ?.takeIf { it.deletedAt == null }
+                ?: throw LedgerError.UnknownCategory(categoryId)
+            if (target.archivedAt != null || target.mergedIntoId != null) throw LedgerError.CategoryNotPickable(categoryId)
+            val now = clock.instant().toEpochMilli()
+            ids.map { it.value }.distinct().chunked(CHUNK).flatMap { chunk ->
+                val rows = transactions.getByIds(chunk).filter { it.deletedAt == null && it.categoryId != categoryId.value }
+                rows.groupBy { it.categoryId }.forEach { (from, group) ->
+                    transactions.moveToCategory(group.map { it.id }, from = from, to = categoryId.value, now = now)
+                }
+                rows.map { MovedTransaction(TransactionId(it.id), CategoryId(it.categoryId), categoryId) }
+            }
+        }
+        if (moves.isNotEmpty()) notify(ChangeReason.EXPENSE_UPDATED)
+        moves
+    }
+
+    override suspend fun undoRecategorize(moves: List<MovedTransaction>) {
+        if (moves.isEmpty()) return
+        db.withWriteTransaction {
+            val now = clock.instant().toEpochMilli()
+            moves.groupBy { it.from to it.to }.forEach { (key, list) ->
+                list.chunked(CHUNK).forEach { chunk ->
+                    transactions.moveToCategory(chunk.map { it.id.value }, from = key.second.value, to = key.first.value, now = now)
+                }
+            }
+        }
+        notify(ChangeReason.EXPENSE_UPDATED)
+    }
+
+    override suspend fun deleteAll(ids: Collection<TransactionId>): Int {
+        val count = db.withWriteTransaction {
+            val now = clock.instant().toEpochMilli()
+            ids.map { it.value }.distinct().chunked(CHUNK).sumOf { transactions.softDeleteAll(it, now) }
+        }
+        if (count > 0) notify(ChangeReason.EXPENSE_DELETED)
+        return count
+    }
+
+    override suspend fun restoreAll(ids: Collection<TransactionId>): Int {
+        val count = db.withWriteTransaction {
+            val now = clock.instant().toEpochMilli()
+            ids.map { it.value }.distinct().chunked(CHUNK).sumOf { chunk ->
+                transactions.restoreAll(chunk, now).also { reviveCategoryOf(chunk, now) }
+            }
+        }
+        if (count > 0) notify(ChangeReason.EXPENSE_RESTORED)
+        return count
+    }
+
+    /**
+     * A restored record may point at a category deleted after the record was (delete only checks
+     * live records). Bring such categories, and their groups, back so nothing is orphaned.
+     */
+    private suspend fun reviveCategoryOf(transactionIds: List<String>, now: Long) {
+        val categoryIds = transactions.getByIds(transactionIds).map { it.categoryId }.distinct()
+        val found = categories.getByIds(categoryIds)
+        val parents = categories.getByIds(found.mapNotNull { it.parentId }.distinct())
+        (found + parents).filter { it.deletedAt != null }.distinctBy { it.id }.forEach {
+            categories.update(it.copy(deletedAt = null, updatedAt = now))
+        }
     }
 
     /**
@@ -108,4 +181,8 @@ class RoomLedgerWriter @Inject constructor(
     }
 
     private fun notify(reason: ChangeReason) = listeners.forEach { it.onLedgerChanged(reason) }
+
+    private companion object {
+        const val CHUNK = 500
+    }
 }
