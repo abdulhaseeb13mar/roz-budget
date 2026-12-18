@@ -8,6 +8,7 @@ import app.spendly.core.domain.explore.ExpenseCsv
 import app.spendly.core.domain.explore.ExpenseFilter
 import app.spendly.core.domain.explore.ExploreCalculator
 import app.spendly.core.domain.explore.ExploreView
+import app.spendly.core.domain.explore.PeriodSelection
 import app.spendly.core.domain.explore.RangeSpec
 import app.spendly.core.domain.explore.SavedView
 import app.spendly.core.domain.explore.SavedViewRepository
@@ -34,6 +35,7 @@ import app.spendly.core.ui.DateLabels
 import app.spendly.core.ui.PickerGroup
 import app.spendly.core.ui.TransactionRowModel
 import app.spendly.core.ui.UserMessage
+import app.spendly.core.ui.period.PeriodLabels
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
@@ -127,11 +129,12 @@ class ExploreViewModel @Inject constructor(
     private val messages: AppMessages,
     private val files: ShareableFiles,
     private val clock: AppClock,
+    private val period: PeriodSelection,
 
     @ComputeDispatcher private val computeDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
-    private val spec = MutableStateFlow<RangeSpec>(RangeSpec.Preset(RangePreset.THIS_MONTH))
+    private val spec = period.range
     private val view = MutableStateFlow(ExploreView.LIST)
     private val filter = MutableStateFlow(ExpenseFilter.NONE)
     private val selection = MutableStateFlow<Set<String>>(emptySet())
@@ -178,22 +181,18 @@ class ExploreViewModel @Inject constructor(
     fun previous() = step(-1)
     fun next() = step(1)
 
-    private fun step(steps: Int) = spec.update { if (it.canStep) it.step(steps, clock.today(), config) else it }
+    private fun step(steps: Int) = period.update { if (it.canStep) it.step(steps, clock.today(), config) else it }
 
     /** The period settings of the latest computation (stepping and drill-down use them). */
     @Volatile private var config = PeriodConfig()
 
-    fun setPreset(preset: RangePreset) {
-        spec.value = RangeSpec.Preset(preset)
-    }
+    fun setRange(value: RangeSpec) = period.set(value)
 
-    fun setAllTime() {
-        spec.value = RangeSpec.AllTime
-    }
+    fun setPreset(preset: RangePreset) = period.set(RangeSpec.Preset(preset))
 
-    fun setCustom(start: LocalDate, end: LocalDate) {
-        spec.value = RangeSpec.Custom(DateRange(minOf(start, end), maxOf(start, end)))
-    }
+    fun setAllTime() = period.set(RangeSpec.AllTime)
+
+    fun setCustom(start: LocalDate, end: LocalDate) = period.set(RangeSpec.Custom(DateRange(minOf(start, end), maxOf(start, end))))
 
     fun setView(value: ExploreView) {
         view.value = value
@@ -216,7 +215,7 @@ class ExploreViewModel @Inject constructor(
     fun drillDown(row: BarRow) {
         val g = state.value.view.granularity ?: return
         val (s, v) = ExploreCalculator.drillDown(DateRange(row.start, row.end), g, config)
-        spec.value = s
+        period.set(s)
         view.value = v
     }
 
@@ -277,7 +276,7 @@ class ExploreViewModel @Inject constructor(
     fun applyView(id: String) {
         viewModelScope.launch {
             val saved = savedViews.views.first().firstOrNull { it.id == id } ?: return@launch
-            spec.value = saved.range
+            period.set(saved.range)
             view.value = saved.view
             filter.value = saved.filter.copy(text = "")
             searchText.value = saved.filter.text
@@ -327,7 +326,7 @@ class ExploreViewModel @Inject constructor(
         val total = filtered.sumOf { it.amountMinor }
         // Per day counts days so far in a range that includes today.
         val days = if (today in range) DateRange(range.start, today).dayCount else range.dayCount
-        val (title, subtitle) = ExploreLabels.title(input.spec, range, today, config)
+        val (title, subtitle) = PeriodLabels.title(input.spec, range, today, config)
         val visible = cats.filter { !it.isDeleted && it.mergedIntoId == null }
         val visibleTree = CategoryTree(visible)
         val state = ExploreUiState(
@@ -356,7 +355,7 @@ class ExploreViewModel @Inject constructor(
         val rows = b.buckets.asReversed().map { p ->
             BarRow(
                 key = p.range.start.toString(),
-                label = ExploreLabels.bucket(g, p.range, s.periodConfig),
+                label = PeriodLabels.bucket(g, p.range, s.periodConfig),
                 totalMinor = p.totalMinor,
                 count = p.count,
                 fraction = p.totalMinor.toFloat() / max,
@@ -365,12 +364,12 @@ class ExploreViewModel @Inject constructor(
             )
         }
         return BreakdownUi(
-            per = ExploreLabels.per(g),
+            per = PeriodLabels.per(g),
             averageMinor = b.averageMinor,
             averageOfFinished = b.averageOfFinished,
-            highest = b.highest?.let { ExploreLabels.bucket(g, it.range, s.periodConfig) },
+            highest = b.highest?.let { PeriodLabels.bucket(g, it.range, s.periodConfig) },
             highestMinor = b.highest?.totalMinor ?: 0,
-            lowest = b.lowest?.takeIf { b.buckets.size > 1 }?.let { ExploreLabels.bucket(g, it.range, s.periodConfig) },
+            lowest = b.lowest?.takeIf { b.buckets.size > 1 }?.let { PeriodLabels.bucket(g, it.range, s.periodConfig) },
             lowestMinor = b.lowest?.totalMinor ?: 0,
             rows = rows.toImmutableList(),
         )

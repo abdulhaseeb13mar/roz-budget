@@ -50,6 +50,7 @@ import app.spendly.core.model.TransactionSource
 import app.spendly.core.ui.CategoryBadge
 import app.spendly.core.ui.PickerGroup
 import app.spendly.core.ui.SectionHeader
+import app.spendly.core.ui.period.PeriodLabels
 import kotlinx.collections.immutable.ImmutableList
 import java.time.DayOfWeek
 import java.time.Instant
@@ -192,42 +193,6 @@ private fun CheckRow(name: String, icon: String, color: String, checked: Boolean
         CategoryBadge(icon, color, size = 28.dp)
         Text(name, style = if (indent) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
     }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun CustomRangeDialog(onPick: (LocalDate, LocalDate) -> Unit, onDismiss: () -> Unit) {
-    val state = rememberDateRangePickerState()
-    fun day(ms: Long?) = ms?.let { Instant.ofEpochMilli(it).atOffset(ZoneOffset.UTC).toLocalDate() }
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            val start = day(state.selectedStartDateMillis)
-            val end = day(state.selectedEndDateMillis) ?: start
-            TextButton(onClick = { if (start != null && end != null) onPick(start, end) }, enabled = start != null) { Text("Show") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
-    ) {
-        DateRangePicker(state = state, modifier = Modifier.weight(1f), showModeToggle = true)
-    }
-}
-
-@Composable
-internal fun MoreRangesDialog(onPick: (RangePreset) -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Range") },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                RangePreset.entries.forEach { p ->
-                    TextButton(onClick = { onPick(p) }, modifier = Modifier.fillMaxWidth()) {
-                        Text(ExploreLabels.presetName(p), modifier = Modifier.fillMaxWidth())
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
-    )
 }
 
 @Composable

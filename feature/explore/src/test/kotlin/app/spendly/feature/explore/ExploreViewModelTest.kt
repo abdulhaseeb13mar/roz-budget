@@ -3,6 +3,7 @@ package app.spendly.feature.explore
 import app.spendly.core.domain.explore.DayFilter
 import app.spendly.core.domain.explore.ExpenseFilter
 import app.spendly.core.domain.explore.ExploreView
+import app.spendly.core.domain.explore.PeriodSelection
 import app.spendly.core.domain.explore.RangeSpec
 import app.spendly.core.domain.time.FixedClock
 import app.spendly.core.domain.time.RangePreset
@@ -18,6 +19,7 @@ import app.spendly.core.testing.FakeShareableFiles
 import app.spendly.core.testing.MainDispatcherRule
 import app.spendly.core.ui.AppMessages
 import app.spendly.core.ui.UserMessage
+import app.spendly.core.ui.period.PeriodLabels
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -52,7 +54,8 @@ class ExploreViewModelTest {
     private val files = FakeShareableFiles()
     private val messages = AppMessages()
 
-    private fun vm() = ExploreViewModel(FakeSettingsRepository(), categories, ledger, views, ledger, messages, files, clock, main.dispatcher)
+    private val period = PeriodSelection()
+    private fun vm() = ExploreViewModel(FakeSettingsRepository(), categories, ledger, views, ledger, messages, files, clock, period, main.dispatcher)
 
     private fun posted(scope: kotlinx.coroutines.CoroutineScope): MutableList<UserMessage> {
         val list = mutableListOf<UserMessage>()
@@ -227,11 +230,11 @@ class ExploreViewModelTest {
     @Test fun labelsForFiscalAndPaydayPeriods() {
         val fiscal = app.spendly.core.model.PeriodConfig(yearStartMonth = java.time.Month.JULY)
         val r = app.spendly.core.model.DateRange(LocalDate.of(2026, 7, 1), LocalDate.of(2027, 6, 30))
-        assertThat(ExploreLabels.bucket(Granularity.YEAR, r, fiscal)).isEqualTo("2026–27")
-        assertThat(ExploreLabels.bucket(Granularity.QUARTER, app.spendly.core.model.DateRange(LocalDate.of(2026, 10, 1), LocalDate.of(2026, 12, 31)), fiscal))
+        assertThat(PeriodLabels.bucket(Granularity.YEAR, r, fiscal)).isEqualTo("2026–27")
+        assertThat(PeriodLabels.bucket(Granularity.QUARTER, app.spendly.core.model.DateRange(LocalDate.of(2026, 10, 1), LocalDate.of(2026, 12, 31)), fiscal))
             .isEqualTo("Oct – Dec 2026")
         assertThat(
-            ExploreLabels.bucket(
+            PeriodLabels.bucket(
                 Granularity.QUARTER,
                 app.spendly.core.model.DateRange(LocalDate.of(2026, 10, 1), LocalDate.of(2026, 12, 31)),
                 app.spendly.core.model.PeriodConfig(),
@@ -239,7 +242,7 @@ class ExploreViewModelTest {
         )
             .isEqualTo("Q4 2026")
         val payday = app.spendly.core.model.PeriodConfig(monthStartDay = 25)
-        val (title, sub) = ExploreLabels.title(
+        val (title, sub) = PeriodLabels.title(
             RangeSpec.Period(Granularity.MONTH, LocalDate.of(2026, 12, 18)),
             app.spendly.core.model.DateRange(LocalDate.of(2026, 11, 25), LocalDate.of(2026, 12, 24)),
             LocalDate.of(2026, 12, 18),
@@ -248,7 +251,7 @@ class ExploreViewModelTest {
         assertThat(title).isEqualTo("November 2026")
         assertThat(sub).isEqualTo("25 Nov – 24 Dec 2026")
         assertThat(
-            ExploreLabels.span(app.spendly.core.model.DateRange(LocalDate.of(2022, 3, 1), LocalDate.of(2026, 12, 18))),
+            PeriodLabels.span(app.spendly.core.model.DateRange(LocalDate.of(2022, 3, 1), LocalDate.of(2026, 12, 18))),
         ).isEqualTo("1 Mar 2022 – 18 Dec 2026")
         assertThat(parseAmount("1,250.5")).isEqualTo(125_050)
         assertThat(parseAmount("abc")).isNull()

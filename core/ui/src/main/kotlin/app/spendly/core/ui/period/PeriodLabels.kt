@@ -1,4 +1,4 @@
-package app.spendly.feature.explore
+package app.spendly.core.ui.period
 
 import app.spendly.core.domain.explore.RangeSpec
 import app.spendly.core.domain.time.PeriodMath
@@ -13,7 +13,7 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 /** Labels for ranges, bars and stats. English, like the rest of the app. */
-internal object ExploreLabels {
+object PeriodLabels {
     private val dayMonth = DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH)
     private val dayMonthYear = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)
     private val weekdayDay = DateTimeFormatter.ofPattern("EEE, d MMM", Locale.ENGLISH)

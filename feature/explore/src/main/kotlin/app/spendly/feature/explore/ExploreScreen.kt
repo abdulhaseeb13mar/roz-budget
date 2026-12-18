@@ -68,6 +68,9 @@ import app.spendly.core.ui.CategoryPickerSheet
 import app.spendly.core.ui.EmptyState
 import app.spendly.core.ui.SectionHeader
 import app.spendly.core.ui.TransactionRow
+import app.spendly.core.ui.period.PeriodChips
+import app.spendly.core.ui.period.PeriodHeader
+import app.spendly.core.ui.period.PeriodLabels
 import java.time.LocalDate
 
 @Composable
@@ -105,9 +108,7 @@ fun ExploreRoute(
         actions = ExploreActions(
             onPrevious = viewModel::previous,
             onNext = viewModel::next,
-            onPreset = viewModel::setPreset,
-            onAllTime = viewModel::setAllTime,
-            onCustom = viewModel::setCustom,
+            onRange = viewModel::setRange,
             onView = viewModel::setView,
             onFilter = viewModel::setFilter,
             onClearFilters = viewModel::clearFilters,
@@ -133,9 +134,7 @@ fun ExploreRoute(
 class ExploreActions(
     val onPrevious: () -> Unit = {},
     val onNext: () -> Unit = {},
-    val onPreset: (RangePreset) -> Unit = {},
-    val onAllTime: () -> Unit = {},
-    val onCustom: (LocalDate, LocalDate) -> Unit = { _, _ -> },
+    val onRange: (RangeSpec) -> Unit = {},
     val onView: (ExploreView) -> Unit = {},
     val onFilter: (ExpenseFilter) -> Unit = {},
     val onClearFilters: () -> Unit = {},
@@ -155,9 +154,7 @@ class ExploreActions(
     val onRecentlyDeleted: () -> Unit = {},
 )
 
-internal enum class ExploreDialog { FILTERS, CUSTOM_RANGE, MORE_RANGES, SAVE_VIEW, SAVED_VIEWS, MOVE }
-
-private val quickPresets = listOf(RangePreset.THIS_MONTH, RangePreset.LAST_MONTH, RangePreset.THIS_YEAR, RangePreset.LAST_YEAR, RangePreset.LAST_30_DAYS)
+internal enum class ExploreDialog { FILTERS, SAVE_VIEW, SAVED_VIEWS, MOVE }
 
 @Composable
 fun ExploreScreen(
@@ -218,9 +215,7 @@ fun ExploreScreen(
                 item(key = "pinned", contentType = "chips") { PinnedViews(pinned, actions.onApplyView) }
             }
             item(key = "range", contentType = "range") { RangeHeader(state, actions) { dialog = ExploreDialog.FILTERS } }
-            item(key = "presets", contentType = "chips") {
-                PresetChips(state.spec, actions, onCustom = { dialog = ExploreDialog.CUSTOM_RANGE }, onMore = { dialog = ExploreDialog.MORE_RANGES })
-            }
+            item(key = "presets", contentType = "chips") { PeriodChips(state.spec, actions.onRange) }
             item(key = "summary", contentType = "summary") { SummaryStrip(state, actions.onClearFilters) }
             item(key = "views", contentType = "chips") { ViewChips(state.view, actions.onView) }
             when {
@@ -332,39 +327,13 @@ private fun PinnedViews(pinned: List<SavedViewChip>, onApply: (String) -> Unit) 
 
 @Composable
 private fun RangeHeader(state: ExploreUiState, actions: ExploreActions, onFilters: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().padding(start = 4.dp, end = 12.dp, top = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconButton(onClick = actions.onPrevious, enabled = state.canStep) { SpendlyIcon("chevron_left", contentDescription = "Previous period") }
-        Column(Modifier.weight(1f).semantics(mergeDescendants = true) { heading() }, horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(state.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            state.subtitle?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-            }
-        }
-        IconButton(onClick = actions.onNext, enabled = state.canStep) { SpendlyIcon("chevron_right", contentDescription = "Next period") }
+    PeriodHeader(state.title, state.subtitle, state.canStep, actions.onPrevious, actions.onNext) {
         val active = state.filter.activeCount
         BadgedBox(badge = { if (active > 0) Badge { Text("$active") } }) {
             IconButton(onClick = onFilters) {
                 SpendlyIcon("tune", contentDescription = if (active > 0) "Filters, $active on" else "Filters")
             }
         }
-    }
-}
-
-@Composable
-private fun PresetChips(spec: RangeSpec, actions: ExploreActions, onCustom: () -> Unit, onMore: () -> Unit) {
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        items(quickPresets, key = { it.name }) { p ->
-            FilterChip(selected = spec == RangeSpec.Preset(p), onClick = { actions.onPreset(p) }, label = { Text(ExploreLabels.presetName(p)) })
-        }
-        item(key = "all") { FilterChip(selected = spec == RangeSpec.AllTime, onClick = actions.onAllTime, label = { Text("All time") }) }
-        item(key = "custom") { FilterChip(selected = spec is RangeSpec.Custom, onClick = onCustom, label = { Text("Custom…") }) }
-        item(key = "more") { FilterChip(selected = false, onClick = onMore, label = { Text("More…") }) }
     }
 }
 
@@ -475,16 +444,6 @@ private fun ExploreDialogs(dialog: ExploreDialog?, state: ExploreUiState, action
     when (dialog) {
         ExploreDialog.FILTERS -> FiltersSheet(state.filter, state.filterGroups, onApply = {
             actions.onFilter(it)
-            onDialog(null)
-        }) { onDialog(null) }
-
-        ExploreDialog.CUSTOM_RANGE -> CustomRangeDialog(onPick = { a, b ->
-            actions.onCustom(a, b)
-            onDialog(null)
-        }) { onDialog(null) }
-
-        ExploreDialog.MORE_RANGES -> MoreRangesDialog(onPick = {
-            actions.onPreset(it)
             onDialog(null)
         }) { onDialog(null) }
 
