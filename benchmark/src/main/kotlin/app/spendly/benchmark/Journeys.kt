@@ -7,6 +7,7 @@ import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 
@@ -63,6 +64,17 @@ fun MacrobenchmarkScope.addExpense(amount: String, category: String) = device.ad
 fun MacrobenchmarkScope.openSettingsAndBack() {
     device.waitFor(By.desc("Settings")).click()
     device.waitFor(By.text("Appearance"))
+    device.pressBack()
+    device.waitFor(By.desc("Add expense"))
+}
+
+/** Home → Explore (list and summary loaded, then a fling through the list) → back to Home. */
+fun MacrobenchmarkScope.openExploreAndBack() {
+    device.waitFor(By.text("Explore")).click()
+    device.waitFor(By.desc("Search"))
+    device.waitFor(By.textContains("expenses"))
+    device.findObject(By.scrollable(true))?.fling(Direction.DOWN)
+    device.waitForIdle()
     device.pressBack()
     device.waitFor(By.desc("Add expense"))
 }

@@ -61,3 +61,6 @@ state; writes go through one path per aggregate and notify `LedgerChangeListener
 - Room's `INSERT OR ABORT` overrides `INSERT OR IGNORE` inside triggers; use `WHERE NOT EXISTS`.
 - `Context.getFilesDir()` hits the disk: never call it during injection on the main thread (StrictMode catches it).
 - `runTest` + `viewModelScope`: use `runTest(main.dispatcher)` (unconfined) so launched work runs eagerly.
+- Emulator benchmarks drift with host load (a Spotlight burst doubled every startup figure). Judge a
+  regression only by interleaved A/B runs against a `git worktree` of the baseline tag, and read the
+  Perfetto traces: a lower time-to-initial-display can just mean a blank first frame.

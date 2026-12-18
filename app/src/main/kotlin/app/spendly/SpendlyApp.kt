@@ -9,6 +9,7 @@ import androidx.work.Configuration
 import app.spendly.core.backup.DeviceSnapshotWriter
 import app.spendly.core.domain.di.ApplicationScope
 import app.spendly.core.ui.AppMessages
+import app.spendly.widget.WidgetUpdater
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,6 +28,8 @@ class SpendlyApp :
 
     @Inject lateinit var snapshotWriter: dagger.Lazy<DeviceSnapshotWriter>
 
+    @Inject lateinit var widgetUpdater: dagger.Lazy<WidgetUpdater>
+
     /** On-demand WorkManager: nothing is initialised at start-up (see the manifest). */
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().build()
@@ -40,6 +43,9 @@ class SpendlyApp :
         registerActivityLifecycleCallbacks(MainVisibility())
         // Off the main thread: sets aside a restored snapshot on a fresh install, else refreshes it.
         appScope.launch(Dispatchers.IO) { snapshotWriter.get().onAppStart() }
+        // Also reads settings early, off the main thread: Quick Add and Home can then usually draw their
+        // content in the first frame instead of a blank one (measured on the emulator, 18 Dec).
+        appScope.launch(Dispatchers.Default) { widgetUpdater.get().watchSettings() }
         // Messages posted while no snackbar can show them (e.g. Quick add just finished) become toasts.
         appScope.launch {
             messages.messages.collect { message ->

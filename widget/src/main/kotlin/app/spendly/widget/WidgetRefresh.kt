@@ -13,6 +13,7 @@ import androidx.glance.appwidget.updateAll
 import app.spendly.core.domain.di.ApplicationScope
 import app.spendly.core.domain.ledger.ChangeReason
 import app.spendly.core.domain.ledger.LedgerChangeListener
+import app.spendly.core.domain.repository.SettingsRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -23,6 +24,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.time.Duration
 import java.time.ZonedDateTime
@@ -116,13 +120,30 @@ class WidgetClockReceiver : BroadcastReceiver() {
     }
 }
 
-/** Redraws the month widget shortly after any ledger change (bursts collapse into one redraw). */
+/**
+ * Redraws the month widget shortly after any ledger change, or a change to a setting it shows (money
+ * format, month start). Bursts collapse into one redraw.
+ */
 @Singleton
-class WidgetUpdater @Inject constructor(@param:ApplicationContext private val context: Context, @param:ApplicationScope private val scope: CoroutineScope) :
-    LedgerChangeListener {
+class WidgetUpdater @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+    @param:ApplicationScope private val scope: CoroutineScope,
+    private val settings: SettingsRepository,
+) : LedgerChangeListener {
     private var pending: Job? = null
 
-    override fun onLedgerChanged(reason: ChangeReason) {
+    /** Once per process start: settings writes don't notify ledger listeners. */
+    suspend fun watchSettings() {
+        settings.settings
+            .map { it.moneyFormat to it.periodConfig }
+            .distinctUntilChanged()
+            .drop(1)
+            .collect { redraw() }
+    }
+
+    override fun onLedgerChanged(reason: ChangeReason) = redraw()
+
+    private fun redraw() {
         synchronized(this) {
             pending?.cancel()
             pending = scope.launch {

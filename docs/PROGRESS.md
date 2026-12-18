@@ -48,6 +48,7 @@
 | 2026-12-18 | T46 | Widget day changes use an inexact, non-waking `AlarmManager` alarm at 00:01 (10-minute window) plus a receiver for reboot, time and time-zone changes, enabled only while a month widget exists. Replaces "WorkManager" in PLAN §7.8: nothing wakes the phone, and it fires when the phone is next used, which is when a widget can be seen. | Claude |
 | 2026-12-18 | T47 | WorkManager (pulled in by Glance) initialises on demand: its start-up initializer is removed and `SpendlyApp` provides the configuration, so app start-up does no WorkManager work. The Drive backup worker (P2-01) will reuse this. | Claude |
 | 2026-12-18 | T48 | The widget donut is drawn as one white mask per segment, tinted with day/night colours, so the launcher switches light/dark without the app redrawing. Its slices come from the same domain function as Home's donut (`CategoryShares`), so the two always agree. | Claude |
+| 2026-12-18 | T49 | Settings are read at app start on a background thread (the widget's settings watch). Quick Add then usually draws its content in the first frame instead of a blank one: content appears ~150 ms sooner on the emulator, though time-to-initial-display looks ~100 ms "worse" (A/B against c355bd9, traces compared). Quick Add now reports fully drawn when its data is loaded, so the benchmark measures readiness. | Claude |
 | 2026-12-18 | T33 | Performance assertions run alone (`-Pspendly.perf=true` in `verify.sh`); in a parallel suite they measure contention. Long ranges are served by a per-day series (`dateTotals`) or per-category totals; per-day-per-category is for ranges up to a year. | Claude |
 | 2026-12-18 | T34 | Slack compose-lints enforced as errors: public screens take a `modifier`, helpers have one root, view models are default parameters (assisted ones too). | Claude |
 | 2026-12-18 | T22 | Rollup triggers use `INSERT … WHERE NOT EXISTS` + `UPDATE`, never `INSERT OR IGNORE`: an outer `INSERT OR ABORT` (Room's default) overrides a trigger's conflict clause. Triggers/views are versioned (`SchemaExtras.VERSION`) and self-heal on open. | Claude |
@@ -90,7 +91,14 @@
 
 ## Phase 2 — Organize & explore
 
-- [ ] P2-01 Drive spike (waiting for the owner's Google Cloud setup)
+- [ ] P2-01 Drive spike (waiting for the owner's Google Cloud setup). Code ready: `:sync:gdrive` with
+  `DriveClient` (Drive REST v3 on OkHttp: folder, multipart upload, paged list, download, delete; 401 →
+  `DriveAuthException`; errors carry only status and reason; 9 tests) and `DriveAuthorizer`
+  (AuthorizationClient, `drive.file`, consent, silent token, clear token). Dev-only spike screen and
+  worker in `app/src/debug` (adb-only via the DUMP permission; folder "Spendly Backups (dev spike)"):
+  connect, round trip with clear-and-retry on 401, background check now / in 25 h, clean up, log file.
+  Smoke-tested on the emulator up to Google's consent screen. The module is `debugImplementation` until
+  P4-02, so release builds don't contain it.
 - [x] P2-02 Category management: tree with usage per period, create/edit (name, icon search, colour, group),
   move, reorder by drag (with TalkBack move actions), archive, merge (group merges move and merge
   categories), delete-if-unused, Undo for each; bulk recategorize/delete/restore in `LedgerWriter`
@@ -106,7 +114,7 @@
   Phase 1 apply in Explore too)
 - [x] P2-08 Widgets: month donut (2×2 compact total; wider sizes add a legend that folds into "Other"),
   1×1 quick add; `+` opens Quick Add (source Widget), a tap elsewhere opens Home. Redraws ~1 s after
-  any change, after midnight/month rollover, reboot, time and time-zone changes; light/dark by the
+  any expense, category, money-format or month-start change, after midnight/month rollover, reboot, time and time-zone changes; light/dark by the
   launcher. Checked on the emulator: placement, resize, add, rollover, time zone, dark mode, reboot.
 - [x] P2-09 CSV export of the filtered list (UTF-8 with BOM, formula-guarded, shared via FileProvider)
 - [ ] P2-10 Phase 2 gate

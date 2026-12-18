@@ -9,7 +9,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Records the code paths of everyday use (cold start to Home, add an expense, Settings, Quick Add)
+ * Records the code paths of everyday use (cold start to Home, add an expense, Settings, Quick Add,
+ * Explore)
  * so they ship precompiled. Run with scripts/baseline-profile.sh; output is committed under app/src/main.
  */
 @LargeTest
@@ -26,6 +27,13 @@ class BaselineProfileGenerator {
         openSettingsAndBack()
         startQuickAdd()
         addQuickExpenseAndFinish()
+    }
+
+    /** Explore: precompiled, but kept out of the startup profile so it doesn't crowd start-up's dex layout. */
+    @Test fun explore() = rule.collect(packageName = TARGET, includeInStartupProfile = false) {
+        pressHome()
+        startActivityAndWait()
+        openExploreAndBack()
     }
 
     private fun androidx.benchmark.macro.MacrobenchmarkScope.addQuickExpenseAndFinish() {

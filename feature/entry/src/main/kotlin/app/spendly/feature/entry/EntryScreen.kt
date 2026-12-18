@@ -1,5 +1,6 @@
 package app.spendly.feature.entry
 
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -84,6 +85,8 @@ fun EntryRoute(
     LaunchedEffect(viewModel) {
         viewModel.effect.collect { if (it == EntryEffect.Close) onClose() }
     }
+    // "Ready to type": categories and suggestions are in (Quick Add's time-to-full-display).
+    ReportDrawnWhen { !state.loading }
     EntryScreen(
         state = state,
         actions = EntryActions(

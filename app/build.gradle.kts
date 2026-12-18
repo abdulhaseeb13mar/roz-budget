@@ -92,6 +92,7 @@ dependencies {
     implementation(projects.feature.explore)
     implementation(projects.widget)
     implementation(libs.androidx.work.runtime)
+    debugImplementation(projects.sync.gdrive) // P2-01 spike; becomes implementation in P4-02
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
