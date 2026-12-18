@@ -49,6 +49,10 @@ class BackupScreenshotTest {
 
     @Test fun off() = shot("backup_off_light", dark = false, state(CloudBackupState()))
 
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi", fontScale = 2.0f)
+    fun largeFont() = shot("backup_font200_light", dark = false, state(connected))
+
     @Test fun failing() = shot(
         "backup_failing_dark",
         dark = true,
@@ -88,4 +92,8 @@ class DeleteDataScreenshotTest {
     @Test fun beforeABackup() = shot("delete_data_light", dark = false, DeleteDataUiState(driveConnected = true))
 
     @Test fun afterABackup() = shot("delete_data_ready_dark", dark = true, DeleteDataUiState(driveConnected = true, backedUp = "Backed up to Google Drive"))
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi", fontScale = 2.0f)
+    fun largeFont() = shot("delete_data_font200_light", dark = false, DeleteDataUiState(driveConnected = true))
 }

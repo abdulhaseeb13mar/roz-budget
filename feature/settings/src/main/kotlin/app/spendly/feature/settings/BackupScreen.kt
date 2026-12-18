@@ -182,7 +182,8 @@ fun BackupScreen(state: BackupUiState, actions: BackupActions, modifier: Modifie
                 item { SectionHeader("Recent backups") }
                 items(state.history) { row ->
                     Row(
-                        Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 6.dp),
+                        // One TalkBack item per run: "Today, 7:00 pm, Backed up · 48 KB".
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics(mergeDescendants = true) {}.padding(horizontal = 16.dp, vertical = 6.dp),
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

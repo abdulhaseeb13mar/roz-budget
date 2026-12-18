@@ -17,8 +17,9 @@
   foundation, P3-03–P3-06 (Insights dashboard, category detail, compare, months-by-year table, insight rules),
   P3-07 real-data golden check. P3-08 gate: emulator criteria met ([reports/phase-3.md](reports/phase-3.md));
   left: release 0.3.0 on the phone after the Phase 2 gate and a fresh backup, then tag `phase-3`.
-- **Phase 4 in progress** (started 18 Dec). Done: P4-01 to P4-05 (Drive tested on the emulator and with a mock
-  server; the phone check waits until the Phase 2 gate frees the dev app). Next: P4-06 performance.
+- **Phase 4 in progress** (started 18 Dec). Done: P4-01 to P4-07 (Drive tested on the emulator and with a mock
+  server; the phone check waits until the Phase 2 gate frees the dev app). Next: P4-08 release 1.0 on the
+  phone, after the Phase 2 gate, the 0.3.0 install and a fresh backup from the owner.
 
 ## Decisions log
 
@@ -76,6 +77,8 @@
 | 2026-12-18 | T68 | Schedule: a periodic check every min(frequency, 1 day), needing a network and battery not low, retrying passing failures (no network, 5xx, 429) with 30-minute exponential backoff up to 5 times; `isDue` decides. A prompt catch-up (expedited, network only) runs when a backup is overdue, checked 5 s after the app starts and after each change (T52). Alerts when failing for over twice the interval or when Google wants consent; notification permission is asked right after connecting. Settings › Backup & restore holds Drive, export, import and "Put back your data from before the last Replace"; Welcome offers "Restore from Google Drive". | Claude |
 | 2026-12-18 | T69 | "Delete all data" asks for a backup first (Back up to Google Drive when connected, or Save a backup file), with "Delete without a backup" behind its own warning. It stops Drive backups, then has Android clear the app's storage (as Settings › Apps › Clear storage does), so nothing is missed: database, settings, snapshot, safety copy, crash log, caches and scheduled work. The app closes and opens next time as a new install. | Claude |
 | 2026-12-18 | T70 | The crash log (T18) is a default uncaught-exception handler installed first in `Application.onCreate`: it writes `files/crashes/crash-<millis>.txt` (time, app version, Android version and device model, stack) and passes the crash on; the newest 10 are kept, shared only from Settings › About. Licences are listed by the AboutLibraries Gradle plugin at build time (`res/raw/aboutlibraries.json`, no runtime library) and shown with Spendly's own screen. | Claude |
+| 2026-12-18 | T71 | Accessibility is checked by an instrumented walk on the emulator (Compose's Accessibility Test Framework integration), not in Robolectric tests, where the framework checks nothing. JVM tests keep the screenshots, including 200% font. The walk's script refuses phones, since installing it there would replace the dev app. |
+| 2026-12-18 | T72 | Widgets start from still layouts (the empty card; Quick Add's +), not Glance's default spinner, and every Spendly widget is redrawn 5 s after each app start and with the daily clock refresh. A Quick Add widget whose update was lost (the process restarted during an install) stayed on the spinner for good: + did nothing, and the launcher redrew at 60 fps (the emulator used ~10 host cores idle; ~10% after the fix). |
 | 2026-12-18 | T63 | Saved views go in backups as an optional `savedViews` field of `data.json` (the app's own saved-view JSON), written only when views exist, so earlier backups keep their bytes and format v1 stays readable both ways (unknown fields are ignored). Importing adds views or updates them by id and keeps views only this phone has, in every mode; category filters follow where the categories landed. Supersedes T42's "format v2". | Claude |
 | 2026-12-18 | T33 | Performance assertions run alone (`-Pspendly.perf=true` in `verify.sh`); in a parallel suite they measure contention. Long ranges are served by a per-day series (`dateTotals`) or per-category totals; per-day-per-category is for ranges up to a year. | Claude |
 | 2026-12-18 | T34 | Slack compose-lints enforced as errors: public screens take a `modifier`, helpers have one root, view models are default parameters (assisted ones too). | Claude |
@@ -239,9 +242,29 @@ already in Spendly (U5, T36), so P4-08 is install + first Drive backup + test re
   (newest first, same-millisecond names, 10 kept, handler passes crashes on), licence parsing, delete-screen
   and settings view models, screenshots. Emulator: licences (157 libraries), `am crash` recorded and shared,
   delete after a saved backup file → app reopens on Welcome with empty storage, demo data re-imported.
-- [ ] P4-06 Performance hardening
-- [ ] P4-07 Accessibility and polish
-- [ ] P4-08 Release 1.0 on the phone, first Drive backup, test restore into the dev app, `docs/USER_GUIDE.md`
+- [x] P4-06 Performance hardening: StrictMode clean on the emulator (start, Settings, Backup & restore,
+  connect then back out, licences, and the widget clock receiver starting a killed process). The one
+  violation, the widget clock receiver opening Glance's state file on the main thread, now runs on a
+  background dispatcher. A Quick Add widget stuck on Glance's loading spinner kept the launcher redrawing at
+  60 fps and its + did nothing: widgets now start from still layouts and are redrawn after each app start and
+  at midnight (T72); reproduced with the accessibility run's install; after the fix, two runs left the
+  launcher at 0 frames in 10 s and the healed + opens Quick Add. Baseline and startup profiles regenerated.
+  Interleaved A/B against Phase 3 (`7cb7bb9`, a worktree), two rounds of the start-up suite and two more of
+  add-expense frames, host load 8–16 (Phase 3 → now, per round): cold start with profile TTID 326/328 →
+  347/333 ms, TTFD 488/471 → 508/465; warm TTID 126/106 → 101/117; Quick Add TTID 445/451 → 453/460;
+  add-expense frames P50 7.0 → 6.9 ms, P90 20.9–23.5 → 22.7–27.3, P99 29.5–37.2 → 30.9–40.8. The ranges
+  overlap and each side wins rounds: no regression. The catch-up after a save runs on IO and returns at once
+  while Drive is off. Release-type APK 3.65 MB at Phase 3 → 4.17 MB (Google sign-in, OkHttp, WorkManager,
+  licence list); the plan sets no size target. Dropping OkHttp's public-suffix list (133 KB, used only for
+  cookies) was considered and left alone: a small gain against a crash if a future change touches it.
+- [x] P4-07 Accessibility and polish (T71): an instrumented walk runs Google's Accessibility Test Framework
+  (touch targets, labels, contrast, duplicate descriptions) on Welcome/Home, Add expense, Explore,
+  Insights, Settings, Categories, Backup & restore, Delete all data and the licences, with no findings
+  (`scripts/a11y-check.sh`, emulator only). A deliberately 20 dp button fails it, so the checks run.
+  Backup history rows read as one TalkBack item. 200% font screenshots added for Backup & restore and
+  Delete all data. `docs/USER_GUIDE.md` written from the app's own labels and rules.
+- [ ] P4-08 Release 1.0 on the phone, first Drive backup, test restore into the dev app (`docs/USER_GUIDE.md`
+  done in P4-07)
 - [ ] P4-09 Phase 4 gate, tag `v1.0.0`
 
 ## Open items needing the owner
@@ -263,6 +286,11 @@ already in Spendly (U5, T36), so P4-08 is install + first Drive backup + test re
 
 ## Notes for future sessions
 
+- Lint's Kotlin analysis crashed once during `verify.sh` ("Error while resolving FirRegularClassImpl from
+  RAW_FIR") on unchanged test files, then passed on the next runs. If it recurs, re-run that lint task alone
+  before investigating.
+- Compose accessibility checks (`enableAccessibilityChecks`) do nothing under Robolectric: a 20 dp button
+  passed there. They run on the emulator through `scripts/a11y-check.sh`.
 - `ui.py tap` matches the first node whose text *contains* the string: use `tapx` when a description
   contains a button's label ("Connect Google Drive to back up…" vs the button).
 

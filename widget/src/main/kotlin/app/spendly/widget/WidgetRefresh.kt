@@ -21,8 +21,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -51,6 +52,19 @@ class MonthWidgetReceiver : GlanceAppWidgetReceiver() {
 
 class QuickAddWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = QuickAddWidget()
+}
+
+/**
+ * Redraws every Spendly widget. A widget leaves its loading layout only when the app answers an
+ * update; if the process dies first (seen when the app was restarted during an install), Quick Add had
+ * nothing else to redraw it and its + did nothing. Runs shortly after each app start and with the
+ * daily clock refresh.
+ */
+object Widgets {
+    suspend fun refreshAll(context: Context) {
+        MonthWidget().updateAll(context)
+        QuickAddWidget().updateAll(context)
+    }
 }
 
 /**
@@ -117,11 +131,12 @@ class WidgetClockReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext
         val pending = goAsync()
-        MainScope().launch {
+        // Off the main thread: Glance opens its state file on first use (StrictMode flagged it).
+        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
             try {
                 WidgetClock.schedule(app)
                 DayChanges.bump()
-                MonthWidget().updateAll(app)
+                Widgets.refreshAll(app)
             } finally {
                 pending.finish()
             }

@@ -13,6 +13,7 @@ import app.spendly.core.domain.backup.cloud.CloudBackups
 import app.spendly.core.domain.di.ApplicationScope
 import app.spendly.core.ui.AppMessages
 import app.spendly.widget.WidgetUpdater
+import app.spendly.widget.Widgets
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -56,11 +57,12 @@ class SpendlyApp :
         // Also reads settings early, off the main thread: Quick Add and Home can then usually draw their
         // content in the first frame instead of a blank one (measured on the emulator, 18 Dec).
         appScope.launch(Dispatchers.Default) { widgetUpdater.get().watchSettings() }
-        // A Drive backup that Battery Saver held back runs soon after the app is opened (T52). Delayed
-        // so it stays out of start-up.
+        // Delayed so they stay out of start-up: a Drive backup that Battery Saver held back runs soon
+        // after the app is opened (T52), and any widget whose last update was lost is redrawn (T72).
         appScope.launch(Dispatchers.IO) {
             delay(CATCH_UP_DELAY_MS)
             runCatching { cloudBackups.get().catchUpIfOverdue() }
+            runCatching { Widgets.refreshAll(this@SpendlyApp) }
         }
         // Messages posted while no snackbar can show them (e.g. Quick add just finished) become toasts.
         appScope.launch {

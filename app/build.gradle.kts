@@ -17,6 +17,7 @@ android {
         applicationId = "app.spendly"
         versionCode = 3
         versionName = "0.3.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures {
         buildConfig = true
@@ -89,6 +90,12 @@ baselineProfile {
     dexLayoutOptimization = true
 }
 
+// The accessibility framework brings full Guava, which already holds ListenableFuture; the separate
+// artifact (pinned to the app's 1.0) would clash on the test classpath only.
+configurations.matching { it.name.contains("AndroidTest") }.configureEach {
+    exclude(group = "com.google.guava", module = "listenablefuture")
+}
+
 dependencies {
     implementation(projects.core.model)
     implementation(projects.core.domain)
@@ -120,4 +127,16 @@ dependencies {
     implementation(libs.androidx.profileinstaller)
     implementation(libs.androidx.tracing)
     baselineProfile(projects.benchmark)
+
+    constraints {
+        implementation(libs.androidx.concurrent.futures)
+        implementation(libs.androidx.concurrent.futures.ktx)
+    }
+
+    // scripts/a11y-check.sh: the accessibility walk, on the emulator only.
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.compose.ui.test.accessibility)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
 }

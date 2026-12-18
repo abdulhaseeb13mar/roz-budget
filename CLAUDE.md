@@ -40,6 +40,7 @@ source scripts/env.sh                       # JDK 21 + Android SDK paths
 scripts/verify.sh                           # everything a commit must pass
 scripts/benchmark.sh                        # macrobenchmarks on the emulator
 scripts/baseline-profile.sh                 # regenerate baseline + startup profiles (commit the output)
+scripts/a11y-check.sh                       # accessibility walk on the emulator (never a phone)
 python3 -I scripts/test-summary.py <module> # summarise JUnit XML for a module
 python3 -I scripts/ui.py tap|wait|dump|shot # drive the device UI over adb for E2E checks
 ```
@@ -62,7 +63,10 @@ state; writes go through one path per aggregate and notify `LedgerChangeListener
 - Hilt with Kotlin 2.5 needs `kotlin-metadata-jvm` on the KSP classpath (convention plugin does it).
 - Room's `INSERT OR ABORT` overrides `INSERT OR IGNORE` inside triggers; use `WHERE NOT EXISTS`.
 - `Context.getFilesDir()` hits the disk: never call it during injection on the main thread (StrictMode catches it).
+- Compose accessibility checks are a no-op under Robolectric; run `scripts/a11y-check.sh` on the emulator.
 - `runTest` + `viewModelScope`: use `runTest(main.dispatcher)` (unconfined) so launched work runs eagerly.
+- An idle emulator should use ~10% host CPU (`ps -Ao %cpu,comm | grep qemu`). Near 1000% means something on its
+  screen animates (a widget stuck on Glance's spinner did, T72): every timing test is then skewed.
 - Emulator benchmarks drift with host load (a Spotlight burst doubled every startup figure). Judge a
   regression only by interleaved A/B runs against a `git worktree` of the baseline tag, and read the
   Perfetto traces: a lower time-to-initial-display can just mean a blank first frame.
