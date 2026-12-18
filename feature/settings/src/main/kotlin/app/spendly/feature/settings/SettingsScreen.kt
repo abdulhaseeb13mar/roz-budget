@@ -57,7 +57,7 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 @Composable
-fun SettingsRoute(onBack: () -> Unit, onImportWallet: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
+fun SettingsRoute(onBack: () -> Unit, onImportData: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val checking by viewModel.healthCheckRunning.collectAsStateWithLifecycle()
     val exporting by viewModel.exportRunning.collectAsStateWithLifecycle()
@@ -92,7 +92,7 @@ fun SettingsRoute(onBack: () -> Unit, onImportWallet: () -> Unit, viewModel: Set
                 onWeekendDays = viewModel::setWeekendDays,
                 onMonthStart = viewModel::setMonthStartDay,
                 onYearStart = viewModel::setYearStartMonth,
-                onImportWallet = onImportWallet,
+                onImportData = onImportData,
                 onBackupExport = viewModel::exportBackup,
                 onHealthCheck = viewModel::runHealthCheck,
             ),
@@ -111,7 +111,7 @@ class SettingsActions(
     val onWeekendDays: (Set<DayOfWeek>) -> Unit = {},
     val onMonthStart: (Int) -> Unit = {},
     val onYearStart: (Month) -> Unit = {},
-    val onImportWallet: () -> Unit = {},
+    val onImportData: () -> Unit = {},
     val onBackupExport: () -> Unit = {},
     val onHealthCheck: () -> Unit = {},
 )
@@ -201,7 +201,14 @@ fun SettingsScreen(
             item { Item("history", "Year starts in", config.yearStartMonth.label()) { dialog = Dialog.YEAR_START } }
 
             item { SectionHeader("Data") }
-            item { Item("upload_file", "Import from Wallet", "Bring in a Wallet CSV export. Safe to repeat.", onClick = actions.onImportWallet) }
+            item {
+                Item(
+                    "upload_file",
+                    "Import existing Spendly data",
+                    "From a Spendly backup file. Merges with your data; safe to repeat.",
+                    onClick = actions.onImportData,
+                )
+            }
             item {
                 Item(
                     "share",

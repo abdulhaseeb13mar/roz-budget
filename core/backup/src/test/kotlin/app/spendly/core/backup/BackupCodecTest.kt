@@ -140,7 +140,7 @@ object Samples {
                 "t1", "EXPENSE", 45_000, "PKR", "c-lunch", 1_766_000_000_000, 300, 20_440, "biryani", "APP", null, null, 10, 10,
             ),
             TransactionRecord(
-                "t2", "EXPENSE", 500_000, "PKR", "c-fuel", 1_766_100_000_000, 300, 20_441, null, "WALLET_IMPORT", "b1",
+                "t2", "EXPENSE", 500_000, "PKR", "c-fuel", 1_766_100_000_000, 300, 20_441, null, "IMPORT", "b1",
                 "{\"payee\":\"Shell\"}", 20, 20,
             ),
             TransactionRecord(
@@ -148,7 +148,7 @@ object Samples {
             ),
         ),
         importBatches = listOf(
-            ImportBatchRecord("b1", "WALLET_CSV", "wallet.csv", "abc", 15, 16, 1, 1, 0, 0, 0, "DONE", null),
+            ImportBatchRecord("b1", "CSV", "expenses.csv", "abc", 15, 16, 1, 1, 0, 0, 0, "DONE", null),
         ),
         settings = SettingsRecord(themeMode = "DARK", currencySymbol = "Rs", weekendDays = listOf("SATURDAY", "SUNDAY")),
     )

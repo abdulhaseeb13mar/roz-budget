@@ -133,7 +133,7 @@ fun SpendlyAppUi(onboarded: Boolean, messages: AppMessages, appScope: CoroutineS
                 entry<SettingsKey> {
                     SettingsRoute(
                         onBack = { backStack.remove(SettingsKey) },
-                        onImportWallet = { backStack.add(ImportKey(fromOnboarding = false)) },
+                        onImportData = { backStack.add(ImportKey(fromOnboarding = false)) },
                     )
                 }
                 entry<WelcomeKey> {

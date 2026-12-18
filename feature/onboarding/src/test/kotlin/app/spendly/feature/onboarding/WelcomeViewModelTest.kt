@@ -1,11 +1,13 @@
 package app.spendly.feature.onboarding
 
 import app.spendly.core.domain.backup.BackupException
+import app.spendly.core.domain.backup.BackupImportOutcome
+import app.spendly.core.domain.backup.BackupImportPreview
 import app.spendly.core.domain.backup.BackupService
 import app.spendly.core.domain.backup.BackupSummary
 import app.spendly.core.domain.backup.ExportedBackup
 import app.spendly.core.domain.backup.RestoreOutcome
-import app.spendly.core.domain.importer.CategorySeeder
+import app.spendly.core.domain.category.CategorySeeder
 import app.spendly.core.testing.FakeSettingsRepository
 import app.spendly.core.testing.MainDispatcherRule
 import app.spendly.core.ui.AppMessages
@@ -29,6 +31,8 @@ class WelcomeViewModelTest {
             if (fail) throw BackupException("This backup is damaged (checksum mismatch)")
             return RestoreOutcome(60, 4_058, summariesVerified = true)
         }
+        override suspend fun inspectFile(uri: String): BackupImportPreview = error("unused")
+        override suspend fun importFile(preview: BackupImportPreview): BackupImportOutcome = error("unused")
     }
 
     private class FakeSeeder : CategorySeeder {

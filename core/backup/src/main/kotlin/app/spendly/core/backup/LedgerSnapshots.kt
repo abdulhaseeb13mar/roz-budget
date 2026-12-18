@@ -50,7 +50,7 @@ class LedgerSnapshots @Inject constructor(
         BackupCodec.validate(data)
         db.withWriteTransaction {
             if (db.transactionDao().countAll() > 0) {
-                throw BackupException("Spendly already has expenses. Merging a backup arrives in a later version.")
+                throw BackupException("Spendly already has expenses, so this backup can only be merged")
             }
             db.categoryDao().deleteAll()
             db.importBatchDao().deleteAll()
@@ -64,6 +64,57 @@ class LedgerSnapshots @Inject constructor(
         }
         settings.update { data.settings.applyTo(it).copy(onboardingCompleted = true) }
         listeners.get().forEach { it.onLedgerChanged(ChangeReason.BULK_IMPORT) }
+    }
+
+    /** What merging [data] would change. Reads only. */
+    internal suspend fun planMerge(data: BackupData): MergePlan = db.withReadTransaction { loadAndPlan(data) }
+
+    /**
+     * Merges [data] into the current ledger atomically (docs/PLAN.md §10.5); see [BackupMerge].
+     * Settings on this phone stay as they are. Returns what was written.
+     */
+    internal suspend fun merge(data: BackupData): MergePlan {
+        BackupCodec.validate(data)
+        val plan = db.withWriteTransaction {
+            val p = loadAndPlan(data)
+            if (p.batchInserts.isNotEmpty()) db.importBatchDao().insertAll(p.batchInserts)
+            if (p.categoryInserts.isNotEmpty()) db.categoryDao().insertAll(p.categoryInserts)
+            if (p.categoryUpdates.isNotEmpty()) db.categoryDao().updateAll(p.categoryUpdates)
+            p.transactionInserts.chunked(CHUNK).forEach { db.transactionDao().insertAll(it) }
+            p.transactionUpdates.chunked(CHUNK).forEach { db.transactionDao().updateAll(it) }
+            p
+        }
+        if (!plan.isEmpty) listeners.get().forEach { it.onLedgerChanged(ChangeReason.BULK_IMPORT) }
+        return plan
+    }
+
+    /**
+     * Re-reads every record of [data] from the database. A record counts as verified when it is
+     * there and, if this import wrote it ([written]), has the file's amount, type, time and state.
+     */
+    internal suspend fun verifyRecords(data: BackupData, written: Set<String>): Int {
+        val rows = data.transactions.map { it.id }.chunked(CHUNK).flatMap { db.transactionDao().getByIds(it) }.associateBy { it.id }
+        return data.transactions.count { t ->
+            val row = rows[t.id]
+            row != null &&
+                (
+                    t.id !in written ||
+                        (
+                            row.amountMinor == t.amountMinor && row.type == t.type && row.occurredAt == t.occurredAt &&
+                                row.localDate == t.localDate && row.deletedAt == t.deletedAt
+                            )
+                    )
+        }
+    }
+
+    private suspend fun loadAndPlan(data: BackupData): MergePlan {
+        val local = data.transactions.map { it.id }.chunked(CHUNK).flatMap { db.transactionDao().getByIds(it) }.associateBy { it.id }
+        return BackupMerge.plan(
+            localCategories = db.categoryDao().getAllIncludingDeleted(),
+            localTransactions = local,
+            localBatchIds = db.importBatchDao().all().mapTo(HashSet()) { it.id },
+            data = data,
+        )
     }
 
     private companion object {

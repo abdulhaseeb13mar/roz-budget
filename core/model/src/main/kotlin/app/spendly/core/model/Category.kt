@@ -2,7 +2,7 @@ package app.spendly.core.model
 
 import java.time.Instant
 
-enum class CategoryOrigin { USER, WALLET_IMPORT }
+enum class CategoryOrigin { USER, IMPORT }
 
 /**
  * A spending category. Two levels: a group (parentId == null) and its categories.

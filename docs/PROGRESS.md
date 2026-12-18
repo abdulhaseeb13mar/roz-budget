@@ -6,8 +6,9 @@
 ## Current state
 
 - **Phase 1 complete except the on-phone step** (gate report: [reports/phase-1.md](reports/phase-1.md)).
-- Phone paired (Pixel 7a, Android 17) and dev build checked on it (18 Dec). Next: install the release
-  build with the owner's go-ahead → owner imports Wallet → measure start-up on the phone → tag `phase-1`.
+- Release build installed on the owner's Pixel 7a (18 Dec). Import now takes Spendly backup files only
+  (U5); the owner's history was converted into one. Next: owner imports it on the phone → measure
+  start-up with real data → tag `phase-1`.
 
 ## Decisions log
 
@@ -17,6 +18,7 @@
 | 2026-12-17 | U2 | Import Wallet categories as-is (10 groups / 59 categories); tidy in-app | Owner |
 | 2026-12-17 | U3 | Expenses-only UI; 45 income records stored but hidden | Owner |
 | 2026-12-17 | U4 | Budgets deferred to backlog | Owner |
+| 2026-12-18 | U5 | The app never mentions the previous expense app. Import becomes "Import existing Spendly data"; the owner's history is converted into a Spendly backup outside the app; the CSV importer is removed. | Owner |
 | 2026-12-18 | T1–T18 | Technical decisions as listed in PLAN.md §3.2 | Claude |
 | 2026-12-18 | T2 (rev.) | Room 3 with the **framework SQLite driver** (Room's default) instead of the bundled driver: no native library to load at cold start, no 16 KB page-size concern, and database tests run under Robolectric. SQL is kept compatible with SQLite 3.18 (API 26): no UPSERT/window functions. | Claude |
 | 2026-12-18 | T19 | `compileSdk` 37.2 (Compose 1.13 requires ≥ 37.1); `targetSdk` stays 37 | Claude |
@@ -32,6 +34,8 @@
 | 2026-12-18 | T30 | Benchmark/profile builds use `app.spendly.bench` (debug-signed); their scripts refuse non-emulator devices, so benchmarking can never replace the real app. | Claude |
 | 2026-12-18 | T31 | Quick Add (`spendly://add`, launcher shortcut) is its own task and finishes on save; messages show as toasts when Home isn't visible. | Claude |
 | 2026-12-18 | T32 | Release signing key: RSA 4096, PKCS12, 100-year validity, `~/.spendly/keys/spendly-release.jks`; passwords only in `~/.gradle/gradle.properties`. | Claude |
+| 2026-12-18 | T36 | Implementing U5: history converted into a `.spendly` file (the format Export writes), not a CSV, because a backup carries categories, icons, colours and tombstones and is checksummed. Converted once with the verified importer, cross-checked by an independent script, then the importer, its parser, catalogue and tests were deleted. Provenance value `WALLET_IMPORT` → `IMPORT` (no data existed yet). Starter categories frozen as a self-contained list with their original fixed IDs. | Claude |
+| 2026-12-18 | T37 | Merge-import pulled forward from Phase 4 (P4-01, merge half): import into an empty Spendly restores whole; otherwise merges per PLAN §10.5. Supersedes T29's "merge is Phase 4". Replace-restore with a safety snapshot stays in Phase 4. | Claude |
 | 2026-12-18 | T35 | Quick Add link scheme per build: `spendly://add` (real), `spendly-dev://add`, `spendly-bench://add`, so builds installed side by side never compete. | Claude |
 | 2026-12-18 | T33 | Performance assertions run alone (`-Pspendly.perf=true` in `verify.sh`); in a parallel suite they measure contention. Long ranges are served by a per-day series (`dateTotals`) or per-category totals; per-day-per-category is for ranges up to a year. | Claude |
 | 2026-12-18 | T34 | Slack compose-lints enforced as errors: public screens take a `modifier`, helpers have one root, view models are default parameters (assisted ones too). | Claude |
@@ -57,6 +61,7 @@
 - [x] P1-12 Add/Edit: keypad with `+` sums, smart suggestions by time of day, frequent amounts, picker with search, date/time, keep adding, process-death safe
 - [x] P1-13 Settings v1: theme, currency symbol, decimals, grouping, week start, weekend, month start day, fiscal year, keypad, import, export, health check
 - [x] P1-14 Safety net: backup format v1, Auto Backup snapshot + rules, "Restore my data" on a fresh install, export to share sheet
+- [x] P1-17 Import existing Spendly data (U5, T36–T37): restore or merge a backup file with preview and per-record verification; history converted; CSV importer removed
 - [x] P1-15 Performance: `:benchmark` (cold/warm/Quick Add start, add-flow frames), Baseline + Startup profiles, `reportFullyDrawn`, 50k-row query test. Emulator medians: cold TTID 324 ms, TTFD 428 ms, warm 122 ms, Quick Add 277 ms.
 - [x] P1-03 leftovers: Spotless/ktlint, Kover, `scripts/verify.sh`; README, CLAUDE.md, DATA_MODEL.md
 - [x] P1-04 Identity: dev/release/bench variants, adaptive + monochrome icon from `spendly.svg` (dev build has an amber dot), splash, release keystore

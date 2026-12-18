@@ -1,14 +1,17 @@
 # Phase 1 gate report: Foundation & fast capture
 
 **Status:** all build, test and emulator criteria met. One step remains, on your phone: install the
-release build and import your Wallet export. It needs the phone paired once (see the end of this report).
+release build and import your history. See the end of this report.
 
 ## What you get
 
-- **Import from Wallet** with a preview (records, date range, totals, hidden income, categories, rows to
-  skip) and a per-record check afterwards: on your real export, "All 4,058 records verified" and
-  Rs 14,342,900 of expenses, matching Wallet to the rupee. The import can be undone; re-importing a newer
-  export only adds new rows.
+- **Import existing Spendly data** (Welcome and Settings): pick a Spendly backup file, see what it holds
+  and what will change, then import. Into an empty Spendly it goes in whole; otherwise it merges with your
+  data (the newer edit of a record wins, deletes stay deleted, same-named categories map onto yours, and
+  importing the same file twice changes nothing). Every record is re-read and checked afterwards.
+- **Your history** (4,058 records since 1 Mar 2022) was converted once into a Spendly backup file,
+  outside the app, and cross-checked against the original by independent code: every record and all 58
+  monthly totals identical, Rs 14,342,900 of expenses, 45 income records kept hidden.
 - **Home**: this month's total, comparison with the same days last month, per-day average, top
   categories, today and this week, expenses grouped by day. Swipe to delete with Undo; tap to edit.
 - **Add expense in two taps**: `+` at the bottom right, a big keypad (with `+` to add up amounts),
@@ -17,8 +20,8 @@ release build and import your Wallet export. It needs the phone paired once (see
 - **Quick Add** from the launcher shortcut (long-press the icon) or `spendly://add`: opens straight
   to the keypad and closes after saving.
 - **Settings**: theme (light, dark, system), keypad layout, currency symbol, paisa on/off, digit
-  grouping, week start, weekend days, month start day (payday months), fiscal year start, Import from
-  Wallet, Export backup file, Data health check.
+  grouping, week start, weekend days, month start day (payday months), fiscal year start, Import
+  existing Spendly data, Export backup file, Data health check.
 - **Safety net**: Android Auto Backup carries a consistent snapshot of your data (about 200 KB). After a
   reinstall or on a new phone, Spendly greets you with "Welcome back: Restore my data". You can also
   export a backup file to any app (Drive, Gmail…) at any time.
@@ -39,7 +42,7 @@ release build and import your Wallet export. It needs the phone paired once (see
 
 **End-to-end on the emulator (API 37):**
 
-- Real Wallet import: preview, import and verification as above.
+- Import of your real history (before it became a backup file): preview, import, "All 4,058 records verified".
 - Add (FAB → 450 → Taxi → Save): Home updated instantly, and Undo reverted it. Edit, delete and Undo
   all work.
 - Quick Add via `spendly://add`: opens in 194 ms with the process warm, saves, and shows a toast.
@@ -78,14 +81,14 @@ background, so it isn't cancelled if you leave.
 - Amounts with hidden paisa were truncated (Rs 1,250.50 showed as 1,250), so displayed totals could
   under-count. They now round half-up, and "-0" never appears.
 - A 27 ms disk read on the main thread at startup, caught by StrictMode.
-- Undoing the only import could leave you with no categories at all.
 - Import screens showed "4058" instead of "4,058", and "1 rows".
-- When a restore was offered, "Import from Wallet" competed with it as a second primary button.
+- When a restore was offered, the import button competed with it as a second primary button.
 
 ## Known limitations (by plan, in later phases)
 
 - Category management, Explore (any date range, any period), search and filters, and the widget:
-  Phase 2. Insights: Phase 3. Google Drive automatic backups, merge-import of backup files: Phase 4.
+  Phase 2. Insights: Phase 3. Google Drive automatic backups and "Replace" restores with a safety
+  snapshot: Phase 4 (merge-import arrived early, in Phase 1).
 - Back on the Add screen discards an unsaved amount without asking. Undo snackbars last 10 seconds.
   Both are worth your feedback after a few days of use.
 
@@ -93,7 +96,8 @@ background, so it isn't cancelled if you leave.
 
 1. ~~Pair your phone~~ (done 18 Dec) and the on-device check of "Spendly Dev" (done). Next: install the
    release "Spendly" (with your go-ahead) and measure start-up on the phone.
-2. In the release app, tap **Import from Wallet** and pick the CSV you exported from Wallet on the phone.
-3. Back up the signing key (see PROGRESS.md › Open items).
+2. In Spendly, tap **Import existing Spendly data** and pick `spendly-backup-2026-12-18T0948.spendly`
+   from Downloads.
+3. ~~Back up the signing key~~ (done 18 Dec).
 
 Then I tag `phase-1` and start Phase 2.

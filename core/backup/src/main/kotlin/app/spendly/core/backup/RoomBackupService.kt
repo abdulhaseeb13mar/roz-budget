@@ -1,20 +1,28 @@
 package app.spendly.core.backup
 
 import android.content.Context
+import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.core.content.FileProvider
 import app.spendly.core.database.SpendlyDatabase
 import app.spendly.core.domain.AppInfo
 import app.spendly.core.domain.backup.BackupException
+import app.spendly.core.domain.backup.BackupGroup
+import app.spendly.core.domain.backup.BackupImportOutcome
+import app.spendly.core.domain.backup.BackupImportPreview
 import app.spendly.core.domain.backup.BackupService
 import app.spendly.core.domain.backup.BackupSummary
 import app.spendly.core.domain.backup.ExportedBackup
+import app.spendly.core.domain.backup.ImportMode
 import app.spendly.core.domain.backup.RestoreOutcome
 import app.spendly.core.domain.repository.SummaryRepository
 import app.spendly.core.domain.time.AppClock
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
@@ -61,7 +69,108 @@ class RoomBackupService @Inject constructor(
         return RestoreOutcome(decoded.summary.categories, decoded.summary.transactions, verified)
     }
 
+    override suspend fun inspectFile(uri: String): BackupImportPreview {
+        val (name, bytes) = read(uri)
+        val decoded = withContext(Dispatchers.Default) { BackupCodec.decode(bytes) }
+        val data = decoded.data
+        val restore = !snapshots.hasTransactions()
+        val plan = if (restore) null else snapshots.planMerge(data)
+
+        val live = data.transactions.filter { it.deletedAt == null }
+        val expenses = live.filter { it.type == EXPENSE }
+        val categories = data.categories.filter { it.deletedAt == null && it.mergedIntoId == null }
+        val groups = categories.filter { it.parentId == null }.sortedWith(compareBy({ it.sortOrder }, { it.name.lowercase() })).map { g ->
+            BackupGroup(g.name, categories.filter { it.parentId == g.id }.sortedWith(compareBy({ it.sortOrder }, { it.name.lowercase() })).map { it.name })
+        }
+        return BackupImportPreview(
+            uri = uri,
+            fileName = name,
+            fingerprint = decoded.manifest.dataSha256,
+            summary = decoded.summary,
+            expenses = expenses.size,
+            expenseTotalMinor = expenses.sumOf { it.amountMinor },
+            hiddenIncome = live.count { it.type != EXPENSE },
+            firstDate = expenses.minOfOrNull { it.localDate }?.let(LocalDate::ofEpochDay),
+            lastDate = expenses.maxOfOrNull { it.localDate }?.let(LocalDate::ofEpochDay),
+            groups = groups,
+            categoryCount = categories.count { it.parentId != null },
+            mode = if (restore) ImportMode.RESTORE else ImportMode.MERGE,
+            newRecords = plan?.transactionInserts?.size ?: data.transactions.size,
+            updatedRecords = plan?.transactionUpdates?.size ?: 0,
+            unchangedRecords = plan?.transactionsUnchanged ?: 0,
+            newCategories = plan?.categoryInserts?.size ?: data.categories.size,
+        )
+    }
+
+    override suspend fun importFile(preview: BackupImportPreview): BackupImportOutcome {
+        val (_, bytes) = read(preview.uri)
+        val decoded = withContext(Dispatchers.Default) { BackupCodec.decode(bytes) }
+        if (decoded.manifest.dataSha256 != preview.fingerprint) {
+            throw BackupException("The file changed after it was checked. Choose it again.")
+        }
+        val data = decoded.data
+        return if (!snapshots.hasTransactions()) {
+            snapshots.restoreIntoEmpty(data)
+            BackupImportOutcome(
+                mode = ImportMode.RESTORE,
+                inserted = data.transactions.size,
+                updated = 0,
+                unchanged = 0,
+                categoriesAdded = data.categories.size,
+                records = data.transactions.size,
+                verified = snapshots.verifyRecords(data, data.transactions.mapTo(HashSet()) { it.id }),
+                summariesVerified = summaries.verify(),
+            )
+        } else {
+            val plan = snapshots.merge(data)
+            val written = (plan.transactionInserts + plan.transactionUpdates).mapTo(HashSet()) { it.id }
+            BackupImportOutcome(
+                mode = ImportMode.MERGE,
+                inserted = plan.transactionInserts.size,
+                updated = plan.transactionUpdates.size,
+                unchanged = plan.transactionsUnchanged,
+                categoriesAdded = plan.categoryInserts.size,
+                records = data.transactions.size,
+                verified = snapshots.verifyRecords(data, written),
+                summariesVerified = summaries.verify(),
+            )
+        }
+    }
+
+    /** The picked file's name and bytes. Backups are small (5 years ≈ 200 KB), so 50 MB is a generous cap. */
+    private suspend fun read(uri: String): Pair<String?, ByteArray> = withContext(Dispatchers.IO) {
+        val parsed = Uri.parse(uri)
+        val resolver = context.contentResolver
+        val name = runCatching {
+            resolver.query(parsed, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                if (c.moveToFirst()) c.getString(0) else null
+            }
+        }.getOrNull() ?: parsed.lastPathSegment
+        val bytes = try {
+            resolver.openInputStream(parsed)?.use { input ->
+                val out = ByteArrayOutputStream()
+                val buffer = ByteArray(64 * 1024)
+                var total = 0L
+                while (true) {
+                    val n = input.read(buffer)
+                    if (n < 0) break
+                    total += n
+                    if (total > MAX_FILE_BYTES) throw BackupException("This file is too large to be a Spendly backup")
+                    out.write(buffer, 0, n)
+                }
+                out.toByteArray()
+            } ?: throw BackupException("Couldn't open the file")
+        } catch (e: BackupException) {
+            throw e
+        } catch (e: Exception) {
+            throw BackupException("Couldn't read the file", e)
+        }
+        name to bytes
+    }
+
     private companion object {
+        const val EXPENSE = "EXPENSE"
+        const val MAX_FILE_BYTES = 50L * 1024 * 1024
         const val EXPORTS = "exports"
         val FILE_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HHmm")
     }

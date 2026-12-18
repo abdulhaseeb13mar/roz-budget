@@ -99,11 +99,4 @@ interface TransactionDao {
 
     @Query("SELECT id FROM transactions WHERE id IN (:ids)")
     suspend fun existingIds(ids: List<String>): List<String>
-
-    /** Hard delete of one import batch (undo import). Triggers keep the rollup exact. */
-    @Query("DELETE FROM transactions WHERE import_batch_id = :batchId")
-    suspend fun deleteBatch(batchId: String): Int
-
-    @Query("SELECT DISTINCT category_id FROM transactions")
-    suspend fun referencedCategoryIds(): List<String>
 }

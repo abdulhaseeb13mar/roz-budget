@@ -3,7 +3,8 @@ package app.spendly.feature.onboarding
 import androidx.compose.runtime.Composable
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.spendly.core.designsystem.theme.SpendlyTheme
-import app.spendly.core.domain.importer.ImportOutcome
+import app.spendly.core.domain.backup.BackupImportOutcome
+import app.spendly.core.domain.backup.ImportMode
 import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Test
@@ -25,44 +26,40 @@ class OnboardingScreenshotTest {
         WelcomeScreen(onImport = {}, onStartFresh = {}, offer = DeviceBackupOffer.Available("Backup from 17 Dec 2026, 9:30 PM · 4,058 records"))
     }
 
+    private fun model(merging: Boolean) = PreviewModel(
+        fileName = "spendly-backup-2026-12-18T0948.spendly",
+        madeOn = "18 Dec 2026, 9:48 am",
+        records = 1_250,
+        dateRange = "1 Mar 2022 – 16 Dec 2026",
+        expenses = 1_230,
+        expenseTotal = "Rs 2,345,600",
+        hiddenIncome = 20,
+        groups = persistentListOf(
+            GroupSummary("Food & Drinks", "Restaurants, Office lunch, Home food"),
+            GroupSummary("Vehicle", "Fuel, Parking"),
+        ),
+        categoryCount = 5,
+        merging = merging,
+        newRecords = if (merging) 42 else 1_250,
+        updatedRecords = if (merging) 3 else 0,
+        unchangedRecords = if (merging) 1_205 else 0,
+        newCategories = if (merging) 1 else 7,
+    )
+
     @Test fun preview() = shot("import_preview") {
-        ImportScreen(
-            state = ImportUiState.Preview(
-                PreviewModel(
-                    fileName = "wallet-export.csv",
-                    timeZone = "Pakistan Time (UTC+05:00)",
-                    rows = 1_250,
-                    dateRange = "1 Mar 2022 – 16 Dec 2026",
-                    expenses = 1_230,
-                    expenseTotal = "Rs 2,345,600",
-                    hiddenIncome = 20,
-                    groups = persistentListOf(
-                        GroupSummary("Food & Drinks", "Restaurants, Office lunch, Home food"),
-                        GroupSummary("Vehicle", "Fuel, Parking"),
-                    ),
-                    categoryCount = 5,
-                    warnings = persistentListOf("Line 88: amount is not a number"),
-                    warningCount = 1,
-                    alreadyPresent = 0,
-                    newRows = 1_249,
-                ),
-            ),
-            onBack = {},
-            onPick = {},
-            onImport = {},
-            onUndo = {},
-            onRetry = {},
-            onFinished = {},
-        )
+        ImportScreen(state = ImportUiState.Preview(model(merging = false)), onBack = {}, onPick = {}, onImport = {}, onRetry = {}, onFinished = {})
+    }
+
+    @Test fun mergePreview() = shot("import_merge") {
+        ImportScreen(state = ImportUiState.Preview(model(merging = true)), onBack = {}, onPick = {}, onImport = {}, onRetry = {}, onFinished = {})
     }
 
     @Test fun done() = shot("import_done") {
         ImportScreen(
-            state = ImportUiState.Done(ImportOutcome("b1", 1_249, 0, 7, 1_249, 1_249, emptyList())),
+            state = ImportUiState.Done(BackupImportOutcome(ImportMode.RESTORE, 1_250, 0, 0, 7, 1_250, 1_250, summariesVerified = true)),
             onBack = {},
             onPick = {},
             onImport = {},
-            onUndo = {},
             onRetry = {},
             onFinished = {},
         )

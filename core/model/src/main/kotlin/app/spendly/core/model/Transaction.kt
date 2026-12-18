@@ -8,7 +8,7 @@ import java.time.ZoneOffset
 enum class TransactionType { EXPENSE, INCOME }
 
 /** Where a row came from. Captured at write time; useful for analytics and the future AI layer. */
-enum class TransactionSource { APP, QUICK_ADD, WIDGET, SHORTCUT, WALLET_IMPORT, BACKUP }
+enum class TransactionSource { APP, QUICK_ADD, WIDGET, SHORTCUT, IMPORT, BACKUP }
 
 /**
  * A ledger row. Amounts are always positive minor units (paisa); [type] carries the direction.

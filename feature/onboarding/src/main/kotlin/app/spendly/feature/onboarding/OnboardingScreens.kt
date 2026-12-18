@@ -42,19 +42,15 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.spendly.core.designsystem.icon.SpendlyIcon
 import app.spendly.core.designsystem.theme.SpendlyTheme
+import app.spendly.core.domain.backup.BackupImportOutcome
+import app.spendly.core.domain.backup.ImportMode
 
 private fun Int.grouped(): String = "%,d".format(java.util.Locale.ENGLISH, this)
 
-/** Mime types a Wallet CSV may arrive with, depending on where it was saved. */
-private val CSV_TYPES = arrayOf(
-    "text/csv",
-    "text/comma-separated-values",
-    "text/plain",
-    "text/*",
-    "application/csv",
-    "application/vnd.ms-excel",
-    "application/octet-stream",
-)
+private const val IMPORT_EXISTING = "Import existing Spendly data"
+
+/** Backups have their own extension, which pickers don't know: let any file be chosen and check its content. */
+private val BACKUP_TYPES = arrayOf("*/*")
 
 @Composable
 fun WelcomeRoute(onImport: () -> Unit, onStarted: () -> Unit, viewModel: WelcomeViewModel = hiltViewModel()) {
@@ -102,18 +98,18 @@ fun WelcomeScreen(
                 onClick = onImport,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = SpendlyTheme.colors.brand, contentColor = SpendlyTheme.colors.onBrand),
-            ) { Text("Import from Wallet", fontWeight = FontWeight.Bold) }
+            ) { Text(IMPORT_EXISTING, fontWeight = FontWeight.Bold) }
         } else {
             // Restoring is the main path here; importing stays available but secondary.
             OutlinedButton(onClick = onImport, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text("Import from Wallet")
+                Text(IMPORT_EXISTING)
             }
         }
         OutlinedButton(onClick = onStartFresh, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
             Text("Start fresh")
         }
         Text(
-            "You can import from Wallet later in Settings.",
+            "You can import Spendly data later in Settings.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.fillMaxWidth(),
@@ -160,9 +156,8 @@ fun ImportRoute(onBack: () -> Unit, onFinished: () -> Unit, viewModel: ImportVie
     ImportScreen(
         state = state,
         onBack = onBack,
-        onPick = { picker.launch(CSV_TYPES) },
+        onPick = { picker.launch(BACKUP_TYPES) },
         onImport = viewModel::onImport,
-        onUndo = viewModel::onUndo,
         onRetry = viewModel::reset,
         onFinished = onFinished,
     )
@@ -175,7 +170,6 @@ fun ImportScreen(
     onBack: () -> Unit,
     onPick: () -> Unit,
     onImport: () -> Unit,
-    onUndo: () -> Unit,
     onRetry: () -> Unit,
     onFinished: () -> Unit,
     modifier: Modifier = Modifier,
@@ -185,7 +179,7 @@ fun ImportScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Import from Wallet") },
+                title = { Text("Import Spendly data") },
                 navigationIcon = {
                     if (state !is ImportUiState.Importing) {
                         IconButton(onClick = onBack) { SpendlyIcon("arrow_back", contentDescription = "Back") }
@@ -201,9 +195,9 @@ fun ImportScreen(
         ) {
             when (state) {
                 ImportUiState.Idle -> {
-                    Text("In the Wallet app: Settings › Export › CSV. Then pick the exported file here.", style = MaterialTheme.typography.bodyLarge)
+                    Text("Choose a Spendly backup file (.spendly), made with Export backup file in Settings.", style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        "Nothing is written until you confirm. Importing the same or a newer export again only adds what's new.",
+                        "Nothing changes until you confirm. Your data is kept: the file adds what's new, the newer edit of a record wins, and importing the same file again changes nothing.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -214,7 +208,7 @@ fun ImportScreen(
 
                 is ImportUiState.Preview -> Preview(state.model, onImport, onPick)
 
-                is ImportUiState.Done -> Done(state, onUndo, onFinished)
+                is ImportUiState.Done -> Done(state.outcome, onFinished)
 
                 is ImportUiState.Failed -> {
                     Text(state.message, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error)
@@ -239,12 +233,11 @@ private fun Busy(label: String) {
 @Composable
 private fun Preview(m: PreviewModel, onImport: () -> Unit, onPick: () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
     Fact("File", m.fileName)
-    Fact("Times read as", m.timeZone)
-    Fact("Records", "${m.rows.grouped()} · ${m.dateRange}")
+    Fact("Backup made", m.madeOn)
+    Fact("Records", "${m.records.grouped()} · ${m.dateRange}")
     Fact("Expenses", "${m.expenses.grouped()} · ${m.expenseTotal}")
-    if (m.hiddenIncome > 0) Fact("Income records", "${m.hiddenIncome} (stored, hidden: Spendly tracks expenses)")
+    if (m.hiddenIncome > 0) Fact("Income records", "${m.hiddenIncome.grouped()} (kept, hidden: Spendly tracks expenses)")
     Fact("Categories", "${m.groups.size} groups, ${m.categoryCount} categories")
-    if (m.alreadyPresent > 0) Fact("Already in Spendly", "${m.alreadyPresent.grouped()} (skipped) · ${m.newRows.grouped()} new")
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -254,49 +247,56 @@ private fun Preview(m: PreviewModel, onImport: () -> Unit, onPick: () -> Unit) =
             Text(g.children, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
-    if (m.warningCount > 0) {
-        Text(
-            if (m.warningCount ==
-                1
-            ) {
-                "1 row will be skipped"
-            } else {
-                "${m.warningCount.grouped()} rows will be skipped"
-            },
-            style = MaterialTheme.typography.titleSmall,
-            color = SpendlyTheme.colors.warning,
-        )
-        m.warnings.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+    if (m.merging) {
+        Fact("Merging with your data", mergeSummary(m))
     }
-    PrimaryButton(if (m.newRows > 0) "Import ${m.newRows.grouped()} records" else "Nothing new to import", enabled = m.newRows > 0, onClick = onImport)
+    PrimaryButton(
+        when {
+            !m.merging -> "Import ${m.records.grouped()} records"
+            m.changes > 0 -> "Import ${m.changes.grouped()} ${if (m.changes == 1) "change" else "changes"}"
+            else -> "Already up to date"
+        },
+        enabled = !m.merging || m.changes > 0,
+        onClick = onImport,
+    )
     TextButton(onClick = onPick, modifier = Modifier.fillMaxWidth()) { Text("Choose a different file") }
 }
 
+private fun mergeSummary(m: PreviewModel): String = buildList {
+    add("${m.newRecords.grouped()} new")
+    if (m.updatedRecords > 0) add("${m.updatedRecords.grouped()} updated by newer edits")
+    add("${m.unchangedRecords.grouped()} already here")
+    if (m.newCategories > 0) add("${m.newCategories} new ${if (m.newCategories == 1) "category" else "categories"}")
+}.joinToString(" · ")
+
 @Composable
-private fun Done(state: ImportUiState.Done, onUndo: () -> Unit, onFinished: () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    val o = state.outcome
-    if (state.undone) {
-        Text("Import undone. Nothing from that file remains.", style = MaterialTheme.typography.titleMedium)
+private fun Done(o: BackupImportOutcome, onFinished: () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        SpendlyIcon(
+            if (o.fullyVerified) "check_circle" else "warning",
+            contentDescription = null,
+            tint = if (o.fullyVerified) SpendlyTheme.colors.success else SpendlyTheme.colors.warning,
+        )
+        Text(
+            if (o.fullyVerified) "  All ${o.records.grouped()} records verified" else "  ${o.verified.grouped()} of ${o.records.grouped()} records verified",
+            style = MaterialTheme.typography.titleMedium,
+        )
+    }
+    if (o.mode == ImportMode.RESTORE) {
+        Fact("Imported", "${o.inserted.grouped()} records, ${o.categoriesAdded} categories")
     } else {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SpendlyIcon(
-                if (o.fullyVerified) "check_circle" else "warning",
-                contentDescription = null,
-                tint = if (o.fullyVerified) SpendlyTheme.colors.success else SpendlyTheme.colors.warning,
-            )
-            Text(
-                if (o.fullyVerified) "  All ${o.total.grouped()} records verified" else "  ${o.verified.grouped()} of ${o.total.grouped()} records verified",
-                style = MaterialTheme.typography.titleMedium,
-            )
-        }
-        Fact("Added", "${o.inserted.grouped()} records, ${o.categoriesCreated} categories")
-        if (o.alreadyPresent > 0) Fact("Already present", o.alreadyPresent.grouped())
-        o.problems.take(10).forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+        Fact("Added", "${o.inserted.grouped()} records${if (o.categoriesAdded > 0) ", ${o.categoriesAdded} categories" else ""}")
+        if (o.updated > 0) Fact("Updated by newer edits", o.updated.grouped())
+        Fact("Already here", o.unchanged.grouped())
+    }
+    if (!o.summariesVerified) {
+        Text(
+            "Some totals didn't match and were rebuilt. If anything looks wrong, run Data health check in Settings.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+        )
     }
     PrimaryButton("Open Spendly", onClick = onFinished)
-    if (!state.undone && o.inserted > 0) {
-        TextButton(onClick = onUndo, modifier = Modifier.fillMaxWidth()) { Text("Undo this import") }
-    }
 }
 
 @Composable

@@ -1,6 +1,8 @@
 package app.spendly.feature.settings
 
 import app.spendly.core.domain.AppInfo
+import app.spendly.core.domain.backup.BackupImportOutcome
+import app.spendly.core.domain.backup.BackupImportPreview
 import app.spendly.core.domain.backup.BackupService
 import app.spendly.core.domain.backup.BackupSummary
 import app.spendly.core.domain.backup.ExportedBackup
@@ -51,6 +53,8 @@ class SettingsViewModelTest {
             ExportedBackup("content://x/spendly-backup.spendly", "spendly-backup.spendly", 10, BackupSummary(Instant.EPOCH, "0.1.0", 3, 42))
         override suspend fun previousInstallSnapshot(): BackupSummary? = null
         override suspend fun restorePreviousInstall(): RestoreOutcome = error("unused")
+        override suspend fun inspectFile(uri: String): BackupImportPreview = error("unused")
+        override suspend fun importFile(preview: BackupImportPreview): BackupImportOutcome = error("unused")
     }
 
     private fun vm(summaries: SummaryRepository = FakeSummaries(true)) =

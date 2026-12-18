@@ -3,7 +3,7 @@ package app.spendly.feature.onboarding
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.spendly.core.domain.backup.BackupService
-import app.spendly.core.domain.importer.CategorySeeder
+import app.spendly.core.domain.category.CategorySeeder
 import app.spendly.core.domain.repository.SettingsRepository
 import app.spendly.core.ui.AppMessages
 import app.spendly.core.ui.UserMessage

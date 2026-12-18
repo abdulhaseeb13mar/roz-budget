@@ -19,5 +19,5 @@ sealed interface TabKey : NavKey
 
 @Serializable data object WelcomeKey : NavKey
 
-/** Wallet import; [fromOnboarding] decides where "Open Spendly" leads. */
+/** Import of a Spendly backup file; [fromOnboarding] decides where "Open Spendly" leads. */
 @Serializable data class ImportKey(val fromOnboarding: Boolean) : NavKey

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Tiny adb UI driver for on-device checks (no test APK needed).
 
-  scripts/ui.py tap "Import from Wallet"      tap the first node whose text/desc contains the string
+  scripts/ui.py tap "Start fresh"             tap the first node whose text/desc contains the string
   scripts/ui.py tapx "Save"                   exact text/desc match
-  scripts/ui.py wait "All 4,058 records" 60   wait until text appears (seconds)
+  scripts/ui.py wait "records verified" 60    wait until text appears (seconds)
   scripts/ui.py dump                           print visible texts
   scripts/ui.py shot out.png                  screenshot
 

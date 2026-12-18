@@ -8,7 +8,7 @@ import app.spendly.core.designsystem.theme.DarkSpendlyColors
 import app.spendly.core.designsystem.theme.LightColors
 import app.spendly.core.designsystem.theme.LightSpendlyColors
 import app.spendly.core.designsystem.theme.SpendlyColors
-import app.spendly.core.domain.wallet.WalletCatalog
+import app.spendly.core.domain.category.StarterCategories
 import com.google.common.truth.Truth.assertWithMessage
 import org.junit.Test
 import kotlin.math.max
@@ -61,27 +61,10 @@ class ContrastTest {
 
     @Test fun darkThemeMeetsWcagAa() = textPairs("dark", DarkColors, DarkSpendlyColors)
 
-    @Test fun walletCatalogUsesKnownIconsAndColours() {
-        val groups = WalletCatalog.groups + WalletCatalog.other
-        groups.forEach { g ->
-            assertWithMessage("icon ${g.icon}").that(Symbols.exists(g.icon)).isTrue()
-            assertWithMessage("colour ${g.color}").that(LightSpendlyColors.categoryKeys).contains(g.color)
-        }
-        val names = listOf(
-            "Restaurants", "Office lunch", "Home food", "food delivery", "Clothes & shoes", "Jewels, accessories",
-            "Health and beauty", "Kids", "Home, garden", "Supermarkets", "Electronics, accessories", "Gifts, joy",
-            "Stationery, tools", "Online", "Pharmacy", "Rent", "Energy, utilities", "Services", "Maintenance, repairs",
-            "Public transport", "Taxi", "Long distance", "Shipping", "Fuel", "Parking", "Vehicle maintenance",
-            "Vehicle insurance", "Health care, doctor", "Wellness, beauty", "Active sport, fitness", "Culture, sport events",
-            "Life events", "Hobbies", "Education, development", "Books, audio, subscriptions", "TV, Streaming",
-            "Holiday, trips, hotels", "Charity", "Movies", "Phone, cell phone", "Internet", "Online subscriptions",
-            "Postal services", "Taxes", "Loan, interests", "Charges, Fees", "Financial investments", "Savings",
-            "Pocket money", "Tani support income",
-        )
-        names.forEach { n ->
-            val icon = WalletCatalog.iconFor(n, WalletCatalog.groups.first())
-            assertWithMessage("$n → $icon").that(icon).isNotEqualTo(WalletCatalog.DEFAULT_ICON)
-            assertWithMessage("$n → $icon exists").that(Symbols.exists(icon)).isTrue()
+    @Test fun starterCategoriesUseKnownIconsAndColours() {
+        StarterCategories.all().forEach { c ->
+            assertWithMessage("${c.name}: icon ${c.iconKey}").that(Symbols.exists(c.iconKey)).isTrue()
+            assertWithMessage("${c.name}: colour ${c.colorKey}").that(LightSpendlyColors.categoryKeys).contains(c.colorKey)
         }
     }
 }

@@ -10,7 +10,7 @@ rules every change must keep.
 | `category` | `id` (UUID text) | Two levels: a group (`parent_id` NULL) and its categories. A group is itself pickable. `archived_at` hides it from pickers; `merged_into_id` redirects it. |
 | `transactions` | `id` (UUID text) | Every expense and the hidden income rows. Soft-deleted with `deleted_at` (tombstone). |
 | `daily_summary` | `local_date, category_id, type, currency` | Rollup of **active** transactions, kept exact by triggers. |
-| `import_batch` | `id` | One row per import (Wallet CSV now, backup merges later) with its report JSON. Lets an import be undone. |
+| `import_batch` | `id` | One row per file import with its report JSON. Nothing creates batches today; the table and the backup field stay for future imports. |
 | `schema_extras_meta` | `key` | Version stamp for triggers and views (see below). |
 
 Column notes:
@@ -19,10 +19,10 @@ Column notes:
 - **Time** is three columns: `occurred_at` (UTC epoch ms), `utc_offset_min` (offset where it happened), and
   `local_date` (epoch day of the wall-clock date there). Grouping and reports use `local_date`, so an
   expense never moves to another day when you travel or the phone's zone changes.
-- **IDs**: UUIDv7 for rows created in the app (time-ordered); UUIDv5 for Wallet rows, derived from the
-  row's content and its occurrence number, so re-importing the same or a newer export never duplicates.
-- **Provenance**: `source` (APP, QUICK_ADD, WIDGET, SHORTCUT, WALLET_IMPORT, BACKUP) and `origin_ref`
-  (the original Wallet data) are kept for analysis and the future AI layer.
+- **IDs**: UUIDv7 for rows created in the app (time-ordered). IDs never change, so backups merge by ID
+  with no remapping. Starter categories have fixed IDs (`StarterCategories`), so two fresh starts line up.
+- **Provenance**: `source` (APP, QUICK_ADD, WIDGET, SHORTCUT, IMPORT, BACKUP) and `origin_ref` are kept for
+  analysis and the future AI layer. `IMPORT` marks history that arrived from a file.
 - Foreign keys are **enforced** on every connection (`ForeignKeysDriver`); Room does not enable them.
 
 ## Summary layer
@@ -47,8 +47,8 @@ from-scratch recomputation.
 ## Write rules
 
 - Every ledger write goes through `LedgerWriter` (expenses), `CategoryWriter` (categories),
-  `WalletImporter`, or `LedgerSnapshots.restoreIntoEmpty` (backup). Each notifies `LedgerChangeListener`s.
-- Deletes are soft. `updated_at` changes on every edit and is what backup merging (Phase 4) compares.
+  or `LedgerSnapshots` (`restoreIntoEmpty`, `merge`). Each notifies `LedgerChangeListener`s.
+- Deletes are soft. `updated_at` changes on every edit and is what backup merging compares.
 - Category names are unique per parent (case-insensitive) and at most 2 levels deep.
 
 ## Backup file format v1 (`*.spendly`)
@@ -70,6 +70,22 @@ Rules:
   missing parents or categories, nesting over 2 levels, bad merges, amounts outside 1..99,999,999,999,
   and oversized entries (zip-bomb guard).
 - The golden file `core/backup/src/test/resources/golden/backup-v1.spendly` must keep decoding.
+
+## Importing a backup file (Settings › Import existing Spendly data, or Welcome)
+
+`BackupService.inspectFile` decodes and checks the file and writes nothing; the preview says what will
+change. `importFile` re-reads the file, refuses it if its data fingerprint changed since the preview, then:
+
+- **Spendly has no expenses** → `restoreIntoEmpty`: the file goes in whole, its settings applied.
+- **Otherwise** → `merge` (`BackupMerge`, docs/PLAN.md §10.5), in one transaction:
+  - rows match by ID; a new row is inserted; for a row on both sides the newer `updated_at` wins,
+    tombstones included, so a later delete is never undone by an older file;
+  - a category new to this phone but named like one of yours (same group, case and spaces ignored)
+    maps onto yours; records follow merges made on this phone; categories keep their group here;
+  - settings on this phone are left alone; merging the same file again changes nothing.
+- Afterwards every record of the file is re-read (written ones must match the file) and the rollup is
+  verified. Proven by `LedgerRoundTripTest` (idempotence, last-writer-wins both ways, tombstones,
+  name mapping, merge order, rollback when the database fails halfway).
 
 ## Android Auto Backup
 

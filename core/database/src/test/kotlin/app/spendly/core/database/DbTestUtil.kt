@@ -13,7 +13,7 @@ suspend fun SpendlyDatabase.query(sql: String): List<List<String?>> = useReaderC
     }
 }
 
-/** Hard delete, bypassing the DAO (only the importer's undo does this in production). */
+/** Hard delete, bypassing the DAO (production code never hard-deletes records). */
 suspend fun SpendlyDatabase.hardDelete(id: String) = useWriterConnection { connection ->
     connection.immediateTransaction {
         usePrepared("DELETE FROM transactions WHERE id = ?") {

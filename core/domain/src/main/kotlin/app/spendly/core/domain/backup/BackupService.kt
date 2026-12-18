@@ -1,6 +1,7 @@
 package app.spendly.core.domain.backup
 
 import java.time.Instant
+import java.time.LocalDate
 
 /** What a backup holds, read from its manifest without loading the data. */
 data class BackupSummary(val createdAt: Instant, val appVersion: String, val categories: Int, val transactions: Int)
@@ -9,6 +10,50 @@ data class BackupSummary(val createdAt: Instant, val appVersion: String, val cat
 data class ExportedBackup(val shareUri: String, val fileName: String, val sizeBytes: Long, val summary: BackupSummary)
 
 data class RestoreOutcome(val categories: Int, val transactions: Int, val summariesVerified: Boolean)
+
+/** How a backup file goes in: whole into an empty Spendly, or merged into existing data. */
+enum class ImportMode { RESTORE, MERGE }
+
+data class BackupGroup(val name: String, val categories: List<String>)
+
+/** What importing a backup file would do. Computed before anything is written. */
+data class BackupImportPreview(
+    val uri: String,
+    val fileName: String?,
+    /** The SHA-256 of the backup's data; import refuses a file that changed since the preview. */
+    val fingerprint: String,
+    val summary: BackupSummary,
+    val expenses: Int,
+    val expenseTotalMinor: Long,
+    /** Income records travel with the data but stay hidden: Spendly tracks expenses. */
+    val hiddenIncome: Int,
+    val firstDate: LocalDate?,
+    val lastDate: LocalDate?,
+    val groups: List<BackupGroup>,
+    val categoryCount: Int,
+    val mode: ImportMode,
+    /** Records the import adds, updates (a newer edit or delete in the file) or leaves alone. */
+    val newRecords: Int,
+    val updatedRecords: Int,
+    val unchangedRecords: Int,
+    val newCategories: Int,
+) {
+    val changes: Int get() = newRecords + updatedRecords
+}
+
+data class BackupImportOutcome(
+    val mode: ImportMode,
+    val inserted: Int,
+    val updated: Int,
+    val unchanged: Int,
+    val categoriesAdded: Int,
+    /** Records in the file, and how many were found in the database exactly as expected afterwards. */
+    val records: Int,
+    val verified: Int,
+    val summariesVerified: Boolean,
+) {
+    val fullyVerified: Boolean get() = verified == records && summariesVerified
+}
 
 /** A backup that cannot be used. [message] is written for the user. Nothing was changed. */
 class BackupException(message: String, cause: Throwable? = null) : Exception(message, cause)
@@ -25,4 +70,13 @@ interface BackupService {
 
     /** Restores [previousInstallSnapshot] into the empty ledger, settings included. */
     suspend fun restorePreviousInstall(): RestoreOutcome
+
+    /** Reads and checks the backup file at [uri] (from the system picker). Writes nothing. */
+    suspend fun inspectFile(uri: String): BackupImportPreview
+
+    /**
+     * Imports the previewed file atomically: restores it whole into an empty Spendly (settings
+     * included), otherwise merges it (docs/PLAN.md §10.5). Then verifies every record.
+     */
+    suspend fun importFile(preview: BackupImportPreview): BackupImportOutcome
 }
