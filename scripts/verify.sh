@@ -9,6 +9,10 @@ if git ls-files | grep -iE '(^|/)expenses-data\.csv$|(^|/)realdata/'; then
   echo "FAIL: real data is tracked by git" >&2
   exit 1
 fi
+# Totals derived from the real export (only on the owner's machine) must not appear in tracked files.
+if [[ -f expenses-data.csv ]]; then
+  python3 -I scripts/privacy-scan.py expenses-data.csv
+fi
 
 tasks=(spotlessCheck :core:model:test :core:domain:test testDebugUnitTest lintDebug :app:assembleDebug :app:assembleRelease)
 if [[ "${1:-}" == "--coverage" ]]; then

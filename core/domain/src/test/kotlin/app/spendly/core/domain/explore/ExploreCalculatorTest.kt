@@ -153,6 +153,14 @@ class ExploreCalculatorTest {
         val months = ExploreCalculator.breakdown(small, r("2026-11-01", "2026-12-31"), Granularity.MONTH, config, today)
         assertThat(months.lowest!!.range).isEqualTo(r("2026-11-01", "2026-11-30"))
         assertThat(months.highest!!.range).isEqualTo(r("2026-11-01", "2026-11-30"))
+        // Nor does December so far drag the monthly average down; a day average still counts today.
+        assertThat(months.averageMinor).isEqualTo(800_00)
+        assertThat(months.averageOfFinished).isTrue()
+        assertThat(days.averageOfFinished).isFalse()
+        // With no finished period yet, the unfinished one is all there is to average.
+        val december = ExploreCalculator.breakdown(small, r("2026-12-01", "2026-12-31"), Granularity.MONTH, config, today)
+        assertThat(december.averageMinor).isEqualTo(100_00)
+        assertThat(december.averageOfFinished).isFalse()
         // A future-dated expense keeps its period.
         val ahead = ExploreCalculator.breakdown(live + tx("rest", 100, "2026-12-30"), r("2026-12-01", "2026-12-31"), Granularity.DAY, config, today)
         assertThat(ahead.buckets.last().range.start).isEqualTo(d("2026-12-30"))

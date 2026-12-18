@@ -75,6 +75,8 @@ data class BreakdownUi(
     /** "month", "weekend", … */
     val per: String,
     val averageMinor: Long,
+    /** The average leaves out the unfinished current period ("per finished month"). */
+    val averageOfFinished: Boolean = false,
     val highest: String?,
     val highestMinor: Long,
     val lowest: String?,
@@ -365,6 +367,7 @@ class ExploreViewModel @Inject constructor(
         return BreakdownUi(
             per = ExploreLabels.per(g),
             averageMinor = b.averageMinor,
+            averageOfFinished = b.averageOfFinished,
             highest = b.highest?.let { ExploreLabels.bucket(g, it.range, s.periodConfig) },
             highestMinor = b.highest?.totalMinor ?: 0,
             lowest = b.lowest?.takeIf { b.buckets.size > 1 }?.let { ExploreLabels.bucket(g, it.range, s.periodConfig) },

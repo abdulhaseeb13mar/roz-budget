@@ -105,7 +105,9 @@ class ExploreViewModelTest {
         assertThat(b.rows.first().label).isEqualTo("Dec 2026")
         assertThat(b.rows.first().fraction).isEqualTo(1f)
         assertThat(b.highest).isEqualTo("Dec 2026")
-        assertThat(b.averageMinor).isEqualTo((6_800_00L + 4_000_00 + 900_00) / 12)
+        // December is still running: the average is over the 11 finished months.
+        assertThat(b.averageMinor).isEqualTo((4_000_00L + 900_00) / 11)
+        assertThat(b.averageOfFinished).isTrue()
         vm.drillDown(b.rows[1]) // November
         val nov = vm.state.first { it.view == ExploreView.DAY && it.title == "November 2026" }
         assertThat(nov.breakdown!!.rows).hasSize(30)

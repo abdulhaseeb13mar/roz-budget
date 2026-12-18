@@ -13,11 +13,17 @@ import java.time.LocalDate
 
 /**
  * Totals per period across a range, with the figures shown under the bars. With [today], periods still to come are left out unless they hold expenses, and
- * only finished periods can be the lowest (a month 18 days in isn't a "low" month).
+ * only finished periods can be the lowest (a month 18 days in isn't a "low" month). For the same reason the average of weeks, months and longer
+ * periods leaves out the unfinished one when finished ones exist; a day average counts today, like the per-day figure.
  */
 data class PeriodBreakdown(val granularity: Granularity, val buckets: List<PeriodTotal>, val today: LocalDate? = null) {
     val totalMinor: Long get() = buckets.sumOf { it.totalMinor }
-    val averageMinor: Long get() = if (buckets.isEmpty()) 0 else totalMinor / buckets.size
+    private val averaged: List<PeriodTotal>
+        get() = if (today == null || granularity == Granularity.DAY) buckets else buckets.filter { it.range.endInclusive < today }.ifEmpty { buckets }
+
+    /** True when [averageMinor] leaves out an unfinished period. */
+    val averageOfFinished: Boolean get() = averaged.size < buckets.size
+    val averageMinor: Long get() = averaged.let { a -> if (a.isEmpty()) 0 else a.sumOf { it.totalMinor } / a.size }
     val highest: PeriodTotal? get() = buckets.filter { it.totalMinor > 0 }.maxByOrNull { it.totalMinor }
     val lowest: PeriodTotal? get() = buckets.filter { today == null || it.range.endInclusive < today }.minByOrNull { it.totalMinor }
     val maxMinor: Long get() = buckets.maxOfOrNull { it.totalMinor } ?: 0

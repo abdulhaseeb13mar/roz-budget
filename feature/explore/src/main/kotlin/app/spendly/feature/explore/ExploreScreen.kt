@@ -423,7 +423,8 @@ private fun BreakdownStats(b: BreakdownUi, state: ExploreUiState) {
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Average ${MoneyFormatter.format(b.averageMinor, f)} per ${b.per}", style = MaterialTheme.typography.titleSmall)
+            val per = if (b.averageOfFinished) "finished ${b.per}" else b.per
+            Text("Average ${MoneyFormatter.format(b.averageMinor, f)} per $per", style = MaterialTheme.typography.titleSmall)
             b.highest?.let {
                 Text(
                     "Highest: $it · ${MoneyFormatter.format(b.highestMinor, f)}",

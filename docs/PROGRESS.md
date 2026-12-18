@@ -11,8 +11,8 @@
 - **Phase 2 in progress** (started 18 Dec). Done: P2-02 category management; P2-03–P2-07 and P2-09
   Explore (list, period totals, filters, search, saved views, bulk edit, Recently deleted, CSV export)
   and "Open the app on"; P2-08 widgets. Left: P2-01 Drive spike (consent and round trips pass on the
-  phone; the background check past the 1-hour token expiry is waiting for the phone's Adaptive Battery
-  Saver to switch off) and the P2-10 gate.
+  phone, including a background silent token past the 1-hour expiry; the 24 h+ check runs ~19 Dec
+  16:30) and the P2-10 gate.
 
 ## Decisions log
 
@@ -53,6 +53,8 @@
 | 2026-12-18 | T50 | **Owner decision:** Drive must work for any user (a possible Play Store release later), with one "Connect Google Drive" button in the app. Google Cloud setup is therefore an **External** app moved to **In production** (no 7-day expiry; `drive.file` is non-sensitive, so no verification or user cap), replacing Personal mode (single account, one-time choice) as the primary in PLAN §10.3. Users never see the Cloud console. For a Play release later: register the Play app-signing SHA-1 as another Android client, and add a home page + privacy policy on an owned domain for brand verification (so the consent screen shows "Spendly"). | Owner |
 | 2026-12-18 | T51 | Battery Saver, including the Adaptive Battery Saver a Pixel turns on by itself (the owner's phone: on from 09:14 to 03:12), holds the ordinary alarms and jobs of every background app until the app is opened or the saver switches off. The widget therefore arms a second, allow-while-idle midnight alarm (fires within the hour under Battery Saver) beside the precise 10-minute one; whichever fires first re-arms both. Checked with `dumpsys alarm` on the emulator: precise alarm held "+365 d", the fallback not held. | Claude |
 | 2026-12-18 | T52 | For P4 auto-backups (same finding): scheduled backup work can wait many hours while Battery Saver is on, typically until the phone charges. Plan: periodic WorkManager backup plus a catch-up when the app is opened or an expense is saved and the last backup is overdue (expedited work, which Battery Saver doesn't hold — verify in P4), and Settings shows the last backup time. | Claude |
+| 2026-12-18 | T53 | Explore's average for weeks, weekends, months, quarters and years leaves out the unfinished current period when finished ones exist ("Average … per finished month"), like "Lowest" already did: a week 1–2 days in counted as a whole week could understate a weekly average by ~20%. A day average still counts today, matching the per-day figure. | Claude |
+| 2026-12-18 | T54 | Figures derived from the real export had slipped into test fixtures (lifetime and monthly totals, record count) and two docs. Replaced with made-up values; `verify.sh` now runs `scripts/privacy-scan.py` when the git-ignored export is present: it recomputes monthly, yearly, category and lifetime totals at run time and fails on any tracked file containing one, printing only file:line. The values remain in earlier commits (local only, no remote); a history rewrite before any push is the owner's call. | Claude |
 | 2026-12-18 | T33 | Performance assertions run alone (`-Pspendly.perf=true` in `verify.sh`); in a parallel suite they measure contention. Long ranges are served by a per-day series (`dateTotals`) or per-category totals; per-day-per-category is for ranges up to a year. | Claude |
 | 2026-12-18 | T34 | Slack compose-lints enforced as errors: public screens take a `modifier`, helpers have one root, view models are default parameters (assisted ones too). | Claude |
 | 2026-12-18 | T22 | Rollup triggers use `INSERT … WHERE NOT EXISTS` + `UPDATE`, never `INSERT OR IGNORE`: an outer `INSERT OR ABORT` (Room's default) overrides a trigger's conflict clause. Triggers/views are versioned (`SchemaExtras.VERSION`) and self-heal on open. | Claude |
@@ -88,7 +90,7 @@
 
 ### Verified on the emulator (API 37, dev and release builds)
 
-- Wallet import of the real export: preview 4,058 records / Rs 14,342,900 / 45 income hidden; "All 4,058 records verified".
+- Wallet import of the real export: preview 4,058 records / total matching the CSV / 45 income hidden; "All 4,058 records verified".
 - Add (FAB → amount → suggestion → Save), Undo, edit, delete with Undo, Quick Add via `spendly://add` (194 ms warm).
 - `bmgr` Auto Backup round trip: backup (≈197 KB, snapshot only) → uninstall → reinstall → "Welcome back… 4,058 records" → restore → totals identical.
 - Release (R8) cold start 142–189 ms before baseline profiles; export opens the share sheet with Drive.
@@ -100,11 +102,12 @@
   with the owner as test user for now (7-day approvals; publish before P4 auto-backups, T50).
   18 Dec on the phone (Spendly Dev): consent granted (one tap); foreground round trip ok in 7.0 s
   (folder, upload, list, download, delete); background worker with the app in background got a silent
-  token, round trip ok in 6.5 s. A second background check, 70 min later (past the 1-hour token
-  expiry), was due at 16:43 but is held: the phone's Adaptive Battery Saver (on since 09:14) holds all
-  background jobs (`Force all apps standby: true`; T51, T52). **Pending:** that check's result (expected
-  when the saver switches off, e.g. while charging; the 25 h check follows ~19 Dec 16:30), then clean up
-  and uninstall Spendly Dev. Code ready: `:sync:gdrive` with
+  token, round trip ok in 6.5 s. **Silent token after the 1-hour expiry: ok.** A background check
+  scheduled for 70 min later was due at 16:43, held by the phone's Adaptive Battery Saver (`Force all
+  apps standby: true`; T51, T52), and ran at 17:27 when Google's adaptive policy relaxed (saver still on,
+  not charging, app not opened): silent token ~2 h after consent, round trip ok in 6.8 s. **Pending:**
+  the plan's 24 h+ check (scheduled for ~19 Dec 16:30), then clean up and uninstall Spendly Dev.
+  Code ready: `:sync:gdrive` with
   `DriveClient` (Drive REST v3 on OkHttp: folder, multipart upload, paged list, download, delete; 401 →
   `DriveAuthException`; errors carry only status and reason; 9 tests) and `DriveAuthorizer`
   (AuthorizationClient, `drive.file`, consent, silent token, clear token). Dev-only spike screen and

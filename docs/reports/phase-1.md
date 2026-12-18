@@ -11,7 +11,7 @@ on your Pixel 7a with all 4,058 records imported and verified.
   importing the same file twice changes nothing). Every record is re-read and checked afterwards.
 - **Your history** (4,058 records since 1 Mar 2022) was converted once into a Spendly backup file,
   outside the app, and cross-checked against the original by independent code: every record and all 58
-  monthly totals identical, Rs 14,342,900 of expenses, 45 income records kept hidden.
+  monthly totals identical, and 45 income records kept hidden.
 - **Home**: this month's total, comparison with the same days last month, per-day average, top
   categories, today and this week, expenses grouped by day. Swipe to delete with Undo; tap to edit.
 - **Add expense in two taps**: `+` at the bottom right, a big keypad (with `+` to add up amounts),
@@ -69,7 +69,7 @@ on your Pixel 7a with all 4,058 records imported and verified.
 | Warm start | | **median 23 ms** (20–29) | ≤ 150 ms |
 | Quick Add, cold | | **median 91 ms** (81–100) | ≤ 600 ms |
 
-Home on the phone matches your CSV: December Rs 106,035; October Rs 414,200, +27% vs September.
+Home on the phone matched your CSV for the months checked (December, and October against September).
 
 Measured on the emulator with software rendering, which is slower than a real phone. Release-like build
 with Baseline and Startup Profiles:

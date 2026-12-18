@@ -23,7 +23,7 @@ class OnboardingScreenshotTest {
     @Test fun welcome() = shot("welcome") { WelcomeScreen(onImport = {}, onStartFresh = {}) }
 
     @Test fun welcomeBack() = shot("welcome_restore") {
-        WelcomeScreen(onImport = {}, onStartFresh = {}, offer = DeviceBackupOffer.Available("Backup from 17 Dec 2026, 9:30 PM · 4,058 records"))
+        WelcomeScreen(onImport = {}, onStartFresh = {}, offer = DeviceBackupOffer.Available("Backup from 17 Dec 2026, 9:30 PM · 3,912 records"))
     }
 
     private fun model(merging: Boolean) = PreviewModel(

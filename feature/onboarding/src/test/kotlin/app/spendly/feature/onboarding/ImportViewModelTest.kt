@@ -29,9 +29,9 @@ class ImportViewModelTest {
         uri = "content://picked/1",
         fileName = "spendly-backup-2026-12-18T0948.spendly",
         fingerprint = "abc",
-        summary = BackupSummary(Instant.parse("2026-12-18T04:48:00Z"), "0.1.0", categories = 12, transactions = 4_058),
+        summary = BackupSummary(Instant.parse("2026-12-18T04:48:00Z"), "0.1.0", categories = 12, transactions = 3_912),
         expenses = 4_013,
-        expenseTotalMinor = 1_434_290_050,
+        expenseTotalMinor = 1_234_567_850,
         hiddenIncome = 45,
         firstDate = LocalDate.of(2022, 3, 1),
         lastDate = LocalDate.of(2026, 12, 16),
@@ -53,16 +53,16 @@ class ImportViewModelTest {
         override suspend fun importFile(preview: BackupImportPreview): BackupImportOutcome {
             if (importFails) throw BackupException("The file changed after it was checked. Choose it again.")
             imported = preview
-            return BackupImportOutcome(preview.mode, preview.newRecords, preview.updatedRecords, preview.unchangedRecords, 1, 4_058, 4_058, true)
+            return BackupImportOutcome(preview.mode, preview.newRecords, preview.updatedRecords, preview.unchangedRecords, 1, 3_912, 3_912, true)
         }
     }
 
     @Test fun previewDescribesTheFile() {
         val m = ImportViewModel.toModel(preview(), MoneyFormat(showDecimals = false), karachi)
         assertThat(m.madeOn).isEqualTo("18 Dec 2026, 9:48 am")
-        assertThat(m.records).isEqualTo(4_058)
+        assertThat(m.records).isEqualTo(3_912)
         assertThat(m.dateRange).isEqualTo("1 Mar 2022 – 16 Dec 2026")
-        assertThat(m.expenseTotal).isEqualTo("Rs 14,342,901") // rounded half-up with paisa hidden
+        assertThat(m.expenseTotal).isEqualTo("Rs 12,345,679") // rounded half-up with paisa hidden
         assertThat(m.groups.map { it.children }).containsExactly("Restaurants, Office lunch", "—").inOrder()
         assertThat(m.merging).isFalse()
     }

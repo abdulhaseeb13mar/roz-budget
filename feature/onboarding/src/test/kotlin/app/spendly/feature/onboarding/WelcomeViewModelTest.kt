@@ -29,7 +29,7 @@ class WelcomeViewModelTest {
         override suspend fun restorePreviousInstall(): RestoreOutcome {
             restores++
             if (fail) throw BackupException("This backup is damaged (checksum mismatch)")
-            return RestoreOutcome(60, 4_058, summariesVerified = true)
+            return RestoreOutcome(60, 3_912, summariesVerified = true)
         }
         override suspend fun inspectFile(uri: String): BackupImportPreview = error("unused")
         override suspend fun importFile(preview: BackupImportPreview): BackupImportOutcome = error("unused")
@@ -45,7 +45,7 @@ class WelcomeViewModelTest {
 
     private val settings = FakeSettingsRepository()
     private val messages = AppMessages()
-    private val summary = BackupSummary(Instant.parse("2026-12-17T10:00:00Z"), "0.1.0", 60, 4_058)
+    private val summary = BackupSummary(Instant.parse("2026-12-17T10:00:00Z"), "0.1.0", 60, 3_912)
 
     @Test fun noSnapshotNoOffer() = runTest(main.dispatcher) {
         val vm = WelcomeViewModel(FakeBackups(null), FakeSeeder(), settings, messages)
@@ -58,12 +58,12 @@ class WelcomeViewModelTest {
         val backups = FakeBackups(summary)
         val vm = WelcomeViewModel(backups, FakeSeeder(), settings, messages)
         val offer = vm.deviceBackup.value as DeviceBackupOffer.Available
-        assertThat(offer.description).contains("4,058 records")
+        assertThat(offer.description).contains("3,912 records")
         var done = false
         vm.restore { done = true }
         assertThat(done).isTrue()
         assertThat(backups.restores).isEqualTo(1)
-        assertThat(posted.single().text).isEqualTo("Restored 4,058 records")
+        assertThat(posted.single().text).isEqualTo("Restored 3,912 records")
         job.cancel()
     }
 
