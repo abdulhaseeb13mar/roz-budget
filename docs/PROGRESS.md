@@ -14,8 +14,9 @@
   phone, including a background silent token past the 1-hour expiry; the 24 h+ check runs ~19 Dec
   16:30) and the P2-10 gate.
 - **Phase 3 in progress** (started 18 Dec, alongside the Phase 2 Drive wait). Done: P3-01 Summary Engine v2, P3-02 chart
-  foundation, P3-03–P3-06 (Insights dashboard, category detail, compare, months-by-year table, insight rules).
-  Left: P3-07 golden numbers on the real data and the P3-08 gate.
+  foundation, P3-03–P3-06 (Insights dashboard, category detail, compare, months-by-year table, insight rules),
+  P3-07 real-data golden check. P3-08 gate: emulator criteria met ([reports/phase-3.md](reports/phase-3.md));
+  left: release 0.3.0 on the phone after the Phase 2 gate and a fresh backup, then tag `phase-3`.
 
 ## Decisions log
 
@@ -179,8 +180,16 @@
   share, no-spend days, pace warning, one category above half the spending. Each card names its figures and
   opens its evidence. Feature tests: 10 presenter, 6 view-model, 8 screenshot (12 goldens, reviewed in both
   themes); checked end to end on the emulator (navigation, shared period, editor and Back).
-- [ ] P3-07 Golden numbers on real data (git-ignored)
-- [ ] P3-08 Phase 3 gate
+- [x] P3-07 Golden numbers on real data, local only: `realdata/golden.py` computes the figures straight from
+  the export (plain loops, no shared code); `core/backup/.../realdata/InsightsGoldenTest` restores the backup
+  into a fresh database and checks the engine against them (months, years, categories per year, the months
+  table, December's overview and projection, November's pace, 2025's patterns, top 10, the 12-month trend).
+  All match; failures name the figure, never the amount. Synthetic fixtures: the engine, rules and feature
+  tests above.
+- [ ] P3-08 Phase 3 gate: Insights open (tap → cards drawn) is an async trace section (`OpenTrace`) read by
+  `InsightsBenchmark` on five years of made-up data, loaded by a seeding screen that exists only in the
+  benchmark builds (`app/src/benchmarkRelease`, shell-only). 121 ms median vs the 300 ms budget. Baseline
+  profile regenerated with an Insights journey. Left: phone install and tag.
 
 ## Open items needing the owner
 

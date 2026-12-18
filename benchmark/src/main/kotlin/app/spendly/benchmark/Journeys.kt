@@ -82,3 +82,56 @@ fun MacrobenchmarkScope.openExploreAndBack() {
 fun MacrobenchmarkScope.startQuickAdd() {
     startActivityAndWait(Intent(Intent.ACTION_VIEW, Uri.parse("spendly-bench://add")).setPackage(TARGET))
 }
+
+private const val SEED_TIMEOUT_MS = 60_000L
+
+/**
+ * Wipes the bench app and loads five years of made-up expenses (BenchSeedActivity, bench builds
+ * only), outside any measurement. The seeding screen closes itself once the import is verified.
+ */
+fun seedFiveYears() {
+    val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+    device.executeShellCommand("pm clear $TARGET")
+    device.executeShellCommand("am start -W -n $TARGET/app.spendly.bench.BenchSeedActivity")
+    val until = SystemClock.uptimeMillis() + SEED_TIMEOUT_MS
+    while ("BenchSeedActivity" in device.executeShellCommand("dumpsys activity activities")) {
+        check(SystemClock.uptimeMillis() < until) { "Seeding did not finish" }
+        SystemClock.sleep(250)
+    }
+    device.executeShellCommand("am force-stop $TARGET")
+}
+
+/** Leaves the bench app empty again, so other benchmarks set up as usual. */
+fun clearApp() {
+    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).executeShellCommand("pm clear $TARGET")
+}
+
+/** Home → Insights, waiting for the cards (not the loading state). */
+fun MacrobenchmarkScope.openInsights() {
+    device.waitFor(By.text("Insights")).click()
+    device.waitFor(By.text("Overview"))
+}
+
+/** Insights → a fling to the bottom and back up, then category detail and back. */
+fun MacrobenchmarkScope.browseInsights() {
+    openInsights()
+    val list = device.findObject(By.scrollable(true))
+    list?.fling(Direction.DOWN)
+    list?.fling(Direction.DOWN)
+    device.waitForIdle()
+    list?.fling(Direction.UP)
+    list?.fling(Direction.UP)
+    device.waitForIdle()
+    device.findObject(By.text("Categories"))?.let {
+        device.findObject(By.textContains("%"))?.click()
+        device.waitForIdle()
+        device.pressBack()
+    }
+    device.waitFor(By.desc("Months by year")).click()
+    device.waitFor(By.text("Total"))
+    device.pressBack()
+    device.waitFor(By.desc("Compare two periods")).click()
+    device.waitFor(By.text("Against"))
+    device.pressBack()
+    device.waitFor(By.text("Overview"))
+}

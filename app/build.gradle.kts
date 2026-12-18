@@ -14,8 +14,8 @@ android {
     namespace = "app.spendly"
     defaultConfig {
         applicationId = "app.spendly"
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
     }
     buildFeatures {
         buildConfig = true
@@ -65,6 +65,17 @@ android {
             matchingFallbacks += "release"
             resValue("string", "app_name", "Spendly Bench")
             manifestPlaceholders["quickAddScheme"] = "spendly-bench"
+        }
+    }
+}
+
+// Benchmark builds get a seeding screen (src/benchmarkRelease) that the real app never contains.
+// Added through the variant API: build-type source folders aren't picked up for these two.
+androidComponents {
+    onVariants { variant ->
+        if (variant.buildType == "benchmarkRelease" || variant.buildType == "nonMinifiedRelease") {
+            variant.sources.kotlin?.addStaticSourceDirectory("src/benchmarkRelease/kotlin")
+            variant.sources.manifests.addStaticManifestFile("src/benchmarkRelease/AndroidManifest.xml")
         }
     }
 }

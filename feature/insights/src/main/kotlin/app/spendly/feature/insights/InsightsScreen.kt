@@ -29,6 +29,8 @@ import app.spendly.core.domain.explore.RangeSpec
 import app.spendly.core.domain.insights.CategoryLevel
 import app.spendly.core.model.Granularity
 import app.spendly.core.ui.EmptyState
+import app.spendly.core.ui.EndOpenTraceWhen
+import app.spendly.core.ui.OpenTrace
 import app.spendly.core.ui.period.PeriodChips
 import app.spendly.core.ui.period.PeriodHeader
 import kotlinx.coroutines.launch
@@ -45,6 +47,7 @@ fun InsightsRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     ReportDrawnWhen { !state.loading }
+    EndOpenTraceWhen(OpenTrace.INSIGHTS, ready = !state.loading)
     InsightsScreen(
         state = state,
         contentPadding = contentPadding,

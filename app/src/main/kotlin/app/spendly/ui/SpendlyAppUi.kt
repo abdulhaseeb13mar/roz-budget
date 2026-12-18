@@ -32,7 +32,7 @@ import app.spendly.core.designsystem.theme.SpendlyTheme
 import app.spendly.core.model.TransactionSource
 import app.spendly.core.ui.AddExpenseFab
 import app.spendly.core.ui.AppMessages
-import app.spendly.core.ui.EmptyState
+import app.spendly.core.ui.OpenTrace
 import app.spendly.feature.categories.CategoriesRoute
 import app.spendly.feature.categories.CategoryEditRoute
 import app.spendly.feature.categories.CategoryReorderRoute
@@ -77,6 +77,7 @@ private val tabs = listOf(
 
 /** Home is always the root; another tab sits on top of it so Back returns Home. */
 private fun NavBackStack<NavKey>.selectTab(tab: TabKey) {
+    if (tab == InsightsKey) OpenTrace.begin(OpenTrace.INSIGHTS)
     clear()
     add(HomeKey)
     if (tab != HomeKey) add(tab)

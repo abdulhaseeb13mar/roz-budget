@@ -10,8 +10,7 @@ import org.junit.runner.RunWith
 
 /**
  * Records the code paths of everyday use (cold start to Home, add an expense, Settings, Quick Add,
- * Explore)
- * so they ship precompiled. Run with scripts/baseline-profile.sh; output is committed under app/src/main.
+ * Explore, Insights) so they ship precompiled. Run with scripts/baseline-profile.sh; output is committed under app/src/main.
  */
 @LargeTest
 @RunWith(AndroidJUnit4::class)
@@ -34,6 +33,20 @@ class BaselineProfileGenerator {
         pressHome()
         startActivityAndWait()
         openExploreAndBack()
+    }
+
+    /** Insights and its screens, on five years of data so every card draws; kept out of the startup profile. */
+    @Test fun insights() {
+        seedFiveYears()
+        try {
+            rule.collect(packageName = TARGET, includeInStartupProfile = false) {
+                pressHome()
+                startActivityAndWait()
+                browseInsights()
+            }
+        } finally {
+            clearApp()
+        }
     }
 
     private fun androidx.benchmark.macro.MacrobenchmarkScope.addQuickExpenseAndFinish() {
