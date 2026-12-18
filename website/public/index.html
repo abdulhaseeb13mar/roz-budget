@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roz Budget: a fast, private expense tracker for Android</title>
+<meta name="description" content="Log an expense in seconds and see where your money goes. Roz Budget is a private expense tracker for Android: no account, no ads, no tracking, with automatic backups to your own Google Drive. Coming soon.">
+<link rel="canonical" href="https://rozbudget.download/">
+<meta name="theme-color" content="#0B0F0C">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Roz Budget">
+<meta property="og:title" content="Roz Budget: log it in seconds, understand it for years">
+<meta property="og:description" content="A fast, private expense tracker for Android. No account, no ads, no tracking. Coming soon.">
+<meta property="og:url" content="https://rozbudget.download/">
+<meta property="og:image" content="https://rozbudget.download/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Roz Budget on a phone, next to the words: Log it in seconds. Understand it for years.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/fonts/unbounded.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/screens/home-dark.webp" as="image" type="image/webp" fetchpriority="high">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/boot.js"></script>
+<script src="/assets/js/site.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Roz Budget","operatingSystem":"Android","applicationCategory":"FinanceApplication","description":"A fast, private expense tracker for Android. No account, no ads, no tracking, with automatic backups to your own Google Drive.","url":"https://rozbudget.download/","image":"https://rozbudget.download/icon-512.png"}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header" data-header>
+  <div class="container site-header__inner">
+    <a class="brand" href="/" aria-label="Roz Budget, home">
+      <span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 1024 1024"><use href="/assets/img/icons.svg#logo"/></svg></span>
+      <span class="brand__name">Roz Budget</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <ul class="nav__list" id="nav-list">
+        <li><a href="/#capture">Features</a></li>
+        <li><a href="/#insights">Insights</a></li>
+        <li><a href="/#backups">Backups</a></li>
+        <li><a href="/#privacy">Privacy</a></li>
+        <li><a href="/guide">Guide</a></li>
+      </ul>
+    </nav>
+    <a class="pill-soon" href="/#download"><span class="pulse" aria-hidden="true"></span>Coming soon</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-list" data-menu><span class="sr-only">Menu</span><span class="menu-btn__bars" aria-hidden="true"></span></button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============ HERO ============ -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero__bg" aria-hidden="true">
+    <div class="hero__glow"></div>
+    <div class="hero__grid"><div class="hero__plane"></div></div>
+    <canvas class="hero__particles" data-particles></canvas>
+    <svg class="hero__pace" viewBox="0 0 1440 600" preserveAspectRatio="none">
+      <path class="hero__pace-line hero__pace-line--b" d="M0 560 C 180 548, 260 520, 380 500 S 620 470, 760 420 S 1010 360, 1140 300 S 1340 230, 1440 200"/>
+      <path class="hero__pace-line hero__pace-line--a" id="pace-a" d="M0 580 C 160 570, 240 540, 360 530 S 560 470, 700 440 S 900 330, 1060 300 S 1300 160, 1440 120"/>
+    </svg>
+    <div class="hero__spot"></div>
+  </div>
+
+  <div class="container hero__inner">
+    <div class="hero__copy">
+      <p class="eyebrow hero__eyebrow"><span class="pulse" aria-hidden="true"></span>Android app · coming soon</p>
+      <h1 class="hero__title" id="hero-title">
+        <span class="line"><span>Log it in</span></span>
+        <span class="line"><em>seconds.</em></span>
+        <span class="line"><span>Understand it</span></span>
+        <span class="line"><span>for years.</span></span>
+      </h1>
+      <p class="hero__lead">Roz Budget is a fast, private expense tracker for Android. No account, no ads, no tracking: your spending stays on your phone, with automatic backups to your own Google Drive.</p>
+      <div class="hero__ctas">
+        <a class="btn btn--primary" href="#download">Get notified at launch <svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#arrow-forward"/></svg></a>
+        <a class="btn btn--ghost" href="#capture">See how it works</a>
+      </div>
+      <ul class="hero__facts">
+        <li><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#check-circle"/></svg>No account</li>
+        <li><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#check-circle"/></svg>No ads</li>
+        <li><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#check-circle"/></svg>Works offline</li>
+      </ul>
+    </div>
+
+    <div class="hero__stage" data-stage>
+      <div class="ring ring--1" aria-hidden="true"></div>
+      <div class="ring ring--2" aria-hidden="true"></div>
+      <div class="hero__float">
+        <div class="phone hero__device">
+          <span class="phone__cam" aria-hidden="true"></span>
+          <div class="phone__screen">
+            <img src="/assets/screens/home-dark.webp" width="720" height="1600" alt="Roz Budget's Home screen in the dark theme: this month's total, how it compares with last month, a bar of the top categories and the latest expenses, day by day." fetchpriority="high">
+          </div>
+        </div>
+      </div>
+      <div class="hud hud--saved" aria-hidden="true">
+        <span class="hud__icon"><svg class="i"><use href="/assets/img/icons.svg#check"/></svg></span>
+        <span><b>Saved Rs 570</b><small>Restaurants · <i>Undo</i></small></span>
+      </div>
+      <div class="hud hud--trend" aria-hidden="true">
+        <span class="hud__icon hud__icon--green"><svg class="i"><use href="/assets/img/icons.svg#trending-down"/></svg></span>
+        <span><b>Online −77%</b><small>vs your usual by this day</small></span>
+      </div>
+      <div class="hud hud--backup" aria-hidden="true">
+        <span class="hud__icon hud__icon--sky"><svg class="i"><use href="/assets/img/icons.svg#cloud-done"/></svg></span>
+        <span><b>Backed up to Drive</b><small>Today, 7:00 pm</small></span>
+      </div>
+      <div class="hud hud--donut" aria-hidden="true">
+        <svg class="donut donut--hud" viewBox="0 0 42 42">
+          <circle class="donut__track" cx="21" cy="21" r="15.915"/>
+          <circle class="donut__seg" stroke="#38BDF8" cx="21" cy="21" r="15.915" stroke-dasharray="41.8 58.2" stroke-dashoffset="25"/>
+          <circle class="donut__seg" stroke="#FBBF24" cx="21" cy="21" r="15.915" stroke-dasharray="19.8 80.2" stroke-dashoffset="-18"/>
+          <circle class="donut__seg" stroke="#FB923C" cx="21" cy="21" r="15.915" stroke-dasharray="17.8 82.2" stroke-dashoffset="-39"/>
+          <circle class="donut__seg" stroke="#A78BFA" cx="21" cy="21" r="15.915" stroke-dasharray="12.8 87.2" stroke-dashoffset="-58"/>
+          <circle class="donut__seg" stroke="#94A3B8" cx="21" cy="21" r="15.915" stroke-dasharray="1.8 98.2" stroke-dashoffset="-72"/>
+        </svg>
+        <span><b data-month>December</b><small>Rs 213,850</small></span>
+      </div>
+    </div>
+  </div>
+
+  <a class="hero__cue" href="#capture" aria-label="Scroll to the features"><span>Scroll</span><i aria-hidden="true"></i></a>
+</section>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker__track">
+    <div class="ticker__group"><span>No account</span><i></i><span>No ads</span><i></i><span>No tracking</span><i></i><span>Works offline</span><i></i><span>Automatic Drive backups</span><i></i><span>Light &amp; dark</span><i></i><span>Payday months</span><i></i><span>Financial years</span><i></i></div>
+    <div class="ticker__group"><span>No account</span><i></i><span>No ads</span><i></i><span>No tracking</span><i></i><span>Works offline</span><i></i><span>Automatic Drive backups</span><i></i><span>Light &amp; dark</span><i></i><span>Payday months</span><i></i><span>Financial years</span><i></i></div>
+  </div>
+</div>
+
+<!-- ============ CAPTURE ============ -->
+<section class="section" id="capture" aria-labelledby="capture-title">
+  <div class="container">
+    <header class="section-head" data-reveal>
+      <p class="eyebrow"><span class="eyebrow__num">01</span>Capture</p>
+      <h2 id="capture-title">Log an expense in <em>seconds.</em></h2>
+      <p class="lead">The keypad is ready the instant the screen opens. Suggestions know what you usually buy at this hour. And + adds up a split bill for you.</p>
+    </header>
+
+    <div class="capture">
+      <div class="capture__device" data-reveal="scale">
+        <p class="live-badge" data-js-only><span class="pulse" aria-hidden="true"></span>Live demo · tap the keys</p>
+        <div class="phone capture__phone">
+          <span class="phone__cam" aria-hidden="true"></span>
+          <div class="phone__screen">
+            <div class="kd" data-keypad aria-label="Try the Add expense keypad" role="group">
+              <div class="kd__status" aria-hidden="true"><span>9:30</span><span class="kd__sys"><i></i><i></i><i></i></span></div>
+              <div class="kd__bar">
+                <svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#close"/></svg>
+                <span class="kd__title">Add expense</span>
+                <span class="kd__keep" data-kd-count>Keep adding</span>
+              </div>
+              <div class="kd__display">
+                <p class="kd__expr" data-kd-expr>450 + 120</p>
+                <p class="kd__amount" data-kd-amount>Rs 570</p>
+              </div>
+              <div class="kd__cat" data-kd-cat>
+                <span class="kd__cat-icon c-orange" data-kd-cat-icon><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#restaurant-menu"/></svg></span>
+                <span class="kd__cat-text"><b data-kd-cat-name>Restaurants</b><small data-kd-cat-group>Food &amp; Drinks</small></span>
+                <svg class="i kd__cat-chev" aria-hidden="true"><use href="/assets/img/icons.svg#expand-more"/></svg>
+              </div>
+              <div class="kd__dates" aria-hidden="true">
+                <span class="kd__date kd__date--on">Today</span>
+                <span class="kd__date">Yesterday</span>
+                <span class="kd__date"><svg class="i"><use href="/assets/img/icons.svg#calendar-month"/></svg>Pick date</span>
+              </div>
+              <div class="kd__dates" aria-hidden="true"><span class="kd__date kd__time"><svg class="i"><use href="/assets/img/icons.svg#schedule"/></svg>9:30 pm</span></div>
+              <p class="kd__note" aria-hidden="true"><svg class="i"><use href="/assets/img/icons.svg#edit-note"/></svg>Add note</p>
+              <p class="kd__sugg"><span>Suggested</span><span class="kd__all">All categories</span></p>
+              <div class="kd__chips" role="group" aria-label="Suggested categories">
+                <button type="button" class="kchip c-orange" data-cat="Restaurants" data-group="Food &amp; Drinks" data-icon="restaurant-menu" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#restaurant-menu"/></svg>Restaurants</button>
+                <button type="button" class="kchip c-sky" data-cat="Supermarkets" data-group="Shopping" data-icon="grocery" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#grocery"/></svg>Supermarkets</button>
+                <button type="button" class="kchip c-orange" data-cat="Office lunch" data-group="Food &amp; Drinks" data-icon="lunch-dining" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#lunch-dining"/></svg>Office lunch</button>
+                <button type="button" class="kchip c-violet" data-cat="Fuel" data-group="Vehicle" data-icon="local-gas-station" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#local-gas-station"/></svg>Fuel</button>
+                <button type="button" class="kchip c-sky" data-cat="Online" data-group="Shopping" data-icon="shopping-cart-checkout" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#shopping-cart-checkout"/></svg>Online</button>
+              </div>
+              <div class="kd__pad">
+                <button type="button" data-k="1">1</button>
+                <button type="button" data-k="2">2</button>
+                <button type="button" data-k="3">3</button>
+                <button type="button" data-k="back" class="kd__fn" aria-label="Delete the last digit"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#backspace"/></svg></button>
+                <button type="button" data-k="4">4</button>
+                <button type="button" data-k="5">5</button>
+                <button type="button" data-k="6">6</button>
+                <button type="button" data-k="plus" class="kd__fn" aria-label="Plus: add another amount">+</button>
+                <button type="button" data-k="7">7</button>
+                <button type="button" data-k="8">8</button>
+                <button type="button" data-k="9">9</button>
+                <button type="button" data-k="save" class="kd__save">Save</button>
+                <button type="button" data-k="00">00</button>
+                <button type="button" data-k="0">0</button>
+                <button type="button" data-k="dot" aria-label="Decimal point">.</button>
+              </div>
+              <p class="kd__toast" data-kd-toast role="status" aria-live="off"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ul class="features" data-stagger="70">
+        <li class="feature card glow" data-reveal>
+          <span class="feature__icon"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#schedule"/></svg></span>
+          <h3>Suggestions that know the time</h3>
+          <p>The categories you usually pick at this hour, on this kind of day, come first. Search finds the rest.</p>
+        </li>
+        <li class="feature card glow" data-reveal>
+          <span class="feature__icon"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#add"/></svg></span>
+          <h3>Add it up as you go</h3>
+          <p>Type 450 + 120 and it saves 570. Made for split bills and long receipts.</p>
+        </li>
+        <li class="feature card glow" data-reveal>
+          <span class="feature__icon"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#payments"/></svg></span>
+          <h3>Your usual amounts, one tap away</h3>
+          <p>Pick a category and the amounts you spend most often there appear, ready to tap.</p>
+        </li>
+        <li class="feature card glow" data-reveal>
+          <span class="feature__icon"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#event-repeat"/></svg></span>
+          <h3>Keep adding</h3>
+          <p>Log a whole day's spending in one go. The date stays put between entries.</p>
+        </li>
+        <li class="feature card glow" data-reveal>
+          <span class="feature__icon"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#today"/></svg></span>
+          <h3>Yesterday is one tap</h3>
+          <p>Forgot last night's dinner? Tap Yesterday and the time is kept. Or pick any date and time.</p>
+        </li>
+        <li class="feature card glow" data-reveal>
+          <span class="feature__icon"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#undo"/></svg></span>
+          <h3>Undo, always</h3>
+          <p>Swipe an expense away and Undo brings it back. Recently deleted keeps the rest, ready to restore.</p>
+        </li>
+      </ul>
+    </div>
+
+    <div class="ways">
+      <h3 class="ways__title" data-reveal>Four ways in. None of them slow.</h3>
+      <ul class="ways__grid" data-stagger="90">
+        <li class="way card glow" data-reveal>
+          <div class="way__art art-fab" aria-hidden="true">
+            <div class="art-fab__screen">
+              <span class="art-line"></span><span class="art-line art-line--short"></span><span class="art-line"></span><span class="art-line art-line--short"></span>
+              <span class="art-fab__btn"><svg class="i"><use href="/assets/img/icons.svg#add"/></svg></span>
+              <span class="art-fab__nav"><i></i><i></i><i></i></span>
+            </div>
+          </div>
+          <h4>The + button</h4>
+          <p>Bottom right on Home, Explore and Insights, right where your thumb already is.</p>
+        </li>
+        <li class="way card glow" data-reveal>
+          <div class="way__art art-short" aria-hidden="true">
+            <span class="art-short__icon"><svg viewBox="0 0 1024 1024"><use href="/assets/img/icons.svg#logo"/></svg></span>
+            <span class="art-short__menu"><svg class="i"><use href="/assets/img/icons.svg#add"/></svg>Add expense</span>
+          </div>
+          <h4>Long-press the icon</h4>
+          <p>Choose Add expense straight from your launcher, without opening the app first.</p>
+        </li>
+        <li class="way card glow" data-reveal>
+          <div class="way__art art-widget" aria-hidden="true">
+            <span class="art-widget__big">
+              <svg class="donut" viewBox="0 0 42 42">
+          <circle class="donut__track" cx="21" cy="21" r="15.915"/>
+          <circle class="donut__seg" stroke="#38BDF8" cx="21" cy="21" r="15.915" stroke-dasharray="41.8 58.2" stroke-dashoffset="25"/>
+          <circle class="donut__seg" stroke="#FBBF24" cx="21" cy="21" r="15.915" stroke-dasharray="19.8 80.2" stroke-dashoffset="-18"/>
+          <circle class="donut__seg" stroke="#FB923C" cx="21" cy="21" r="15.915" stroke-dasharray="17.8 82.2" stroke-dashoffset="-39"/>
+          <circle class="donut__seg" stroke="#A78BFA" cx="21" cy="21" r="15.915" stroke-dasharray="12.8 87.2" stroke-dashoffset="-58"/>
+          <circle class="donut__seg" stroke="#94A3B8" cx="21" cy="21" r="15.915" stroke-dasharray="1.8 98.2" stroke-dashoffset="-72"/>
+        </svg>
+              <i class="art-widget__plus"><svg class="i"><use href="/assets/img/icons.svg#add"/></svg></i>
+            </span>
+            <span class="art-widget__one"><svg class="i"><use href="/assets/img/icons.svg#add"/></svg></span>
+          </div>
+          <h4>Home-screen widgets</h4>
+          <p>Tap + on the This month widget, or add the one-tap Add expense widget.</p>
+        </li>
+        <li class="way card glow" data-reveal>
+          <div class="way__art art-open" aria-hidden="true">
+            <span class="art-open__label">Open the app on</span>
+            <span class="art-open__seg"><i>Home</i><i>Add expense</i><b></b></span>
+          </div>
+          <h4>Open straight into Add</h4>
+          <p>Only here to log? Make the app open on Add expense; Back takes you Home.</p>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EXPLORE ============ -->
+<section class="section section--alt" id="explore" aria-labelledby="explore-title">
+  <div class="container">
+    <header class="section-head" data-reveal>
+      <p class="eyebrow"><span class="eyebrow__num">02</span>Explore</p>
+      <h2 id="explore-title">Any dates. Any categories. <em>Any question.</em></h2>
+      <p class="lead">Food last quarter? Weekends this year? Everything since March? Explore answers in a tap, with totals for every period you can think of.</p>
+    </header>
+
+    <div class="explore">
+      <div class="fan" data-reveal="fan">
+        <div class="phone fan__phone">
+          <span class="phone__cam" aria-hidden="true"></span>
+          <div class="phone__screen"><img src="/assets/screens/explore-filters-dark.webp" width="720" height="1600" loading="lazy" decoding="async" alt="Explore's filters: categories, amount, days of the week, note and how an expense was added."></div>
+        </div>
+        <div class="phone fan__phone">
+          <span class="phone__cam" aria-hidden="true"></span>
+          <div class="phone__screen"><img src="/assets/screens/explore-list-dark.webp" width="720" height="1600" loading="lazy" decoding="async" alt="Explore listing a period's expenses by day, with the period's total, count and daily average."></div>
+        </div>
+        <div class="phone fan__phone">
+          <span class="phone__cam" aria-hidden="true"></span>
+          <div class="phone__screen"><img src="/assets/screens/explore-totals-dark.webp" width="720" height="1600" loading="lazy" decoding="async" alt="Explore showing a total per month as bars, with the average, the highest and the lowest month."></div>
+        </div>
+      </div>
+
+      <div class="periods card glow" data-periods data-js-only data-reveal>
+        <div class="periods__head">
+          <p class="periods__title">Totals by</p>
+          <div class="seg" role="group" aria-label="Period size">
+            <button type="button" data-p="day" aria-pressed="false">Day</button>
+            <button type="button" data-p="week" aria-pressed="false">Week</button>
+            <button type="button" data-p="weekend" aria-pressed="false">Weekend</button>
+            <button type="button" data-p="month" aria-pressed="true">Month</button>
+            <button type="button" data-p="quarter" aria-pressed="false">Quarter</button>
+            <button type="button" data-p="year" aria-pressed="false">Year</button>
+          </div>
+        </div>
+        <div class="chart">
+          <div class="chart__avg" data-avg><span>avg</span></div>
+          <ol class="bars" data-bars></ol>
+        </div>
+        <dl class="periods__stats">
+          <div><dt data-avg-label>Average per finished month</dt><dd data-stat-avg>–</dd></div>
+          <div><dt>Highest</dt><dd data-stat-high>–</dd></div>
+          <div><dt>Lowest</dt><dd data-stat-low>–</dd></div>
+        </dl>
+        <p class="periods__note">Made-up numbers. The running period is outlined and left out of the average, as in the app.</p>
+      </div>
+    </div>
+
+    <ul class="grid-features" data-stagger="60">
+      <li data-reveal><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#date-range"/></svg><h3>Any period</h3><p>Presets from today to all time, or any start and end date. Step through periods with ◀ ▶.</p></li>
+      <li data-reveal><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#bar-chart"/></svg><h3>Totals that drill down</h3><p>Tap a year to see its months, a month to see its days, a day to see its expenses.</p></li>
+      <li data-reveal><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#filter-list"/></svg><h3>Filters</h3><p>Categories and groups, amount, days of the week, notes, and how an expense was added.</p></li>
+      <li data-reveal><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#search"/></svg><h3>Search</h3><p>Find any note, category or exact amount across all your history.</p></li>
+      <li data-reveal><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#bookmark"/></svg><h3>Saved views</h3><p>Keep a period and its filters under a name. “This month” always means this month.</p></li>
+      <li data-reveal><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#select-all"/></svg><h3>Change many at once</h3><p>Long-press to select, then move expenses to another category or delete them.</p></li>
+      <li data-reveal><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#table-chart"/></svg><h3>Export as CSV</h3><p>Share exactly what you filtered as a spreadsheet that opens in Excel.</p></li>
+      <li data-reveal><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#restore-from-trash"/></svg><h3>Recently deleted</h3><p>Bring back one expense, several, or all of them at once.</p></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ INSIGHTS ============ -->
+<section class="section" id="insights" aria-labelledby="insights-title">
+  <div class="container">
+    <header class="section-head" data-reveal>
+      <p class="eyebrow"><span class="eyebrow__num">03</span>Insights</p>
+      <h2 id="insights-title">Insights that <em>explain themselves.</em></h2>
+      <p class="lead">Roz Budget reads your spending the way an analyst would, right on your phone, and tells you what changed in plain words. Every figure links to the expenses behind it.</p>
+    </header>
+
+    <div class="story" data-story>
+      <div class="story__visual" aria-hidden="true">
+        <div class="phone story__phone">
+          <span class="phone__cam"></span>
+          <div class="phone__screen story__screens">
+            <img src="/assets/screens/insights-overview-dark.webp" width="720" height="1600" loading="lazy" decoding="async" alt="">
+            <img src="/assets/screens/insights-pace-dark.webp" width="720" height="1600" loading="lazy" decoding="async" alt="">
+            <img src="/assets/screens/insights-categories-dark.webp" width="720" height="1600" loading="lazy" decoding="async" alt="">
+            <img src="/assets/screens/insights-trend-dark.webp" width="720" height="1600" loading="lazy" decoding="async" alt="">
+            <img src="/assets/screens/insights-patterns-dark.webp" width="720" height="1600" loading="lazy" decoding="async" alt="">
+            <img src="/assets/screens/category-detail-dark.webp" width="720" height="1600" loading="lazy" decoding="async" alt="">
+            <img src="/assets/screens/compare-dark.webp" width="720" height="1600" loading="lazy" decoding="async" alt="">
+            <img src="/assets/screens/months-by-year-dark.webp" width="720" height="1600" loading="lazy" decoding="async" alt="">
+            <span class="scan"></span>
+          </div>
+        </div>
+        <p class="story__count"><span data-story-num>01</span> / 08</p>
+      </div>
+
+      <ol class="story__steps">
+        <li class="story__step" data-step>
+          <div class="phone story__inline"><div class="phone__screen"><img src="/assets/screens/insights-overview-dark.webp" width="720" height="1600" loading="lazy" decoding="async" alt="Insights: the month's overview and highlights."></div></div>
+          <p class="story__kicker"><span>01</span>Overview &amp; highlights</p>
+          <h3>The whole month in one card.</h3>
+          <p>The total, how much a day, and how it compares with last month and the same month last year, day for day while the month is still running. Then the highlights: categories well above or below your usual, unusual expenses, payments that look monthly.</p>
+          <p class="ichip ichip--up"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#trending-up"/></svg><span><b>Clothes &amp; shoes +136%</b> vs your 6-month average</span></p>
+        </li>
+        <li class="story__step" data-step>
+          <div class="phone story__inline"><div class="phone__screen"><img src="/assets/screens/insights-pace-dark.webp" width="720" height="1600" loading="lazy" decoding="async" alt="Insights: the spending pace chart."></div></div>
+          <p class="story__kicker"><span>02</span>Spending pace</p>
+          <h3>Ahead of last month, or behind?</h3>
+          <p>This month's running total drawn against last month and your six-month average, plus where the month is likely to end. Drag along the line to compare any day.</p>
+          <p class="ichip"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#speed"/></svg><span><b>On pace for Rs 307,192</b> · a usual month is Rs 298,925</span></p>
+        </li>
+        <li class="story__step" data-step>
+          <div class="phone story__inline"><div class="phone__screen"><img src="/assets/screens/insights-categories-dark.webp" width="720" height="1600" loading="lazy" decoding="async" alt="Insights: a donut of spending by category with a ranked list."></div></div>
+          <p class="story__kicker"><span>03</span>Categories</p>
+          <h3>Where it really goes.</h3>
+          <p>A donut and a ranked list with each category's share, its change and a sparkline. Switch between groups and single categories.</p>
+        </li>
+        <li class="story__step" data-step>
+          <div class="phone story__inline"><div class="phone__screen"><img src="/assets/screens/insights-trend-dark.webp" width="720" height="1600" loading="lazy" decoding="async" alt="Insights: spending over time as stacked columns with a rolling average."></div></div>
+          <p class="story__kicker"><span>04</span>Trend</p>
+          <h3>The long view.</h3>
+          <p>Weeks, months, quarters or years, stacked by your top five groups, with a three-period average that smooths out the noise.</p>
+        </li>
+        <li class="story__step" data-step>
+          <div class="phone story__inline"><div class="phone__screen"><img src="/assets/screens/insights-patterns-dark.webp" width="720" height="1600" loading="lazy" decoding="async" alt="Insights: spending patterns by weekday and hour, and a calendar heatmap."></div></div>
+          <p class="story__kicker"><span>05</span>Patterns</p>
+          <h3>Your habits, mapped.</h3>
+          <p>Spending by weekday and by hour, the weekend share, a calendar heatmap, and your no-spend days.</p>
+          <p class="ichip"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#calendar-month"/></svg><span><b>Weekends took 23%</b> of the spending on 26% of the days</span></p>
+        </li>
+        <li class="story__step" data-step>
+          <div class="phone story__inline"><div class="phone__screen"><img src="/assets/screens/category-detail-dark.webp" width="720" height="1600" loading="lazy" decoding="async" alt="A category's own page: total, share, frequency, average expense and the last 12 months."></div></div>
+          <p class="story__kicker"><span>06</span>Category detail</p>
+          <h3>Every category, up close.</h3>
+          <p>Its total and share, how often you spend there, the average expense and the last twelve months, with every expense a tap away.</p>
+        </li>
+        <li class="story__step" data-step>
+          <div class="phone story__inline"><div class="phone__screen"><img src="/assets/screens/compare-dark.webp" width="720" height="1600" loading="lazy" decoding="async" alt="Compare: two periods side by side, category by category."></div></div>
+          <p class="story__kicker"><span>07</span>Compare</p>
+          <h3>Any two periods, side by side.</h3>
+          <p>This month against last month, against a year ago, or any dates you choose. A running period is compared over the same number of days, so the numbers are fair.</p>
+        </li>
+        <li class="story__step" data-step>
+          <div class="phone story__inline"><div class="phone__screen"><img src="/assets/screens/months-by-year-dark.webp" width="720" height="1600" loading="lazy" decoding="async" alt="Months by year: a table of every month of every year, shaded from the lowest to the highest."></div></div>
+          <p class="story__kicker"><span>08</span>Months by year</p>
+          <h3>Years at a glance.</h3>
+          <p>Every month of every year in one table, shaded from your lowest month to your highest. Tap a month to open it.</p>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WIDGETS ============ -->
+<section class="section section--alt" id="widgets" aria-labelledby="widgets-title">
+  <div class="container widgets">
+    <div class="widgets__copy" data-reveal>
+      <p class="eyebrow"><span class="eyebrow__num">04</span>Widgets</p>
+      <h2 id="widgets-title">Your month, on your <em>home screen.</em></h2>
+      <p class="lead">One glance tells you where the month is going. Tap + to log an expense without opening the app.</p>
+      <ul class="ticks">
+        <li><b>This month</b>: your spending by category as a donut, with a + button. Make it wider to see a legend.</li>
+        <li><b>Add expense</b>: a single button that opens straight onto the keypad.</li>
+        <li>Updated within a second of every change, and again at midnight. Light or dark, following your launcher.</li>
+      </ul>
+      <div class="seg seg--small" role="group" aria-label="Launcher theme" data-js-only>
+        <button type="button" data-hs-theme="dark" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#dark-mode"/></svg>Dark</button>
+        <button type="button" data-hs-theme="light" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#light-mode"/></svg>Light</button>
+      </div>
+    </div>
+
+    <div class="widgets__device" data-reveal="scale">
+      <div class="phone widgets__phone">
+        <span class="phone__cam" aria-hidden="true"></span>
+        <div class="phone__screen hs" data-hs data-theme="dark" role="img" aria-label="A phone home screen with Roz Budget's widgets: a wide This month widget with a donut, a legend and the month's total, a small donut widget, and a one-tap add button.">
+          <div class="hs__status" aria-hidden="true"><span>9:30</span><span class="hs__sys"><i></i><i></i><i></i></span></div>
+          <p class="hs__date" data-today aria-hidden="true">Saturday, 19 December</p>
+          <div class="w w--wide" aria-hidden="true">
+            <svg class="donut w__donut" viewBox="0 0 42 42">
+          <circle class="donut__track" cx="21" cy="21" r="15.915"/>
+          <circle class="donut__seg" stroke="#38BDF8" cx="21" cy="21" r="15.915" stroke-dasharray="41.8 58.2" stroke-dashoffset="25"/>
+          <circle class="donut__seg" stroke="#FBBF24" cx="21" cy="21" r="15.915" stroke-dasharray="19.8 80.2" stroke-dashoffset="-18"/>
+          <circle class="donut__seg" stroke="#FB923C" cx="21" cy="21" r="15.915" stroke-dasharray="17.8 82.2" stroke-dashoffset="-39"/>
+          <circle class="donut__seg" stroke="#A78BFA" cx="21" cy="21" r="15.915" stroke-dasharray="12.8 87.2" stroke-dashoffset="-58"/>
+          <circle class="donut__seg" stroke="#94A3B8" cx="21" cy="21" r="15.915" stroke-dasharray="1.8 98.2" stroke-dashoffset="-72"/>
+        </svg>
+            <div class="w__info">
+              <p class="w__head"><span data-month>December</span><b>Rs 213,850</b></p>
+              <ul class="w__legend">
+                <li><i class="dot c-sky"></i>Shopping<span>43%</span></li>
+                <li><i class="dot c-amber"></i>Housing<span>21%</span></li>
+                <li><i class="dot c-orange"></i>Food &amp; Drinks<span>19%</span></li>
+                <li><i class="dot c-slate"></i>Other<span>17%</span></li>
+              </ul>
+            </div>
+            <span class="w__add"><svg class="i"><use href="/assets/img/icons.svg#add"/></svg></span>
+          </div>
+          <div class="hs__grid" aria-hidden="true">
+            <span class="app app--a"><svg class="i"><use href="/assets/img/icons.svg#mail"/></svg></span>
+            <span class="app app--b"><svg class="i"><use href="/assets/img/icons.svg#calendar-month"/></svg></span>
+            <div class="w w--small">
+              <p class="w__month" data-month>December</p>
+              <svg class="donut w__donut" viewBox="0 0 42 42">
+          <circle class="donut__track" cx="21" cy="21" r="15.915"/>
+          <circle class="donut__seg" stroke="#38BDF8" cx="21" cy="21" r="15.915" stroke-dasharray="41.8 58.2" stroke-dashoffset="25"/>
+          <circle class="donut__seg" stroke="#FBBF24" cx="21" cy="21" r="15.915" stroke-dasharray="19.8 80.2" stroke-dashoffset="-18"/>
+          <circle class="donut__seg" stroke="#FB923C" cx="21" cy="21" r="15.915" stroke-dasharray="17.8 82.2" stroke-dashoffset="-39"/>
+          <circle class="donut__seg" stroke="#A78BFA" cx="21" cy="21" r="15.915" stroke-dasharray="12.8 87.2" stroke-dashoffset="-58"/>
+          <circle class="donut__seg" stroke="#94A3B8" cx="21" cy="21" r="15.915" stroke-dasharray="1.8 98.2" stroke-dashoffset="-72"/>
+        </svg>
+              <p class="w__total">Rs 214K</p>
+              <span class="w__add"><svg class="i"><use href="/assets/img/icons.svg#add"/></svg></span>
+            </div>
+            <span class="app app--c"><svg class="i"><use href="/assets/img/icons.svg#music-note"/></svg></span>
+            <span class="w w--one"><svg class="i"><use href="/assets/img/icons.svg#add"/></svg></span>
+          </div>
+          <div class="hs__dock" aria-hidden="true">
+            <span class="app app--d"><svg class="i"><use href="/assets/img/icons.svg#smartphone"/></svg></span>
+            <span class="app app--e"><svg class="i"><use href="/assets/img/icons.svg#notes"/></svg></span>
+            <span class="app app--f"><svg class="i"><use href="/assets/img/icons.svg#search"/></svg></span>
+            <span class="app app--roz"><svg viewBox="0 0 1024 1024"><use href="/assets/img/icons.svg#logo"/></svg></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ YOUR WAY ============ -->
+<section class="section" id="your-way" aria-labelledby="yourway-title">
+  <div class="container">
+    <header class="section-head" data-reveal>
+      <p class="eyebrow"><span class="eyebrow__num">05</span>Your way</p>
+      <h2 id="yourway-title">Your money. Your calendar. <em>Your rules.</em></h2>
+      <p class="lead">Paid on the 25th? Financial year from July? Lakhs rather than millions? Roz Budget fits around how you actually live. Try it.</p>
+    </header>
+
+    <div class="bento" data-stagger="70">
+      <article class="tile tile--theme card" data-reveal>
+        <div class="tile__text">
+          <h3>Light, dark, or follow the system</h3>
+          <p>Drag across the screen to compare.</p>
+        </div>
+        <div class="compare" data-compare>
+          <div class="phone compare__phone">
+            <span class="phone__cam" aria-hidden="true"></span>
+            <div class="phone__screen">
+              <img src="/assets/screens/insights-overview-light.webp" width="720" height="1600" loading="lazy" decoding="async" alt="Insights in the light theme.">
+              <div class="compare__top"><img src="/assets/screens/insights-overview-dark.webp" width="720" height="1600" loading="lazy" decoding="async" alt="The same Insights screen in the dark theme."></div>
+              <span class="compare__tag compare__tag--l" aria-hidden="true">Light</span>
+              <span class="compare__tag compare__tag--r" aria-hidden="true">Dark</span>
+              <span class="compare__line" aria-hidden="true"><span class="compare__knob"><svg class="i"><use href="/assets/img/icons.svg#compare-arrows"/></svg></span></span>
+              <input class="compare__range" type="range" min="0" max="100" value="50" aria-label="Compare the light and dark themes" data-js-only>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="tile card glow" data-reveal data-payday>
+        <span class="tile__icon"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#calendar-month"/></svg></span>
+        <h3>Months that start on payday</h3>
+        <p>Paid on the 25th? Start your month there, and every total follows.</p>
+        <div class="payday" data-js-only>
+          <label for="payday-day">Month starts on day <output for="payday-day" data-payday-out>25</output></label>
+          <input id="payday-day" class="range" type="range" min="1" max="28" value="25">
+          <p class="payday__range"><span data-payday-from>25 Nov</span><i aria-hidden="true"></i><span data-payday-to>24 Dec</span></p>
+        </div>
+      </article>
+
+      <article class="tile card glow" data-reveal data-fy>
+        <span class="tile__icon"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#date-range"/></svg></span>
+        <h3>Your financial year</h3>
+        <p>Pick the month your year starts in. Yearly totals and comparisons follow.</p>
+        <div class="months" role="group" aria-label="Year starts in" data-js-only>
+          <button type="button" data-m="0" aria-label="January" aria-pressed="false">J</button>
+          <button type="button" data-m="1" aria-label="February" aria-pressed="false">F</button>
+          <button type="button" data-m="2" aria-label="March" aria-pressed="false">M</button>
+          <button type="button" data-m="3" aria-label="April" aria-pressed="false">A</button>
+          <button type="button" data-m="4" aria-label="May" aria-pressed="false">M</button>
+          <button type="button" data-m="5" aria-label="June" aria-pressed="false">J</button>
+          <button type="button" data-m="6" aria-label="July" aria-pressed="true">J</button>
+          <button type="button" data-m="7" aria-label="August" aria-pressed="false">A</button>
+          <button type="button" data-m="8" aria-label="September" aria-pressed="false">S</button>
+          <button type="button" data-m="9" aria-label="October" aria-pressed="false">O</button>
+          <button type="button" data-m="10" aria-label="November" aria-pressed="false">N</button>
+          <button type="button" data-m="11" aria-label="December" aria-pressed="false">D</button>
+        </div>
+        <p class="tile__out" data-fy-out data-js-only>Jul 2026 – Jun 2027</p>
+      </article>
+
+      <article class="tile tile--wide card glow" data-reveal data-grouping>
+        <div class="tile__split">
+          <div>
+            <span class="tile__icon"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#payments"/></svg></span>
+            <h3>Lakhs or millions, your symbol</h3>
+            <p>Choose the currency symbol, how digits are grouped, and whether to show paisa. Every amount in the app follows.</p>
+          </div>
+          <div class="grouping" data-js-only>
+            <p class="grouping__out" data-group-out aria-live="polite">Rs 12,50,000</p>
+            <div class="grouping__controls">
+              <div class="seg seg--small" role="group" aria-label="Digit grouping">
+                <button type="button" data-g="en-IN" aria-pressed="true">12,50,000</button>
+                <button type="button" data-g="en-US" aria-pressed="false">1,250,000</button>
+              </div>
+              <div class="seg seg--small" role="group" aria-label="Currency symbol">
+                <button type="button" data-s="Rs" aria-pressed="true">Rs</button>
+                <button type="button" data-s="$" aria-pressed="false">$</button>
+                <button type="button" data-s="€" aria-pressed="false">€</button>
+                <button type="button" data-s="£" aria-pressed="false">£</button>
+              </div>
+              <div class="seg seg--small" role="group" aria-label="Decimals">
+                <button type="button" data-dec="0" aria-pressed="true">Whole</button>
+                <button type="button" data-dec="2" aria-pressed="false">.00</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="tile card glow" data-reveal data-weekend>
+        <span class="tile__icon"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#today"/></svg></span>
+        <h3>Your weekend</h3>
+        <p>Pick your weekend days. Weekend totals and the weekend filter follow, and your week can start on any day.</p>
+        <div class="days" role="group" aria-label="Weekend days" data-js-only>
+          <button type="button" data-d="1" aria-label="Monday" aria-pressed="false">M</button>
+          <button type="button" data-d="2" aria-label="Tuesday" aria-pressed="false">T</button>
+          <button type="button" data-d="3" aria-label="Wednesday" aria-pressed="false">W</button>
+          <button type="button" data-d="4" aria-label="Thursday" aria-pressed="false">T</button>
+          <button type="button" data-d="5" aria-label="Friday" aria-pressed="false">F</button>
+          <button type="button" data-d="6" aria-label="Saturday" aria-pressed="true">S</button>
+          <button type="button" data-d="0" aria-label="Sunday" aria-pressed="true">S</button>
+        </div>
+        <p class="tile__out" data-weekend-out data-js-only>Weekend: Saturday and Sunday</p>
+      </article>
+
+      <article class="tile card glow" data-reveal data-layout>
+        <span class="tile__icon"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#keyboard"/></svg></span>
+        <h3>Phone or calculator keypad</h3>
+        <p>1 2 3 on top, like a phone, or 7 8 9, like a calculator.</p>
+        <div class="seg seg--small" role="group" aria-label="Keypad layout" data-js-only>
+          <button type="button" data-layout-btn="phone" aria-pressed="true">Phone</button>
+          <button type="button" data-layout-btn="calc" aria-pressed="false">Calculator</button>
+        </div>
+        <div class="minipad" data-minipad aria-hidden="true">
+          <i class="k1">1</i><i class="k2">2</i><i class="k3">3</i><i class="k4">4</i><i class="k5">5</i><i class="k6">6</i><i class="k7">7</i><i class="k8">8</i><i class="k9">9</i>
+        </div>
+      </article>
+
+      <article class="tile tile--cats card" data-reveal>
+        <div class="tile__text">
+          <span class="tile__icon"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#category"/></svg></span>
+          <h3>Categories that fit your life</h3>
+          <p>Rename and reorder them, choose from 170 icons and 16 colours, group them two levels deep, archive the ones you're done with, or merge two into one. Undo is always one tap away.</p>
+        </div>
+        <div class="cats" aria-hidden="true">
+          <div class="cats__row"><div class="cats__track">
+            <span class="cat c-orange"><svg class="i"><use href="/assets/img/icons.svg#lunch-dining"/></svg>Office lunch</span>
+            <span class="cat c-sky"><svg class="i"><use href="/assets/img/icons.svg#grocery"/></svg>Supermarkets</span>
+            <span class="cat c-violet"><svg class="i"><use href="/assets/img/icons.svg#local-gas-station"/></svg>Fuel</span>
+            <span class="cat c-amber"><svg class="i"><use href="/assets/img/icons.svg#key"/></svg>Rent</span>
+            <span class="cat c-green"><svg class="i"><use href="/assets/img/icons.svg#fitness-center"/></svg>Fitness</span>
+            <span class="cat c-cyan"><svg class="i"><use href="/assets/img/icons.svg#wifi"/></svg>Internet</span>
+            <span class="cat c-indigo"><svg class="i"><use href="/assets/img/icons.svg#local-taxi"/></svg>Taxi</span>
+            <span class="cat c-sky"><svg class="i"><use href="/assets/img/icons.svg#local-pharmacy"/></svg>Pharmacy</span>
+            <span class="cat c-green"><svg class="i"><use href="/assets/img/icons.svg#movie"/></svg>Movies</span>
+            <span class="cat c-red"><svg class="i"><use href="/assets/img/icons.svg#receipt-long"/></svg>Taxes</span>
+            <span class="cat c-orange"><svg class="i"><use href="/assets/img/icons.svg#lunch-dining"/></svg>Office lunch</span>
+            <span class="cat c-sky"><svg class="i"><use href="/assets/img/icons.svg#grocery"/></svg>Supermarkets</span>
+            <span class="cat c-violet"><svg class="i"><use href="/assets/img/icons.svg#local-gas-station"/></svg>Fuel</span>
+            <span class="cat c-amber"><svg class="i"><use href="/assets/img/icons.svg#key"/></svg>Rent</span>
+            <span class="cat c-green"><svg class="i"><use href="/assets/img/icons.svg#fitness-center"/></svg>Fitness</span>
+            <span class="cat c-cyan"><svg class="i"><use href="/assets/img/icons.svg#wifi"/></svg>Internet</span>
+            <span class="cat c-indigo"><svg class="i"><use href="/assets/img/icons.svg#local-taxi"/></svg>Taxi</span>
+            <span class="cat c-sky"><svg class="i"><use href="/assets/img/icons.svg#local-pharmacy"/></svg>Pharmacy</span>
+            <span class="cat c-green"><svg class="i"><use href="/assets/img/icons.svg#movie"/></svg>Movies</span>
+            <span class="cat c-red"><svg class="i"><use href="/assets/img/icons.svg#receipt-long"/></svg>Taxes</span>
+          </div></div>
+          <div class="cats__row cats__row--rev"><div class="cats__track">
+            <span class="cat c-orange"><svg class="i"><use href="/assets/img/icons.svg#soup-kitchen"/></svg>Home food</span>
+            <span class="cat c-green"><svg class="i"><use href="/assets/img/icons.svg#volunteer-activism"/></svg>Charity</span>
+            <span class="cat c-cyan"><svg class="i"><use href="/assets/img/icons.svg#subscriptions"/></svg>Subscriptions</span>
+            <span class="cat c-sky"><svg class="i"><use href="/assets/img/icons.svg#checkroom"/></svg>Clothes &amp; shoes</span>
+            <span class="cat c-indigo"><svg class="i"><use href="/assets/img/icons.svg#flight"/></svg>Long distance</span>
+            <span class="cat c-amber"><svg class="i"><use href="/assets/img/icons.svg#bolt"/></svg>Utilities</span>
+            <span class="cat c-green"><svg class="i"><use href="/assets/img/icons.svg#school"/></svg>Education</span>
+            <span class="cat c-lime"><svg class="i"><use href="/assets/img/icons.svg#savings"/></svg>Savings</span>
+            <span class="cat c-violet"><svg class="i"><use href="/assets/img/icons.svg#local-parking"/></svg>Parking</span>
+            <span class="cat c-sky"><svg class="i"><use href="/assets/img/icons.svg#redeem"/></svg>Gifts</span>
+            <span class="cat c-orange"><svg class="i"><use href="/assets/img/icons.svg#soup-kitchen"/></svg>Home food</span>
+            <span class="cat c-green"><svg class="i"><use href="/assets/img/icons.svg#volunteer-activism"/></svg>Charity</span>
+            <span class="cat c-cyan"><svg class="i"><use href="/assets/img/icons.svg#subscriptions"/></svg>Subscriptions</span>
+            <span class="cat c-sky"><svg class="i"><use href="/assets/img/icons.svg#checkroom"/></svg>Clothes &amp; shoes</span>
+            <span class="cat c-indigo"><svg class="i"><use href="/assets/img/icons.svg#flight"/></svg>Long distance</span>
+            <span class="cat c-amber"><svg class="i"><use href="/assets/img/icons.svg#bolt"/></svg>Utilities</span>
+            <span class="cat c-green"><svg class="i"><use href="/assets/img/icons.svg#school"/></svg>Education</span>
+            <span class="cat c-lime"><svg class="i"><use href="/assets/img/icons.svg#savings"/></svg>Savings</span>
+            <span class="cat c-violet"><svg class="i"><use href="/assets/img/icons.svg#local-parking"/></svg>Parking</span>
+            <span class="cat c-sky"><svg class="i"><use href="/assets/img/icons.svg#redeem"/></svg>Gifts</span>
+          </div></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BACKUPS ============ -->
+<section class="section section--alt" id="backups" aria-labelledby="backups-title">
+  <div class="container">
+    <header class="section-head" data-reveal>
+      <p class="eyebrow"><span class="eyebrow__num">06</span>Backups</p>
+      <h2 id="backups-title">Backups you'll never <em>think about.</em></h2>
+      <p class="lead">Connect Google Drive once. From then on Roz Budget backs up by itself: twice a day by default, and only when something changed.</p>
+    </header>
+
+    <div class="backups">
+      <div class="backups__device" data-reveal="scale">
+        <div class="phone backups__phone">
+          <span class="phone__cam" aria-hidden="true"></span>
+          <div class="phone__screen"><img src="/assets/screens/backup-dark.webp" width="720" height="1600" loading="lazy" decoding="async" alt="Backup &amp; restore: the last Google Drive backup and the next one, a Back up now button, the backup frequency, restore, and backup files."></div>
+        </div>
+        <p class="hud hud--static" aria-hidden="true"><span class="hud__icon"><svg class="i"><use href="/assets/img/icons.svg#cloud-upload"/></svg></span><span><b>Back up now</b><small>Checked: no changes</small></span></p>
+      </div>
+
+      <div class="backups__body">
+        <div class="card freq" data-reveal>
+          <h3>As often as you like</h3>
+          <div class="freq__chips" role="group" aria-label="Backup frequency">
+            <button type="button" aria-pressed="false" data-freq="Every 8 hours.">3× a day</button>
+            <button type="button" aria-pressed="true" data-freq="Every 12 hours. The default.">2× a day</button>
+            <button type="button" aria-pressed="false" data-freq="Every 24 hours.">Daily</button>
+            <button type="button" aria-pressed="false" data-freq="Every 3 days.">Every 3 days</button>
+            <button type="button" aria-pressed="false" data-freq="Every 7 days.">Weekly</button>
+            <button type="button" aria-pressed="false" data-freq="Every 14 days.">Every 2 weeks</button>
+            <button type="button" aria-pressed="false" data-freq="Every month.">Monthly</button>
+            <button type="button" aria-pressed="false" data-freq="Every 3 months.">Quarterly</button>
+            <button type="button" aria-pressed="false" data-freq="Every 6 months.">Every 6 months</button>
+            <button type="button" aria-pressed="false" data-freq="Once a year.">Yearly</button>
+          </div>
+          <p class="freq__out"><b data-freq-out>Every 12 hours. The default.</b> A backup runs when something changed, the phone is online and the battery isn't low. Missed one? It catches up soon after you open the app, and you're told if backups keep failing.</p>
+        </div>
+
+        <div class="card retention" data-reveal>
+          <h3>Old backups thin out on their own</h3>
+          <div class="retention__track" aria-hidden="true">
+            <div class="retention__seg retention__seg--d"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="retention__seg retention__seg--w"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="retention__seg retention__seg--m"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="retention__seg retention__seg--y"><i></i><i></i><i></i></div>
+          </div>
+          <ul class="retention__labels">
+            <li><span>Last 7 days</span><b>every backup</b></li>
+            <li><span>Then for 3 months</span><b>one a week</b></li>
+            <li><span>Then for 2 years</span><b>one a month</b></li>
+            <li><span>After that</span><b>one a year</b></li>
+          </ul>
+          <p class="retention__note">Four years of twice-daily backups come down to fewer than 80 files. The newest backup is never removed.</p>
+        </div>
+
+        <ul class="layers" data-stagger="80">
+          <li class="card" data-reveal><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#cloud-done"/></svg><h3>Google Drive</h3><p>Automatic. Backups go to a folder Roz Budget creates in your Drive, and it can see only the files it made there.</p></li>
+          <li class="card" data-reveal><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#history"/></svg><h3>Android's backup</h3><p>A safety net. Android keeps a copy with your Google account, so a new phone offers “Restore my data”.</p></li>
+          <li class="card" data-reveal><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#upload-file"/></svg><h3>Backup files</h3><p>By hand. Export a complete backup file and keep it anywhere: email, a messaging app, your phone's storage.</p></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="restore">
+      <h3 class="restore__title" data-reveal>Restoring is just as careful.</h3>
+      <ul class="restore__grid" data-stagger="80">
+        <li data-reveal><span class="restore__num">A</span><h4>See before you restore</h4><p>A backup shows what it holds before anything changes.</p></li>
+        <li data-reveal><span class="restore__num">B</span><h4>Merge, the safe default</h4><p>Adds what's new. When a record differs, the newer edit wins. Importing the same file twice changes nothing.</p></li>
+        <li data-reveal><span class="restore__num">C</span><h4>Replace, with Undo</h4><p>Your current data is kept aside first. Undo puts it back.</p></li>
+        <li data-reveal><span class="restore__num">D</span><h4>Checked, record by record</h4><p>After every import each record is checked, and you're told if anything didn't match.</p></li>
+      </ul>
+    </div>
+
+    <ol class="newphone" data-stagger="120">
+      <li data-reveal><span class="newphone__step">1</span><div><h4>Back up</h4><p>On the old phone, tap Back up now, or export a backup file.</p></div></li>
+      <li data-reveal><span class="newphone__step">2</span><div><h4>Install</h4><p>Install Roz Budget on the new phone.</p></div></li>
+      <li data-reveal><span class="newphone__step">3</span><div><h4>Restore</h4><p>On the Welcome screen choose Restore my data, Restore from Google Drive, or open your file.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ PRIVACY ============ -->
+<section class="section section--privacy" id="privacy" aria-labelledby="privacy-title">
+  <div class="container">
+    <header class="section-head section-head--center" data-reveal>
+      <p class="eyebrow"><span class="eyebrow__num">07</span>Privacy</p>
+      <h2 id="privacy-title">Your spending is <em>nobody else's business.</em></h2>
+      <p class="lead">No account. No ads. No analytics. Roz Budget has no servers, so there is nothing of yours to collect, sell or leak. Your data goes only where you send it.</p>
+    </header>
+
+    <div class="flow" data-flow data-reveal="fade">
+      <svg class="flow__wires" aria-hidden="true">
+        <defs>
+          <linearGradient id="wire-grad" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#B9F34A" stop-opacity=".9"/><stop offset="1" stop-color="#B9F34A" stop-opacity=".25"/></linearGradient>
+        </defs>
+        <path id="w-drive" class="wire" d="M0 0"/>
+        <path id="w-android" class="wire" d="M0 0"/>
+        <path id="w-files" class="wire" d="M0 0"/>
+        <path id="w-none" class="wire wire--none" d="M0 0"/>
+        <g class="wire-x" data-wire-x><circle r="11"/><path d="M-4 -4 L4 4 M4 -4 L-4 4"/></g>
+        <circle class="packet" r="3.5"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#w-drive"/></animateMotion></circle>
+        <circle class="packet" r="3.5"><animateMotion dur="2.6s" begin="1.3s" repeatCount="indefinite"><mpath href="#w-drive"/></animateMotion></circle>
+        <circle class="packet" r="3.5"><animateMotion dur="3.1s" begin=".6s" repeatCount="indefinite"><mpath href="#w-android"/></animateMotion></circle>
+        <circle class="packet" r="3.5"><animateMotion dur="3.6s" begin="1s" repeatCount="indefinite"><mpath href="#w-files"/></animateMotion></circle>
+      </svg>
+
+      <div class="flow__node flow__node--none" data-wire="w-none">
+        <span class="flow__icon"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#cloud-off"/></svg></span>
+        <p><b><s>Our servers</s></b><small>There aren't any. Nothing to sign in to, nothing to leak.</small></p>
+      </div>
+      <div class="flow__node flow__node--files" data-wire="w-files">
+        <span class="flow__icon"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#share"/></svg></span>
+        <p><b>Files you share</b><small>Backup files and CSV exports go where you choose to send them.</small></p>
+      </div>
+      <div class="flow__hub">
+        <span class="flow__rings" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="flow__phone"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#smartphone"/></svg></span>
+        <p><b>Your phone</b><small>Everything lives here, in the app's private storage.</small></p>
+      </div>
+      <div class="flow__node flow__node--drive" data-wire="w-drive">
+        <span class="flow__icon"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#cloud-done"/></svg></span>
+        <p><b>Your Google Drive</b><small>Only the backup files Roz Budget creates, if you connect it.</small></p>
+      </div>
+      <div class="flow__node flow__node--android" data-wire="w-android">
+        <span class="flow__icon"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#history"/></svg></span>
+        <p><b>Android's backup</b><small>Kept with your Google account by Android, under your phone's settings.</small></p>
+      </div>
+    </div>
+
+    <ul class="pillars" data-stagger="80">
+      <li data-reveal><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#check-circle"/></svg><h3>No account</h3><p>Nothing to sign up for. Open it and start.</p></li>
+      <li data-reveal><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#shield"/></svg><h3>No ads, no trackers</h3><p>No advertising, analytics or crash-reporting services. Crash details stay on your phone.</p></li>
+      <li data-reveal><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#cloud-off"/></svg><h3>Offline by default</h3><p>Everything works without internet. It goes online only for Drive backups, once you connect.</p></li>
+      <li data-reveal><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#delete"/></svg><h3>Yours to delete</h3><p>Delete all data in one step and the app opens as if just installed.</p></li>
+    </ul>
+
+    <article class="drive card" id="google-drive" aria-labelledby="drive-title" data-reveal>
+      <div class="drive__head">
+        <span class="drive__icon"><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#cloud-done"/></svg></span>
+        <div>
+          <p class="eyebrow">Transparency</p>
+          <h3 id="drive-title">How Roz Budget uses Google Drive</h3>
+        </div>
+      </div>
+      <div class="drive__grid">
+        <div>
+          <h4>Why it asks</h4>
+          <p>So your history is never lost with your phone. Backing up to Google Drive is optional and stays off until you tap <b>Connect Google Drive</b>.</p>
+        </div>
+        <div>
+          <h4>What it can access</h4>
+          <p>Only the files it creates. Roz Budget asks for Google's <code>drive.file</code> permission, so it can see and change the backup files it makes in its own folder, and none of your other Drive files.</p>
+        </div>
+        <div>
+          <h4>What it does with them</h4>
+          <p>Saves backups on your schedule, lists them so you can restore one, and removes its own older backups as they thin out. The files go straight from your phone to your Drive.</p>
+        </div>
+        <div>
+          <h4>What it never does</h4>
+          <p>It doesn't read your name, email address or anything else in your Google account, and it never sends your data to anyone else.</p>
+        </div>
+      </div>
+      <p class="drive__controls"><b>You stay in control.</b> Disconnect any time in Settings › Backup &amp; restore, remove Roz Budget's access in your <a href="https://myaccount.google.com/connections" rel="noopener">Google Account</a>, and delete the backup folder from Drive whenever you like.</p>
+      <p class="drive__limited">Roz Budget's use and transfer of information received from Google APIs to any other app will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+      <a class="btn btn--ghost" href="/privacy">Read the privacy policy <svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#arrow-forward"/></svg></a>
+    </article>
+  </div>
+</section>
+
+<!-- ============ STATS ============ -->
+<section class="section section--tight" aria-labelledby="stats-title">
+  <div class="container">
+    <h2 class="sr-only" id="stats-title">Roz Budget in numbers</h2>
+    <ul class="stats" data-stagger="70">
+      <li data-reveal><p class="stat"><span class="stat__pre">&lt;</span><span data-count="0.2">0.2</span><small>s</small></p><p>Cold start to your data, measured on a Pixel 7a.</p></li>
+      <li data-reveal><p class="stat"><span data-count="4">4</span><small>taps</small></p><p>plus the digits, from your home screen to a saved expense.</p></li>
+      <li data-reveal><p class="stat"><span>0</span></p><p>Ads, trackers or analytics services. Not one.</p></li>
+      <li data-reveal><p class="stat"><span data-count="200">200</span><small>%</small></p><p>Text size supported, with TalkBack labels on every control and contrast checked in both themes.</p></li>
+      <li data-reveal><p class="stat"><span data-count="170">170</span></p><p>Category icons and 16 colours, each tuned for light and dark.</p></li>
+      <li data-reveal><p class="stat"><span data-count="6">6</span></p><p>Period sizes, from a day to a year, plus payday months and financial years.</p></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ SCREEN WALL ============ -->
+<section class="wall" aria-labelledby="wall-title">
+  <div class="container">
+    <header class="section-head section-head--center" data-reveal>
+      <p class="eyebrow">Every screen</p>
+      <h2 id="wall-title">Built with care, <em>down to the pixel.</em></h2>
+      <p class="lead">Every screen is checked in light and dark, at large text sizes and with TalkBack, before it ships.</p>
+    </header>
+  </div>
+  <div class="wall__stage" aria-hidden="true">
+    <div class="wall__tilt">
+      <div class="wall__row"><div class="wall__track"><div class="wall__group"><img src="/assets/screens/thumbs/home-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/insights-overview-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/add-light.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/explore-totals-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/categories-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/insights-trend-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/welcome-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/compare-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/home-light.webp" width="360" height="800" loading="lazy" decoding="async" alt=""></div><div class="wall__group"><img src="/assets/screens/thumbs/home-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/insights-overview-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/add-light.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/explore-totals-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/categories-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/insights-trend-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/welcome-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/compare-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/home-light.webp" width="360" height="800" loading="lazy" decoding="async" alt=""></div></div></div>
+      <div class="wall__row wall__row--rev"><div class="wall__track"><div class="wall__group"><img src="/assets/screens/thumbs/add-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/insights-patterns-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/settings-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/explore-list-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/insights-overview-light.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/backup-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/months-by-year-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/category-detail-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/insights-categories-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""></div><div class="wall__group"><img src="/assets/screens/thumbs/add-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/insights-patterns-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/settings-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/explore-list-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/insights-overview-light.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/backup-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/months-by-year-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/category-detail-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""><img src="/assets/screens/thumbs/insights-categories-dark.webp" width="360" height="800" loading="lazy" decoding="async" alt=""></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="section" id="faq" aria-labelledby="faq-title">
+  <div class="container">
+    <header class="section-head section-head--center" data-reveal>
+      <p class="eyebrow"><span class="eyebrow__num">08</span>Questions</p>
+      <h2 id="faq-title">Good to <em>know.</em></h2>
+    </header>
+    <div class="faq" data-reveal>
+      <details>
+        <summary>When can I get Roz Budget?</summary>
+        <p>Roz Budget is coming soon to Android. Want to know the day it's out? <a href="mailto:hello@rozbudget.download?subject=Tell%20me%20when%20Roz%20Budget%20launches">Send us a note</a> and we'll reply when it lands.</p>
+      </details>
+      <details>
+        <summary>Do I need an account?</summary>
+        <p>No. Open the app and start logging. There is nothing to sign up for, and Roz Budget never asks for your name or email.</p>
+      </details>
+      <details>
+        <summary>Does it work offline?</summary>
+        <p>Completely. Roz Budget goes online only to back up to your Google Drive, and only after you connect it.</p>
+      </details>
+      <details>
+        <summary>Where is my data stored?</summary>
+        <p>On your phone, in the app's private storage. Copies go only where you send them: your own Google Drive, Android's backup in your Google account, or files you share yourself.</p>
+      </details>
+      <details>
+        <summary>What does Roz Budget do with my Google Drive?</summary>
+        <p>It saves its backup files in a folder it creates, lists them when you want to restore, and removes its own old backups as they thin out. With Google's <code>drive.file</code> permission it can't see any of your other files. <a href="#google-drive">More about Google Drive access</a>.</p>
+      </details>
+      <details>
+        <summary>Can I move to a new phone?</summary>
+        <p>Yes. Back up on the old phone, install Roz Budget on the new one, and choose Restore my data or Restore from Google Drive on the Welcome screen. A backup file works too.</p>
+      </details>
+      <details>
+        <summary>Can I get my data out?</summary>
+        <p>Any time. Export a complete backup file, or export any filtered list of expenses as a CSV spreadsheet.</p>
+      </details>
+      <details>
+        <summary>Which currencies does it support?</summary>
+        <p>Use the symbol you like (Rs, $, € or anything else), group digits as 1,250,000 or 12,50,000, and show or hide decimals. Roz Budget tracks one currency.</p>
+      </details>
+      <details>
+        <summary>Is there an iPhone version?</summary>
+        <p>Not at the moment. Roz Budget is built for Android.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DOWNLOAD ============ -->
+<section class="section section--cta" id="download" aria-labelledby="download-title">
+  <div class="container">
+    <div class="cta" data-reveal="scale">
+      <div class="cta__glow" aria-hidden="true"></div>
+      <span class="cta__icon" aria-hidden="true"><svg viewBox="0 0 1024 1024"><use href="/assets/img/icons.svg#logo"/></svg></span>
+      <p class="eyebrow eyebrow--center"><span class="pulse" aria-hidden="true"></span>Android · coming soon</p>
+      <h2 id="download-title">Coming soon to <em>Android.</em></h2>
+      <p class="lead">Roz Budget is almost ready. Want to know the day it's out? Send us a note and we'll reply when it lands. That's the only email you'll get.</p>
+      <div class="cta__actions">
+        <a class="btn btn--primary" href="mailto:hello@rozbudget.download?subject=Tell%20me%20when%20Roz%20Budget%20launches">Email me at launch <svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#mail"/></svg></a>
+        <button class="btn btn--ghost" type="button" data-copy="hello@rozbudget.download" data-js-only><svg class="i" aria-hidden="true"><use href="/assets/img/icons.svg#content-copy"/></svg><span data-copy-label>Copy email address</span></button>
+      </div>
+      <p class="cta__mail">Questions, ideas or a bug? <a href="mailto:hello@rozbudget.download">hello@rozbudget.download</a></p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <a class="brand" href="/" aria-label="Roz Budget, home">
+          <span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 1024 1024"><use href="/assets/img/icons.svg#logo"/></svg></span>
+          <span class="brand__name">Roz Budget</span>
+        </a>
+        <p>A fast, private expense tracker for Android. Coming soon.</p>
+      </div>
+      <nav aria-labelledby="f-product">
+        <h2 id="f-product">Product</h2>
+        <ul>
+          <li><a href="/#capture">Features</a></li>
+          <li><a href="/#insights">Insights</a></li>
+          <li><a href="/#backups">Backups</a></li>
+          <li><a href="/guide">User guide</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="f-legal">
+        <h2 id="f-legal">Legal</h2>
+        <ul>
+          <li><a href="/privacy">Privacy policy</a></li>
+          <li><a href="/terms">Terms of use</a></li>
+          <li><a href="/#google-drive">Google Drive access</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h2>Contact</h2>
+        <ul>
+          <li><a href="mailto:hello@rozbudget.download">hello@rozbudget.download</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer__word" aria-hidden="true">Roz Budget</p>
+    <div class="footer__bottom">
+      <p>© 2026 Roz Budget</p>
+      <p>This website sets no cookies and loads nothing from other sites.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

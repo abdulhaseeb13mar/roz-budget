@@ -20,6 +20,8 @@
 - **Phase 4 in progress** (started 18 Dec). Done: P4-01 to P4-07 (Drive tested on the emulator and with a mock
   server; the phone check waits until the Phase 2 gate frees the dev app). Next: P4-08 release 1.0 on the
   phone, after the Phase 2 gate, the 0.3.0 install and a fresh backup from the owner.
+- **Website live** at https://rozbudget.download (19 Dec, T73): home page, user guide, privacy policy and
+  terms for Google's Branding page, under the app's future name Roz Budget. Source in `website/`.
 
 ## Decisions log
 
@@ -79,6 +81,7 @@
 | 2026-12-18 | T70 | The crash log (T18) is a default uncaught-exception handler installed first in `Application.onCreate`: it writes `files/crashes/crash-<millis>.txt` (time, app version, Android version and device model, stack) and passes the crash on; the newest 10 are kept, shared only from Settings › About. Licences are listed by the AboutLibraries Gradle plugin at build time (`res/raw/aboutlibraries.json`, no runtime library) and shown with Spendly's own screen. | Claude |
 | 2026-12-18 | T71 | Accessibility is checked by an instrumented walk on the emulator (Compose's Accessibility Test Framework integration), not in Robolectric tests, where the framework checks nothing. JVM tests keep the screenshots, including 200% font. The walk's script refuses phones, since installing it there would replace the dev app. |
 | 2026-12-18 | T72 | Widgets start from still layouts (the empty card; Quick Add's +), not Glance's default spinner, and every Spendly widget is redrawn 5 s after each app start and with the daily clock refresh. A Quick Add widget whose update was lost (the process restarted during an install) stayed on the spinner for good: + did nothing, and the launcher redrew at 60 fps (the emulator used ~10 host cores idle; ~10% after the fix). |
+| 2026-12-19 | T73 | **Website** for the app's future name **Roz Budget** (the owner bought rozbudget.download and will rename the app later): static files in `website/` (no framework or build step; one CSS, one JS, self-hosted fonts, screenshots from the bench build's made-up data), served by Cloudflare Workers static assets on the owner's account (Worker `rozbudget-site` with the apex as a custom domain; `rozbudget-www-redirect` sends www to the apex). Pages: home, `/guide`, `/privacy` (with the Google user data section and Limited Use statement), `/terms`, 404. Strict CSP (no inline styles or scripts), no cookies, analytics or third-party requests. Public contact `hello@rozbudget.download` through Cloudflare Email Routing, set up by the owner. Replaces the drafts in `docs/site/`. | Claude |
 | 2026-12-18 | T63 | Saved views go in backups as an optional `savedViews` field of `data.json` (the app's own saved-view JSON), written only when views exist, so earlier backups keep their bytes and format v1 stays readable both ways (unknown fields are ignored). Importing adds views or updates them by id and keeps views only this phone has, in every mode; category filters follow where the categories landed. Supersedes T42's "format v2". | Claude |
 | 2026-12-18 | T33 | Performance assertions run alone (`-Pspendly.perf=true` in `verify.sh`); in a parallel suite they measure contention. Long ranges are served by a per-day series (`dateTotals`) or per-category totals; per-day-per-category is for ranges up to a year. | Claude |
 | 2026-12-18 | T34 | Slack compose-lints enforced as errors: public screens take a `modifier`, helpers have one root, view models are default parameters (assisted ones too). | Claude |
@@ -272,9 +275,12 @@ already in Spendly (U5, T36), so P4-08 is install + first Drive backup + test re
 - [x] Approve the plan (17 Dec 2026)
 - [x] Pair the phone for wireless debugging (18 Dec; `adb` needs `source scripts/env.sh`, so pairing runs through Claude)
 - [x] Google Cloud setup for Drive (18 Dec: project "Spendly", External, in Testing with the owner as test user)
-- [ ] (Before P4 auto-backups) Publish the Google app to In production: needs a home page and privacy policy
-  (T50). Drafts ready in `docs/site/` (see its README); the owner picks the hosting and the public contact
-  address.
+- [ ] (Before P4 auto-backups) Publish the Google app to In production (T50). The home page, privacy policy
+  and terms are live at https://rozbudget.download (T73). Owner steps, in order (details in
+  `website/README.md`): Email Routing for `hello@rozbudget.download`, Always Use HTTPS, verify the domain
+  in Google Search Console, fill in the Branding page as **Roz Budget**, then Publish app.
+- [ ] Rename the app to Roz Budget (owner, later). The privacy policy already names the Drive folder
+  "Roz Budget Backups", so `DriveModule.kt` changes with the rename; checklist in `website/README.md`.
 - [x] Back up the release signing key and its four gradle properties (done by the owner, 18 Dec)
 
 ## Signing fingerprints (not secret; needed for Google Cloud in Phase 2)

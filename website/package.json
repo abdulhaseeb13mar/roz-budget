@@ -1,0 +1,13 @@
+{
+  "name": "rozbudget-website",
+  "private": true,
+  "description": "The Roz Budget website: static files served by Cloudflare Workers static assets.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy && wrangler deploy -c www-redirect/wrangler.jsonc"
+  },
+  "devDependencies": {
+    "sharp": "0.35.6",
+    "wrangler": "4.176.0"
+  }
+}

@@ -43,6 +43,8 @@ scripts/baseline-profile.sh                 # regenerate baseline + startup prof
 scripts/a11y-check.sh                       # accessibility walk on the emulator (never a phone)
 python3 -I scripts/test-summary.py <module> # summarise JUnit XML for a module
 python3 -I scripts/ui.py tap|wait|dump|shot # drive the device UI over adb for E2E checks
+cd website && npx wrangler dev              # preview rozbudget.download locally (Node >= 22.19: Homebrew's)
+cd website && npm run deploy                # publish the website to the owner's Cloudflare (website/README.md)
 ```
 
 Emulator: AVD `spendly_test` (Pixel 7, API 37). Start it headless with
@@ -54,7 +56,7 @@ Multi-module (convention plugins in `build-logic`): `core:model` (types), `core:
 interfaces), `core:database` (Room 3, triggers, views), `core:datastore`, `core:data` (repositories,
 `LedgerWriter`), `core:backup` (format, snapshot, restore, merge-import), `core:designsystem`
 (Midnight Lime theme, icons), `core:ui`, `feature:*` (home, entry, settings, onboarding), `app` (Nav3 shell,
-Quick Add), `benchmark`. Features depend only on domain/model/ui/designsystem. UDF with immutable UI
+Quick Add), `benchmark`. `website/` is the static site for rozbudget.download (the app's future name, Roz Budget). Features depend only on domain/model/ui/designsystem. UDF with immutable UI
 state; writes go through one path per aggregate and notify `LedgerChangeListener`s.
 
 ## Gotchas found the hard way
@@ -67,6 +69,9 @@ state; writes go through one path per aggregate and notify `LedgerChangeListener
 - `runTest` + `viewModelScope`: use `runTest(main.dispatcher)` (unconfined) so launched work runs eagerly.
 - An idle emulator should use ~10% host CPU (`ps -Ao %cpu,comm | grep qemu`). Near 1000% means something on its
   screen animates (a widget stuck on Glance's spinner did, T72): every timing test is then skewed.
+- Wrangler needs Node >= 22.19; the default nvm Node (22.13) fails. Use `export PATH=/opt/homebrew/bin:$PATH`.
+- The website's CSP blocks inline `style=""` and `<script>`: set dynamic styles through CSSOM from `site.js`.
+  Chrome's full-page screenshots repeat content past 16,384 px, so check the long home page section by section.
 - Emulator benchmarks drift with host load (a Spotlight burst doubled every startup figure). Judge a
   regression only by interleaved A/B runs against a `git worktree` of the baseline tag, and read the
   Perfetto traces: a lower time-to-initial-display can just mean a blank first frame.

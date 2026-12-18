@@ -1,0 +1,17 @@
+// The Roz Budget website: static files only, served from Cloudflare's edge.
+// Deploy with `npm run deploy` (needs Node 22.19 or newer and `npx wrangler login`).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "rozbudget-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "routes": [
+    { "pattern": "rozbudget.download", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  "preview_urls": false
+}

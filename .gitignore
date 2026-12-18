@@ -30,3 +30,7 @@ tools/out/
 
 # Claude local settings
 .claude/settings.local.json
+
+# Website tooling (website/)
+website/node_modules/
+website/.wrangler/
