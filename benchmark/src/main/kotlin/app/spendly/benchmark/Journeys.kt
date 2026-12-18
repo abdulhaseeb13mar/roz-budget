@@ -68,5 +68,5 @@ fun MacrobenchmarkScope.openSettingsAndBack() {
 }
 
 fun MacrobenchmarkScope.startQuickAdd() {
-    startActivityAndWait(Intent(Intent.ACTION_VIEW, Uri.parse("spendly://add")).setPackage(TARGET))
+    startActivityAndWait(Intent(Intent.ACTION_VIEW, Uri.parse("spendly-bench://add")).setPackage(TARGET))
 }

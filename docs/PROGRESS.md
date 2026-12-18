@@ -6,8 +6,8 @@
 ## Current state
 
 - **Phase 1 complete except the on-phone step** (gate report: [reports/phase-1.md](reports/phase-1.md)).
-- Waiting on the owner: pair the phone once (wireless debugging) → install dev + release, import Wallet
-  on the phone, measure start-up on real hardware → tag `phase-1` → Phase 2.
+- Phone paired (Pixel 7a, Android 17) and dev build checked on it (18 Dec). Next: install the release
+  build with the owner's go-ahead → owner imports Wallet → measure start-up on the phone → tag `phase-1`.
 
 ## Decisions log
 
@@ -32,6 +32,7 @@
 | 2026-12-18 | T30 | Benchmark/profile builds use `app.spendly.bench` (debug-signed); their scripts refuse non-emulator devices, so benchmarking can never replace the real app. | Claude |
 | 2026-12-18 | T31 | Quick Add (`spendly://add`, launcher shortcut) is its own task and finishes on save; messages show as toasts when Home isn't visible. | Claude |
 | 2026-12-18 | T32 | Release signing key: RSA 4096, PKCS12, 100-year validity, `~/.spendly/keys/spendly-release.jks`; passwords only in `~/.gradle/gradle.properties`. | Claude |
+| 2026-12-18 | T35 | Quick Add link scheme per build: `spendly://add` (real), `spendly-dev://add`, `spendly-bench://add`, so builds installed side by side never compete. | Claude |
 | 2026-12-18 | T33 | Performance assertions run alone (`-Pspendly.perf=true` in `verify.sh`); in a parallel suite they measure contention. Long ranges are served by a per-day series (`dateTotals`) or per-category totals; per-day-per-category is for ranges up to a year. | Claude |
 | 2026-12-18 | T34 | Slack compose-lints enforced as errors: public screens take a `modifier`, helpers have one root, view models are default parameters (assisted ones too). | Claude |
 | 2026-12-18 | T22 | Rollup triggers use `INSERT … WHERE NOT EXISTS` + `UPDATE`, never `INSERT OR IGNORE`: an outer `INSERT OR ABORT` (Room's default) overrides a trigger's conflict clause. Triggers/views are versioned (`SchemaExtras.VERSION`) and self-heal on open. | Claude |
@@ -70,7 +71,7 @@
 ## Open items needing the owner
 
 - [x] Approve the plan (17 Dec 2026)
-- [ ] **(Phase 1 gate) Pair the phone for wireless debugging**: run `! adb pair <ip>:<port> <code>` in this session (Settings › Developer options › Wireless debugging › Pair device with pairing code)
+- [x] Pair the phone for wireless debugging (18 Dec; `adb` needs `source scripts/env.sh`, so pairing runs through Claude)
 - [ ] (Before end of Phase 2) Google Cloud setup for Drive (steps + SHA-1s will be provided)
 - [ ] **Back up the release signing key**: copy `~/.spendly/keys/spendly-release.jks` and the four `spendly.release.*` lines of `~/.gradle/gradle.properties` to your password manager. Losing them means future updates can't install over the app.
 

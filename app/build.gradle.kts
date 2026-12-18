@@ -36,12 +36,14 @@ android {
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
             resValue("string", "app_name", "Spendly Dev")
+            manifestPlaceholders["quickAddScheme"] = "spendly-dev"
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             resValue("string", "app_name", "Spendly")
+            manifestPlaceholders["quickAddScheme"] = "spendly"
             signingConfig = signingConfigs.findByName("release")
         }
         // Used by :benchmark. Declared here (the baselineprofile plugin would otherwise create them
@@ -52,6 +54,7 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
             resValue("string", "app_name", "Spendly Bench")
+            manifestPlaceholders["quickAddScheme"] = "spendly-bench"
         }
         create("nonMinifiedRelease") {
             initWith(getByName("release"))
@@ -61,6 +64,7 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
             resValue("string", "app_name", "Spendly Bench")
+            manifestPlaceholders["quickAddScheme"] = "spendly-bench"
         }
     }
 }

@@ -46,6 +46,15 @@ release build and import your Wallet export. It needs the phone paired once (see
 - **Auto Backup round trip with `bmgr`**: backup (~197 KB, snapshot only) → uninstall → reinstall →
   "Welcome back… 4,058 records" → restore → identical totals.
 
+**On your Pixel 7a (Android 17), dev build:**
+
+- Welcome, Start fresh, Add (450 → Restaurants → Save) with Home updating at once and Undo offered.
+- Quick Add from outside the app: opens in 147 ms with the process warm, saves, and returns to the launcher.
+- The "Add expense" launcher shortcut is registered. Export opens the share sheet with the backup file,
+  and the health check reports "All good".
+- Fixed on the way: the dev and real builds both claimed `spendly://add`, so Android would have asked
+  which one to open. The dev build now uses `spendly-dev://add`.
+
 ## Performance
 
 Measured on the emulator with software rendering, which is slower than a real phone. Release-like build
@@ -82,9 +91,8 @@ background, so it isn't cancelled if you leave.
 
 ## Remaining for the gate (needs you once)
 
-1. Pair your phone for wireless debugging (one command, below). After that I do the rest:
-   install "Spendly Dev" for an on-device check, install the release "Spendly", and measure start-up
-   on real hardware.
+1. ~~Pair your phone~~ (done 18 Dec) and the on-device check of "Spendly Dev" (done). Next: install the
+   release "Spendly" (with your go-ahead) and measure start-up on the phone.
 2. In the release app, tap **Import from Wallet** and pick the CSV you exported from Wallet on the phone.
 3. Back up the signing key (see PROGRESS.md › Open items).
 

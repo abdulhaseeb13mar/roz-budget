@@ -16,7 +16,7 @@ import app.spendly.ui.isDark
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
- * Add expense straight from the launcher shortcut, the widget or `spendly://add`: its own
+ * Add expense straight from the launcher shortcut, the widget or `spendly://add` (`spendly-dev://` in the dev build): its own
  * task, no Home behind it, and it finishes as soon as the expense is saved.
  */
 @AndroidEntryPoint
