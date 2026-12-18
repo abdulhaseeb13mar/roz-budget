@@ -25,7 +25,7 @@ for m in core/domain core/database core/datastore core/data core/backup core/des
 done
 if [[ "${1:-}" == "--coverage" ]]; then python3 -I scripts/coverage-summary.py; fi
 echo "== Performance: summary queries on 50k rows, run alone (budget 20 ms)"
-./gradlew :core:database:testDebugUnitTest --tests "*SummaryPerformanceTest*" -Pspendly.perf=true -i --console=plain \
+./gradlew :core:database:testDebugUnitTest --rerun --tests "*SummaryPerformanceTest*" -Pspendly.perf=true -i --console=plain \
   | grep -E "SummaryPerformance " | sed 's/^ *//'
 
 echo "== OK"

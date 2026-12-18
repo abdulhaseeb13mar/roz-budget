@@ -55,13 +55,15 @@ class QuickAddWidgetReceiver : GlanceAppWidgetReceiver() {
 
 /**
  * Keeps the month widget on the right day: a refresh just after midnight (which also rolls the
- * month over) and after a reboot, time change or time-zone change. The midnight alarm is inexact
- * and doesn't wake the phone: it fires the next time the phone is in use, which is when a widget
- * can be seen.
+ * month over) and after a reboot, time change or time-zone change. The midnight alarms are inexact
+ * and don't wake the phone: they fire the next time the phone is in use, which is when a widget can
+ * be seen.
  */
 object WidgetClock {
     internal const val ACTION_MIDNIGHT = "app.spendly.widget.action.MIDNIGHT"
     private const val WINDOW_MS = 10 * 60_000L
+    private const val PRECISE = 0
+    private const val SAVER_PROOF = 1
 
     /** Time from [now] until 00:01 the next day, in [now]'s zone (DST-safe). */
     fun untilNextRefresh(now: ZonedDateTime): Duration = Duration.between(now, now.toLocalDate().plusDays(1).atTime(0, 1).atZone(now.zone))
@@ -73,23 +75,30 @@ object WidgetClock {
 
     fun stop(context: Context) {
         setReceiverEnabled(context, false)
-        context.getSystemService(AlarmManager::class.java)?.cancel(midnightIntent(context))
+        val alarms = context.getSystemService(AlarmManager::class.java) ?: return
+        alarms.cancel(midnightIntent(context, PRECISE))
+        alarms.cancel(midnightIntent(context, SAVER_PROOF))
     }
 
-    /** Called on every render: re-arms the alarm if the process or the device restarted. */
+    /** Called on every render: re-arms the alarms if the process or the device restarted. */
     fun ensureScheduled(context: Context) = schedule(context)
 
     internal fun schedule(context: Context) {
         val alarms = context.getSystemService(AlarmManager::class.java) ?: return
         val at = System.currentTimeMillis() + untilNextRefresh(ZonedDateTime.now()).toMillis()
-        // Inexact and non-waking, but within 10 minutes (the shortest window allowed) rather than the
-        // default hour, so the 1st of the month never shows last month for long. Replaces any earlier alarm.
-        alarms.setWindow(AlarmManager.RTC, at, WINDOW_MS, midnightIntent(context))
+        // Within 10 minutes (the shortest window allowed) rather than the default hour, so the 1st of
+        // the month never shows last month for long.
+        alarms.setWindow(AlarmManager.RTC, at, WINDOW_MS, midnightIntent(context, PRECISE))
+        // Battery Saver, including the Adaptive Battery Saver Pixels turn on by themselves for much of
+        // the day, holds ordinary alarms of background apps until the app is opened or the phone
+        // charges. An allow-while-idle alarm still fires, within the hour. Whichever fires first
+        // re-arms both for the next night, replacing the other.
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC, at, midnightIntent(context, SAVER_PROOF))
     }
 
-    private fun midnightIntent(context: Context): PendingIntent = PendingIntent.getBroadcast(
+    private fun midnightIntent(context: Context, requestCode: Int): PendingIntent = PendingIntent.getBroadcast(
         context,
-        0,
+        requestCode,
         Intent(context, WidgetClockReceiver::class.java).setAction(ACTION_MIDNIGHT),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )

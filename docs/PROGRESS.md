@@ -10,8 +10,9 @@
   129 ms to first frame, 155 ms to data; warm 23 ms; Quick Add cold 91 ms.
 - **Phase 2 in progress** (started 18 Dec). Done: P2-02 category management; P2-03–P2-07 and P2-09
   Explore (list, period totals, filters, search, saved views, bulk edit, Recently deleted, CSV export)
-  and "Open the app on"; P2-08 widgets. Left: P2-01 Drive spike (waiting for the owner's Google Cloud
-  setup, steps sent 18 Dec) and the P2-10 gate.
+  and "Open the app on"; P2-08 widgets. Left: P2-01 Drive spike (consent and round trips pass on the
+  phone; the background check past the 1-hour token expiry is waiting for the phone's Adaptive Battery
+  Saver to switch off) and the P2-10 gate.
 
 ## Decisions log
 
@@ -50,6 +51,8 @@
 | 2026-12-18 | T48 | The widget donut is drawn as one white mask per segment, tinted with day/night colours, so the launcher switches light/dark without the app redrawing. Its slices come from the same domain function as Home's donut (`CategoryShares`), so the two always agree. | Claude |
 | 2026-12-18 | T49 | Settings are read at app start on a background thread (the widget's settings watch). Quick Add then usually draws its content in the first frame instead of a blank one: content appears ~150 ms sooner on the emulator, though time-to-initial-display looks ~100 ms "worse" (A/B against c355bd9, traces compared). Quick Add now reports fully drawn when its data is loaded, so the benchmark measures readiness. | Claude |
 | 2026-12-18 | T50 | **Owner decision:** Drive must work for any user (a possible Play Store release later), with one "Connect Google Drive" button in the app. Google Cloud setup is therefore an **External** app moved to **In production** (no 7-day expiry; `drive.file` is non-sensitive, so no verification or user cap), replacing Personal mode (single account, one-time choice) as the primary in PLAN §10.3. Users never see the Cloud console. For a Play release later: register the Play app-signing SHA-1 as another Android client, and add a home page + privacy policy on an owned domain for brand verification (so the consent screen shows "Spendly"). | Owner |
+| 2026-12-18 | T51 | Battery Saver, including the Adaptive Battery Saver a Pixel turns on by itself (the owner's phone: on from 09:14 to 03:12), holds the ordinary alarms and jobs of every background app until the app is opened or the saver switches off. The widget therefore arms a second, allow-while-idle midnight alarm (fires within the hour under Battery Saver) beside the precise 10-minute one; whichever fires first re-arms both. Checked with `dumpsys alarm` on the emulator: precise alarm held "+365 d", the fallback not held. | Claude |
+| 2026-12-18 | T52 | For P4 auto-backups (same finding): scheduled backup work can wait many hours while Battery Saver is on, typically until the phone charges. Plan: periodic WorkManager backup plus a catch-up when the app is opened or an expense is saved and the last backup is overdue (expedited work, which Battery Saver doesn't hold — verify in P4), and Settings shows the last backup time. | Claude |
 | 2026-12-18 | T33 | Performance assertions run alone (`-Pspendly.perf=true` in `verify.sh`); in a parallel suite they measure contention. Long ranges are served by a per-day series (`dateTotals`) or per-category totals; per-day-per-category is for ranges up to a year. | Claude |
 | 2026-12-18 | T34 | Slack compose-lints enforced as errors: public screens take a `modifier`, helpers have one root, view models are default parameters (assisted ones too). | Claude |
 | 2026-12-18 | T22 | Rollup triggers use `INSERT … WHERE NOT EXISTS` + `UPDATE`, never `INSERT OR IGNORE`: an outer `INSERT OR ABORT` (Room's default) overrides a trigger's conflict clause. Triggers/views are versioned (`SchemaExtras.VERSION`) and self-heal on open. | Claude |
@@ -97,13 +100,17 @@
   with the owner as test user for now (7-day approvals; publish before P4 auto-backups, T50).
   18 Dec on the phone (Spendly Dev): consent granted (one tap); foreground round trip ok in 7.0 s
   (folder, upload, list, download, delete); background worker with the app in background got a silent
-  token, round trip ok in 6.5 s. **Pending:** the 25 h background check (earliest 19 Dec ~16:30 PKT),
-  then clean up and uninstall Spendly Dev. Code ready: `:sync:gdrive` with
+  token, round trip ok in 6.5 s. A second background check, 70 min later (past the 1-hour token
+  expiry), was due at 16:43 but is held: the phone's Adaptive Battery Saver (on since 09:14) holds all
+  background jobs (`Force all apps standby: true`; T51, T52). **Pending:** that check's result (expected
+  when the saver switches off, e.g. while charging; the 25 h check follows ~19 Dec 16:30), then clean up
+  and uninstall Spendly Dev. Code ready: `:sync:gdrive` with
   `DriveClient` (Drive REST v3 on OkHttp: folder, multipart upload, paged list, download, delete; 401 →
   `DriveAuthException`; errors carry only status and reason; 9 tests) and `DriveAuthorizer`
   (AuthorizationClient, `drive.file`, consent, silent token, clear token). Dev-only spike screen and
   worker in `app/src/debug` (adb-only via the DUMP permission; folder "Spendly Backups (dev spike)"):
-  connect, round trip with clear-and-retry on 401, background check now / in 25 h, clean up, log file.
+  connect, round trip with clear-and-retry on 401, background check now / in 70 min / in 25 h, clean up,
+  log file.
   Smoke-tested on the emulator up to Google's consent screen. The module is `debugImplementation` until
   P4-02, so release builds don't contain it.
 - [x] P2-02 Category management: tree with usage per period, create/edit (name, icon search, colour, group),
@@ -122,7 +129,7 @@
 - [x] P2-08 Widgets: month donut (2×2 compact total; wider sizes add a legend that folds into "Other"),
   1×1 quick add; `+` opens Quick Add (source Widget), a tap elsewhere opens Home. Redraws ~1 s after
   any expense, category, money-format or month-start change, after midnight/month rollover, reboot, time and time-zone changes; light/dark by the
-  launcher. Checked on the emulator: placement, resize, add, rollover, time zone, dark mode, reboot,
+  launcher. The midnight refresh has a Battery-Saver-proof fallback alarm (T51). Checked on the emulator: placement, resize, add, rollover, time zone, dark mode, reboot,
   and the R8-minified signed release (widget renders, `+` opens Quick Add, redraw after saving).
 - [x] P2-09 CSV export of the filtered list (UTF-8 with BOM, formula-guarded, shared via FileProvider)
 - [ ] P2-10 Phase 2 gate
@@ -131,7 +138,9 @@
 
 - [x] Approve the plan (17 Dec 2026)
 - [x] Pair the phone for wireless debugging (18 Dec; `adb` needs `source scripts/env.sh`, so pairing runs through Claude)
-- [ ] (Before end of Phase 2) Google Cloud setup for Drive (steps + SHA-1s will be provided)
+- [x] Google Cloud setup for Drive (18 Dec: project "Spendly", External, in Testing with the owner as test user)
+- [ ] (Before P4 auto-backups) Publish the Google app to In production: needs a home page and privacy policy
+  (Claude drafts them; the owner picks where they are hosted, T50)
 - [x] Back up the release signing key and its four gradle properties (done by the owner, 18 Dec)
 
 ## Signing fingerprints (not secret; needed for Google Cloud in Phase 2)
