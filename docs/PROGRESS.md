@@ -8,11 +8,9 @@
 - **Phase 1 passed** (18 Dec 2026, tag `phase-1`; gate report: [reports/phase-1.md](reports/phase-1.md)).
   The owner uses the release app on their Pixel 7a with all 4,058 records. On the phone: cold start
   129 ms to first frame, 155 ms to data; warm 23 ms; Quick Add cold 91 ms.
-- **Phase 2 in progress** (started 18 Dec). Done: P2-02 category management; P2-03–P2-07 and P2-09
-  Explore (list, period totals, filters, search, saved views, bulk edit, Recently deleted, CSV export)
-  and "Open the app on"; P2-08 widgets. Left: P2-01 Drive spike (consent and round trips pass on the
-  phone, including a background silent token past the 1-hour expiry; the 24 h+ check runs ~19 Dec
-  16:30) and the P2-10 gate.
+- **Phase 2 passed** (19 Dec 2026, tag `phase-2`; gate report: [reports/phase-2.md](reports/phase-2.md)).
+  The Drive connection held for 25 h with silent tokens; Spendly Dev is off the phone. Compiled phone
+  medians for 0.2.0: cold 112 ms first frame / 134 ms data, warm 28 ms, Quick Add 112 / 130 ms.
 - **Phase 3 in progress** (started 18 Dec, alongside the Phase 2 Drive wait). Done: P3-01 Summary Engine v2, P3-02 chart
   foundation, P3-03–P3-06 (Insights dashboard, category detail, compare, months-by-year table, insight rules),
   P3-07 real-data golden check. P3-08 gate: emulator criteria met ([reports/phase-3.md](reports/phase-3.md));
@@ -127,7 +125,7 @@
 
 ## Phase 2 — Organize & explore
 
-- [ ] P2-01 Drive spike. Owner set up project "Spendly" (External, two Android clients, Drive API,
+- [x] P2-01 Drive spike. Owner set up project "Spendly" (External, two Android clients, Drive API,
   `drive.file`); publishing needs a home page + privacy policy (Branding page), so it runs in **Testing**
   with the owner as test user for now (7-day approvals; publish before P4 auto-backups, T50).
   18 Dec on the phone (Spendly Dev): consent granted (one tap); foreground round trip ok in 7.0 s
@@ -135,8 +133,9 @@
   token, round trip ok in 6.5 s. **Silent token after the 1-hour expiry: ok.** A background check
   scheduled for 70 min later was due at 16:43, held by the phone's Adaptive Battery Saver (`Force all
   apps standby: true`; T51, T52), and ran at 17:27 when Google's adaptive policy relaxed (saver still on,
-  not charging, app not opened): silent token ~2 h after consent, round trip ok in 6.8 s. **Pending:**
-  the plan's 24 h+ check (scheduled for ~19 Dec 16:30), then clean up and uninstall Spendly Dev.
+  not charging, app not opened): silent token ~2 h after consent, round trip ok in 6.8 s. **24 h+
+  check passed** (19 Dec 16:31, 25 h after consent, background job, silent token, round trip ok in
+  6.4 s); test folder deleted and Spendly Dev uninstalled from the phone 19 Dec, `app.spendly` untouched.
   Code ready: `:sync:gdrive` with
   `DriveClient` (Drive REST v3 on OkHttp: folder, multipart upload, paged list, download, delete; 401 →
   `DriveAuthException`; errors carry only status and reason; 9 tests) and `DriveAuthorizer`
@@ -165,11 +164,13 @@
   launcher. The midnight refresh has a Battery-Saver-proof fallback alarm (T51). Checked on the emulator: placement, resize, add, rollover, time zone, dark mode, reboot,
   and the R8-minified signed release (widget renders, `+` opens Quick Add, redraw after saving).
 - [x] P2-09 CSV export of the filtered list (UTF-8 with BOM, formula-guarded, shared via FileProvider)
-- [ ] P2-10 Phase 2 gate ([reports/phase-2.md](reports/phase-2.md)): verify.sh green, benchmarks A/B vs
+- [x] P2-10 Phase 2 gate ([reports/phase-2.md](reports/phase-2.md)): verify.sh green, benchmarks A/B vs
   `phase-1` (no regression; no-compilation start 366 → 348 ms over 20 runs), release E2E on the emulator,
   release 0.2.0 (versionCode 2) installed on the phone after the owner's fresh backup (18 Dec 17:50),
   health check "All good", phone medians as installed: cold 138 ms first frame / 169 ms data, warm 26 ms,
-  Quick Add 152 / 190 ms. **Left:** the 24 h Drive check (P2-01), then tag `phase-2`.
+  Quick Add 152 / 190 ms; compiled (19 Dec, process ended rather than force-stopped so the widget's
+  alarms stay): cold 112 / 134 ms, warm 28 ms, Quick Add 112 / 130 ms. Drive 24 h check passed (P2-01).
+  **Passed 19 Dec, tag `phase-2`.**
 
 ## Phase 3 — Insights
 

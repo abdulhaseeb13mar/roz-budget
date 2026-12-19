@@ -1,8 +1,8 @@
 # Phase 2 gate report: Organize & explore
 
-**Status: all criteria met except the Drive check 24 hours after consent (due 19 Dec 2026).** Spendly
-0.2.0 is on your Pixel 7a: installed as an update after your fresh backup, with every record intact
-("All good: summaries match all records").
+**Status: passed (19 Dec 2026).** Every criterion is met, including the Drive check 25 hours after
+consent. Spendly 0.2.0 is on your Pixel 7a: installed as an update after your fresh backup, with every
+record intact ("All good: summaries match all records").
 
 ## What you get
 
@@ -66,8 +66,9 @@ Screens from the emulator with made-up demo data.
   download, delete): 7.0 s.
 - From a background job, with no screen shown: 6.5 s, and again **two hours after consent** (well past
   Google's 1-hour token expiry): a fresh token arrived silently and the round trip took 6.8 s.
-- Pending: the plan's check 24 hours later (19 Dec), then the test folder is deleted and Spendly Dev
-  removed.
+- **25 hours after consent** (19 Dec, 16:31), again from a background job with no screen: the token
+  still arrived silently and the round trip took 6.4 s. The test folder was then deleted from your Drive
+  and Spendly Dev uninstalled; your Spendly stayed installed.
 
 ## Performance
 
@@ -93,15 +94,18 @@ No regression. Two readings that looked like one, explained:
 - A first run showed the no-compiled-code start 13–23% slower. The emulator host was busy then; 20
   interleaved runs each show Phase 2 5% faster.
 
-**On your Pixel 7a, release 0.2.0 with your data, as installed** (before Android's overnight compile;
-Phase 1's phone figures in brackets):
+**On your Pixel 7a, release 0.2.0 with your data**, as installed (18 Dec) and after Android's overnight
+compile (19 Dec; 8 cold, 6 warm and 6 Quick Add starts). Phase 1's phone figures in brackets:
 
-| Metric | Median | Budget |
-|---|---|---|
-| Cold start → first frame with `+` | **138 ms** (150 as installed, 129 compiled) | ≤ 500 ms |
-| Cold start → Home data shown | **169 ms** (185 as installed, 155 compiled) | ≤ 800 ms |
-| Warm start | **26 ms** (23 compiled) | ≤ 150 ms |
-| Quick Add, cold → first frame / ready | **152 / 190 ms** (91 compiled, blank first frame) | ≤ 600 ms |
+| Metric | As installed | Compiled | Budget |
+|---|---|---|---|
+| Cold start → first frame with `+` | 138 ms (150) | **112 ms** (129) | ≤ 500 ms |
+| Cold start → Home data shown | 169 ms (185) | **134 ms** (155) | ≤ 800 ms |
+| Warm start | 26 ms | **28 ms** (23) | ≤ 150 ms |
+| Quick Add, cold → first frame / ready | 152 / 190 ms | **112 / 130 ms** (91, blank first frame) | ≤ 600 ms |
+
+The compiled runs ended Spendly's process between cold starts instead of force-stopping it: a force-stop
+also cancels the widget's midnight alarms, which stayed in place.
 
 Smoke check on the phone (read-only, nothing added or changed): data health check "All good"; Explore's
 year by month and by week with "per finished month/week"; Categories with usage per category; both
@@ -151,5 +155,5 @@ history first.
 2. You saved a fresh backup from Spendly (Settings › Export backup file). Done.
 3. Release 0.2.0 installed over your Spendly (an update: your data stays), smoke check and start-up
    timing on the phone (above). Done.
-4. Drive check 24 hours after consent; test folder deleted; Spendly Dev removed. Due 19 Dec.
-5. Tag `phase-2`.
+4. Drive check 25 hours after consent passed; test folder deleted; Spendly Dev removed. Done 19 Dec.
+5. Tag `phase-2`. Done.
