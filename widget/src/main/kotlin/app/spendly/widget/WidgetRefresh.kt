@@ -61,10 +61,30 @@ class QuickAddWidgetReceiver : GlanceAppWidgetReceiver() {
  * daily clock refresh.
  */
 object Widgets {
+    /** At most this often, an app start redraws the widgets in case an update was lost (T72, T75). */
+    const val HEAL_INTERVAL_MS = 12 * 60 * 60 * 1000L
+    private const val PREFS = "widget_heal"
+    private const val LAST_HEAL = "last_heal_at"
+
     suspend fun refreshAll(context: Context) {
         MonthWidget().updateAll(context)
         QuickAddWidget().updateAll(context)
     }
+
+    /**
+     * Redraws the widgets if the last healing redraw is older than [HEAL_INTERVAL_MS]. Each redraw keeps
+     * Glance's session worker, and so the process, alive for up to a minute, so not on every app start.
+     * Writes and the midnight alarm still redraw at once. Call off the main thread (reads preferences).
+     */
+    suspend fun healIfDue(context: Context, now: Long = System.currentTimeMillis()) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (!isHealDue(prefs.getLong(LAST_HEAL, 0L), now)) return
+        prefs.edit().putLong(LAST_HEAL, now).apply()
+        refreshAll(context)
+    }
+
+    /** Due when never healed, after [HEAL_INTERVAL_MS], or when the clock went backwards. */
+    fun isHealDue(lastHealAt: Long, now: Long): Boolean = lastHealAt == 0L || now - lastHealAt !in 0 until HEAL_INTERVAL_MS
 }
 
 /**

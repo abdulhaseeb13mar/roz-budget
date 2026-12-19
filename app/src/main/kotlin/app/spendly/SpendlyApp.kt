@@ -58,11 +58,12 @@ class SpendlyApp :
         // content in the first frame instead of a blank one (measured on the emulator, 18 Dec).
         appScope.launch(Dispatchers.Default) { widgetUpdater.get().watchSettings() }
         // Delayed so they stay out of start-up: a Drive backup that Battery Saver held back runs soon
-        // after the app is opened (T52), and any widget whose last update was lost is redrawn (T72).
+        // after the app is opened (T52), and any widget whose last update was lost is redrawn, at most
+        // twice a day (T72, T75).
         appScope.launch(Dispatchers.IO) {
             delay(CATCH_UP_DELAY_MS)
             runCatching { cloudBackups.get().catchUpIfOverdue() }
-            runCatching { Widgets.refreshAll(this@SpendlyApp) }
+            runCatching { Widgets.healIfDue(this@SpendlyApp) }
         }
         // Messages posted while no snackbar can show them (e.g. Quick add just finished) become toasts.
         appScope.launch {

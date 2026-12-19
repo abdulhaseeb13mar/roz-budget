@@ -79,4 +79,13 @@ class WidgetLogicTest {
         assertThat(percent(0.003f)).isEqualTo("<1%")
         assertThat(percent(0f)).isEqualTo("0%")
     }
+
+    @Test fun healingRedrawRunsAtMostTwiceADay() {
+        val h = Widgets.HEAL_INTERVAL_MS
+        assertThat(Widgets.isHealDue(lastHealAt = 0L, now = 5_000L)).isTrue()
+        assertThat(Widgets.isHealDue(lastHealAt = 1_000L, now = 1_000L)).isFalse()
+        assertThat(Widgets.isHealDue(lastHealAt = 1_000L, now = 1_000L + h - 1)).isFalse()
+        assertThat(Widgets.isHealDue(lastHealAt = 1_000L, now = 1_000L + h)).isTrue()
+        assertThat(Widgets.isHealDue(lastHealAt = 1_000L + h, now = 1_000L)).isTrue() // clock moved back
+    }
 }
