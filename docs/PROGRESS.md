@@ -286,7 +286,9 @@ already in Spendly (U5, T36), so P4-08 is install + first Drive backup + test re
 - [x] Approve the plan (17 Dec 2026)
 - [x] Pair the phone for wireless debugging (18 Dec; `adb` needs `source scripts/env.sh`, so pairing runs through Claude)
 - [x] Google Cloud setup for Drive (18 Dec: project "Spendly", External, in Testing with the owner as test user)
-- [ ] (Before P4 auto-backups) Publish the Google app to In production (T50). The home page, privacy policy
+- [x] (Before P4 auto-backups) Publish the Google app to In production (T50). **In production since 19 Dec**
+  (no more 7-day approvals). Left for the owner: brand verification (Verification Centre › submit), which
+  Google asks for because of the name and logo; Drive works while it is reviewed. The home page, privacy policy
   and terms are live at https://rozbudget.download (T73). Done 19 Dec: contact email (receives and
   replies), Cloudflare hardening, Branding page as **Roz Budget** (T74). Domain verified in Google Search
   Console (19 Dec, the owner's Gmail). Left: Audience › Publish app after the Phase 2 Drive check ends,
