@@ -26,7 +26,7 @@ sealed interface DriveAccess {
 /**
  * Drive access through Google Identity's AuthorizationClient (play-services-auth), with only the
  * `drive.file` scope: Spendly sees just the files it created. After one approval, later calls return a
- * token silently, including from background work, which is what the P2-01 spike checks.
+ * token silently, including from background work (proven on the phone 25 hours after consent, P2-01).
  */
 class DriveAuthorizer @Inject constructor(@param:ApplicationContext private val context: Context) {
     private val client get() = Identity.getAuthorizationClient(context)

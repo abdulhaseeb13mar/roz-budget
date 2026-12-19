@@ -243,8 +243,14 @@ already in Spendly (U5, T36), so P4-08 is install + first Drive backup + test re
   out cancels cleanly, import → Replace → "Put back" row → Undo → row gone, export share sheet, a
   notification's launch extra opens the screen (cold and warm). R8 keeps the worker and consent activity
   names. Screenshots: connected (light, dark), off, failing, restore list; Welcome re-recorded.
-- [ ] Drive end to end on the phone with the dev build once the Phase 2 gate removes the spike: connect (one
-  consent tap by the owner), upload, Back up now unchanged, list and restore into the dev app, retention.
+- [x] Drive end to end on the phone (19 Dec, dev build 0.3.0-dev with the Phase 4 code, made-up expenses;
+  the Phase 2 spike code is removed): connect took the owner's one tap (Google's popup names the Android
+  app, "Spendly Dev"); the first backup uploaded right after connecting (3 KB); Back up now with nothing
+  changed → "Already backed up" with no upload; after a change Back up now uploaded and Drive listed both
+  backups with record counts; Merge preview "0 new · 3 already here"; Replace with the older backup →
+  "All 3 records verified"; Undo → "All 4 records verified"; Settings shows "Google Drive · last backup
+  today"; no crashes. Retention is covered by the unit tests. **Left:** the first *scheduled* upload (a
+  fifth expense was added so the ~06:16 run on 20 Dec has something to upload; check its history row).
 - [x] P4-05 Settings completion and data tools: digit grouping, decimals and the health check were already in;
   added Delete all data (T69), the crash log and open-source licences (T70) in About. Tests: crash records
   (newest first, same-millisecond names, 10 kept, handler passes crashes on), licence parsing, delete-screen
