@@ -5,9 +5,9 @@ import org.gradle.kotlin.dsl.dependencies
 /** A screen-family module: Compose + Hilt + the shared core UI stack. */
 class AndroidFeatureConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
-        pluginManager.apply("spendly.android.library")
-        pluginManager.apply("spendly.android.compose")
-        pluginManager.apply("spendly.hilt")
+        pluginManager.apply("rozbudget.android.library")
+        pluginManager.apply("rozbudget.android.compose")
+        pluginManager.apply("rozbudget.hilt")
         dependencies {
             add("implementation", project(":core:model"))
             add("implementation", project(":core:domain"))

@@ -14,8 +14,8 @@ class AndroidComposeConventionPlugin : Plugin<Project> {
         android.buildFeatures.compose = true
 
         extensions.configure(ComposeCompilerGradlePluginExtension::class.java) {
-            // Compiler metrics/reports on demand: ./gradlew assembleRelease -Pspendly.composeReports=true
-            if (providers.gradleProperty("spendly.composeReports").orNull == "true") {
+            // Compiler metrics/reports on demand: ./gradlew assembleRelease -Prozbudget.composeReports=true
+            if (providers.gradleProperty("rozbudget.composeReports").orNull == "true") {
                 val dir = layout.buildDirectory.dir("compose_compiler")
                 metricsDestination.set(dir)
                 reportsDestination.set(dir)

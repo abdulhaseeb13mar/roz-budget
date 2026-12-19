@@ -1,7 +1,7 @@
 # Phase 2 gate report: Organize & explore
 
 **Status: passed (19 Dec 2026).** Every criterion is met, including the Drive check 25 hours after
-consent. Spendly 0.2.0 is on your Pixel 7a: installed as an update after your fresh backup, with every
+consent. Roz Budget 0.2.0 is on your Pixel 7a: installed as an update after your fresh backup, with every
 record intact ("All good: summaries match all records").
 
 ## What you get
@@ -60,7 +60,7 @@ Screens from the emulator with made-up demo data.
 - Earlier on the dev build: bulk delete with Undo, Recently deleted "Restore all", CSV export (BOM,
   quoting, 30 rows), "Open the app on" Add expense.
 
-**On your Pixel 7a, Spendly Dev only (your real app untouched):**
+**On your Pixel 7a, Roz Budget Dev only (your real app untouched):**
 
 - Google consent: one tap ("Allow"). Foreground round trip in your Drive (create folder, upload, list,
   download, delete): 7.0 s.
@@ -68,7 +68,7 @@ Screens from the emulator with made-up demo data.
   Google's 1-hour token expiry): a fresh token arrived silently and the round trip took 6.8 s.
 - **25 hours after consent** (19 Dec, 16:31), again from a background job with no screen: the token
   still arrived silently and the round trip took 6.4 s. The test folder was then deleted from your Drive
-  and Spendly Dev uninstalled; your Spendly stayed installed.
+  and Roz Budget Dev uninstalled; your Roz Budget stayed installed.
 
 ## Performance
 
@@ -104,7 +104,7 @@ compile (19 Dec; 8 cold, 6 warm and 6 Quick Add starts). Phase 1's phone figures
 | Warm start | 26 ms | **28 ms** (23) | ≤ 150 ms |
 | Quick Add, cold → first frame / ready | 152 / 190 ms | **112 / 130 ms** (91, blank first frame) | ≤ 600 ms |
 
-The compiled runs ended Spendly's process between cold starts instead of force-stopping it: a force-stop
+The compiled runs ended Roz Budget's process between cold starts instead of force-stopping it: a force-stop
 also cancels the widget's midnight alarms, which stayed in place.
 
 Smoke check on the phone (read-only, nothing added or changed): data health check "All good"; Explore's
@@ -118,13 +118,13 @@ widgets registered for the widget picker.
   (by up to ~20% for weeks early in a month). It now averages finished periods: "per finished month".
 - Explore's search box didn't take focus, so typing went nowhere. "spent Yesterday" capitalisation and a
   missing thousands separator ("1046 expenses").
-- After importing from Settings, "Open Spendly" went back to Settings instead of Home.
+- After importing from Settings, "Open Roz Budget" went back to Settings instead of Home.
 - Reordering categories: the hint row shifted positions during a drag.
 - The widget didn't move to the new month if the app process stayed alive over midnight, and didn't
   follow a change of currency symbol or month start.
 - **Found on your phone:** Pixel's Adaptive Battery Saver (on from 09:14 today) holds every background
   app's alarms and jobs. The widget's midnight refresh now has a second alarm that Battery Saver lets
-  through, so the 1st of a month never shows last month's donut until you open Spendly.
+  through, so the 1st of a month never shows last month's donut until you open Roz Budget.
 
 ## Privacy
 
@@ -152,8 +152,8 @@ history first.
 ## Gate steps
 
 1. `verify.sh` green, benchmarks re-run against Phase 1 (above). Done.
-2. You saved a fresh backup from Spendly (Settings › Export backup file). Done.
-3. Release 0.2.0 installed over your Spendly (an update: your data stays), smoke check and start-up
+2. You saved a fresh backup from Roz Budget (Settings › Export backup file). Done.
+3. Release 0.2.0 installed over your Roz Budget (an update: your data stays), smoke check and start-up
    timing on the phone (above). Done.
-4. Drive check 25 hours after consent passed; test folder deleted; Spendly Dev removed. Done 19 Dec.
+4. Drive check 25 hours after consent passed; test folder deleted; Roz Budget Dev removed. Done 19 Dec.
 5. Tag `phase-2`. Done.

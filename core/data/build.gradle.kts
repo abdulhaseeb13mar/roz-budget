@@ -1,11 +1,11 @@
 plugins {
-    alias(libs.plugins.spendly.android.library)
-    alias(libs.plugins.spendly.hilt)
+    alias(libs.plugins.rozbudget.android.library)
+    alias(libs.plugins.rozbudget.hilt)
     alias(libs.plugins.kotlin.serialization)
 }
 
 android {
-    namespace = "app.spendly.core.data"
+    namespace = "app.rozbudget.core.data"
 }
 
 dependencies {

@@ -1,4 +1,4 @@
-# Spendly
+# Roz Budget
 
 A fast, private Android expense tracker: two taps to log an expense, complete freedom over date ranges
 and periods, your own categories, and backups you can trust. All data stays on the phone.
@@ -14,7 +14,7 @@ development Mac.
 
 ```bash
 source scripts/env.sh
-./gradlew :app:assembleDebug     # "Spendly Dev" (app.spendly.dev), installs next to the real app
+./gradlew :app:assembleDebug     # "Roz Budget Dev" (app.rozbudget.dev), installs next to the real app
 scripts/verify.sh                # all checks
 ```
 

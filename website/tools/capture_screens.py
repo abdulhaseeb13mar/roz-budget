@@ -26,10 +26,10 @@ SERIAL = os.environ.get("ANDROID_SERIAL", "")
 if not SERIAL.startswith("emulator-"):
     sys.exit(f"Refusing to run on a non-emulator device: {SERIAL!r}")
 
-PKG = sys.argv[1] if len(sys.argv) > 1 else "app.spendly.bench"
+PKG = sys.argv[1] if len(sys.argv) > 1 else "app.rozbudget.bench"
 RAW = sys.argv[2] if len(sys.argv) > 2 else "."
-MAIN = f"{PKG}/app.spendly.MainActivity"
-SEED = f"{PKG}/app.spendly.bench.BenchSeedActivity"
+MAIN = f"{PKG}/app.rozbudget.MainActivity"
+SEED = f"{PKG}/app.rozbudget.bench.BenchSeedActivity"
 FRESH = os.environ.get("FRESH") == "1"
 SET_CLOCK = os.environ.get("SET_CLOCK", "1") == "1"
 BOUNDS = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")

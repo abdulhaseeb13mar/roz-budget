@@ -1,3 +1,3 @@
 plugins {
-    alias(libs.plugins.spendly.jvm.library)
+    alias(libs.plugins.rozbudget.jvm.library)
 }

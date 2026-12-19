@@ -1,9 +1,9 @@
 plugins {
-    alias(libs.plugins.spendly.android.library)
+    alias(libs.plugins.rozbudget.android.library)
 }
 
 android {
-    namespace = "app.spendly.core.testing"
+    namespace = "app.rozbudget.core.testing"
 }
 
 dependencies {

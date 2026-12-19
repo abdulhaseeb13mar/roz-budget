@@ -7,9 +7,9 @@
         android:shortcutLongLabel="@string/shortcut_add_long"
         android:shortcutShortLabel="@string/shortcut_add_short">
         <intent
-            android:action="app.spendly.action.ADD_EXPENSE"
-            android:targetClass="app.spendly.QuickAddActivity"
-            android:targetPackage="app.spendly">
+            android:action="app.rozbudget.action.ADD_EXPENSE"
+            android:targetClass="app.rozbudget.QuickAddActivity"
+            android:targetPackage="app.rozbudget">
             <extra android:name="source" android:value="SHORTCUT" />
         </intent>
     </shortcut>

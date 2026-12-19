@@ -1,10 +1,10 @@
 plugins {
-    alias(libs.plugins.spendly.android.test)
+    alias(libs.plugins.rozbudget.android.test)
     alias(libs.plugins.baselineprofile)
 }
 
 android {
-    namespace = "app.spendly.benchmark"
+    namespace = "app.rozbudget.benchmark"
     targetProjectPath = ":app"
     defaultConfig {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

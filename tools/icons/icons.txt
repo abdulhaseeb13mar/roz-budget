@@ -1,4 +1,4 @@
-# Material Symbols Rounded (Apache 2.0) used by Spendly.
+# Material Symbols Rounded (Apache 2.0) used by Roz Budget.
 # Format: name [fill]   "fill" also generates the filled variant (ic_sym_<name>_fill).
 # Sections starting with "## picker:" are offered in the category icon picker, in this order.
 

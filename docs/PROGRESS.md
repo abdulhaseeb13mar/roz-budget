@@ -1,4 +1,4 @@
-# Spendly — Progress Tracker
+# Roz Budget — Progress Tracker
 
 > Single source of truth for "where are we". Updated after every task.
 > Plan: [docs/PLAN.md](PLAN.md)
@@ -9,7 +9,7 @@
   The owner uses the release app on their Pixel 7a with all 4,058 records. On the phone: cold start
   129 ms to first frame, 155 ms to data; warm 23 ms; Quick Add cold 91 ms.
 - **Phase 2 passed** (19 Dec 2026, tag `phase-2`; gate report: [reports/phase-2.md](reports/phase-2.md)).
-  The Drive connection held for 25 h with silent tokens; Spendly Dev is off the phone. Compiled phone
+  The Drive connection held for 25 h with silent tokens; Roz Budget Dev is off the phone. Compiled phone
   medians for 0.2.0: cold 112 ms first frame / 134 ms data, warm 28 ms, Quick Add 112 / 130 ms.
 - **Phase 3 passed** (19 Dec 2026, tag `phase-3`; gate report: [reports/phase-3.md](reports/phase-3.md)).
   Release 0.3.0 is on the owner's phone; Insights opens in 193 ms there with their full history.
@@ -17,7 +17,7 @@
   server; the phone check waits until the Phase 2 gate frees the dev app). Next: Drive end to end on the
   phone with the dev build (one consent tap by the owner), then P4-08 release 1.0.
 - **Website live** at https://rozbudget.download (19 Dec, T73): home page, user guide, privacy policy and
-  terms for Google's Branding page, under the app's future name Roz Budget. Source in `website/`.
+  terms for Google's Branding page. Source in `website/`.
   `hello@rozbudget.download` receives and replies (T74).
 
 ## Decisions log
@@ -28,7 +28,7 @@
 | 2026-12-17 | U2 | Import Wallet categories as-is (10 groups / 59 categories); tidy in-app | Owner |
 | 2026-12-17 | U3 | Expenses-only UI; 45 income records stored but hidden | Owner |
 | 2026-12-17 | U4 | Budgets deferred to backlog | Owner |
-| 2026-12-18 | U5 | The app never mentions the previous expense app. Import becomes "Import existing Spendly data"; the owner's history is converted into a Spendly backup outside the app; the CSV importer is removed. | Owner |
+| 2026-12-18 | U5 | The app never mentions the previous expense app. Import becomes "Import existing Roz Budget data"; the owner's history is converted into a Roz Budget backup outside the app; the CSV importer is removed. | Owner |
 | 2026-12-18 | T1–T18 | Technical decisions as listed in PLAN.md §3.2 | Claude |
 | 2026-12-18 | T2 (rev.) | Room 3 with the **framework SQLite driver** (Room's default) instead of the bundled driver: no native library to load at cold start, no 16 KB page-size concern, and database tests run under Robolectric. SQL is kept compatible with SQLite 3.18 (API 26): no UPSERT/window functions. | Claude |
 | 2026-12-18 | T19 | `compileSdk` 37.2 (Compose 1.13 requires ≥ 37.1); `targetSdk` stays 37 | Claude |
@@ -39,24 +39,24 @@
 | 2026-12-18 | T25 | With paisa hidden, amounts round half-up (Rs 1,250.50 → 1,251) instead of truncating, so displayed totals never look smaller than the money; a tiny negative never shows "-0". | Claude |
 | 2026-12-18 | T26 | Backup v1: `manifest.json` + canonical `data.json`; its SHA-256 is the content fingerprint (no separate fingerprint field). Strict validation before any write; golden file in tests. | Claude |
 | 2026-12-18 | T27 | Auto Backup carries only `files/snapshot/` (consistent snapshot, ~200 KB for 4k records). Settings travel inside the snapshot, not the DataStore file, so a reinstall always lands on Welcome with "Restore my data". | Claude |
-| 2026-12-18 | T28 | A snapshot Android restored is set aside as `previous-install.spendly` before any write, and an empty ledger is never snapshotted: "Start fresh" can't destroy a backup. | Claude |
+| 2026-12-18 | T28 | A snapshot Android restored is set aside as `previous-install.rozbudget` before any write, and an empty ledger is never snapshotted: "Start fresh" can't destroy a backup. | Claude |
 | 2026-12-18 | T29 | Phase 1 restore = into a ledger without expenses (unused starter categories are replaced). Merge import is Phase 4. | Claude |
-| 2026-12-18 | T30 | Benchmark/profile builds use `app.spendly.bench` (debug-signed); their scripts refuse non-emulator devices, so benchmarking can never replace the real app. | Claude |
-| 2026-12-18 | T31 | Quick Add (`spendly://add`, launcher shortcut) is its own task and finishes on save; messages show as toasts when Home isn't visible. | Claude |
-| 2026-12-18 | T32 | Release signing key: RSA 4096, PKCS12, 100-year validity, `~/.spendly/keys/spendly-release.jks`; passwords only in `~/.gradle/gradle.properties`. | Claude |
-| 2026-12-18 | T36 | Implementing U5: history converted into a `.spendly` file (the format Export writes), not a CSV, because a backup carries categories, icons, colours and tombstones and is checksummed. Converted once with the verified importer, cross-checked by an independent script, then the importer, its parser, catalogue and tests were deleted. Provenance value `WALLET_IMPORT` → `IMPORT` (no data existed yet). Starter categories frozen as a self-contained list with their original fixed IDs. | Claude |
-| 2026-12-18 | T37 | Merge-import pulled forward from Phase 4 (P4-01, merge half): import into an empty Spendly restores whole; otherwise merges per PLAN §10.5. Supersedes T29's "merge is Phase 4". Replace-restore with a safety snapshot stays in Phase 4. | Claude |
-| 2026-12-18 | T35 | Quick Add link scheme per build: `spendly://add` (real), `spendly-dev://add`, `spendly-bench://add`, so builds installed side by side never compete. | Claude |
+| 2026-12-18 | T30 | Benchmark/profile builds use `app.rozbudget.bench` (debug-signed); their scripts refuse non-emulator devices, so benchmarking can never replace the real app. | Claude |
+| 2026-12-18 | T31 | Quick Add (`rozbudget://add`, launcher shortcut) is its own task and finishes on save; messages show as toasts when Home isn't visible. | Claude |
+| 2026-12-18 | T32 | Release signing key: RSA 4096, PKCS12, 100-year validity, `~/.rozbudget/keys/rozbudget-release.jks`; passwords only in `~/.gradle/gradle.properties`. | Claude |
+| 2026-12-18 | T36 | Implementing U5: history converted into a `.rozbudget` file (the format Export writes), not a CSV, because a backup carries categories, icons, colours and tombstones and is checksummed. Converted once with the verified importer, cross-checked by an independent script, then the importer, its parser, catalogue and tests were deleted. Provenance value `WALLET_IMPORT` → `IMPORT` (no data existed yet). Starter categories frozen as a self-contained list with their original fixed IDs. | Claude |
+| 2026-12-18 | T37 | Merge-import pulled forward from Phase 4 (P4-01, merge half): import into an empty Roz Budget restores whole; otherwise merges per PLAN §10.5. Supersedes T29's "merge is Phase 4". Replace-restore with a safety snapshot stays in Phase 4. | Claude |
+| 2026-12-18 | T35 | Quick Add link scheme per build: `rozbudget://add` (real), `rozbudget-dev://add`, `rozbudget-bench://add`, so builds installed side by side never compete. | Claude |
 | 2026-12-18 | T41 | Explore loads the range's expenses once and filters, searches and buckets them in memory on a compute dispatcher (milliseconds for years of history); one code path serves the list, the bars and the CSV, so they always agree. | Claude |
 | 2026-12-18 | T42 | Saved views keep ranges relative ("This month" stays this month; the current day, week, month, quarter or year is saved as its preset; any other period stays that fixed period, e.g. March 2026). They live in DataStore on the device and are not in backups yet (backup format v2, Phase 4). | Claude |
 | 2026-12-18 | T43 | CSV export: one row per expense, oldest first, plain decimal amounts plus a currency column, UTF-8 with BOM so Excel reads it, cells starting with = + - @ prefixed with `'`. | Claude |
 | 2026-12-18 | T44 | "Open the app on Add expense" applies only to a fresh launcher start: Home sits underneath, so Back or Save lands there; rotation, process restore and links keep their own screens. | Claude |
 | 2026-12-18 | T45 | ViewModels that build state off the main thread take an injected `@ComputeDispatcher` (Default in the app, the test dispatcher in tests), so tests leave no stray coroutines behind. | Claude |
 | 2026-12-18 | T46 | Widget day changes use an inexact, non-waking `AlarmManager` alarm at 00:01 (10-minute window) plus a receiver for reboot, time and time-zone changes, enabled only while a month widget exists. Replaces "WorkManager" in PLAN §7.8: nothing wakes the phone, and it fires when the phone is next used, which is when a widget can be seen. | Claude |
-| 2026-12-18 | T47 | WorkManager (pulled in by Glance) initialises on demand: its start-up initializer is removed and `SpendlyApp` provides the configuration, so app start-up does no WorkManager work. The Drive backup worker (P2-01) will reuse this. | Claude |
+| 2026-12-18 | T47 | WorkManager (pulled in by Glance) initialises on demand: its start-up initializer is removed and `RozBudgetApp` provides the configuration, so app start-up does no WorkManager work. The Drive backup worker (P2-01) will reuse this. | Claude |
 | 2026-12-18 | T48 | The widget donut is drawn as one white mask per segment, tinted with day/night colours, so the launcher switches light/dark without the app redrawing. Its slices come from the same domain function as Home's donut (`CategoryShares`), so the two always agree. | Claude |
 | 2026-12-18 | T49 | Settings are read at app start on a background thread (the widget's settings watch). Quick Add then usually draws its content in the first frame instead of a blank one: content appears ~150 ms sooner on the emulator, though time-to-initial-display looks ~100 ms "worse" (A/B against c355bd9, traces compared). Quick Add now reports fully drawn when its data is loaded, so the benchmark measures readiness. | Claude |
-| 2026-12-18 | T50 | **Owner decision:** Drive must work for any user (a possible Play Store release later), with one "Connect Google Drive" button in the app. Google Cloud setup is therefore an **External** app moved to **In production** (no 7-day expiry; `drive.file` is non-sensitive, so no verification or user cap), replacing Personal mode (single account, one-time choice) as the primary in PLAN §10.3. Users never see the Cloud console. For a Play release later: register the Play app-signing SHA-1 as another Android client, and add a home page + privacy policy on an owned domain for brand verification (so the consent screen shows "Spendly"). | Owner |
+| 2026-12-18 | T50 | **Owner decision:** Drive must work for any user (a possible Play Store release later), with one "Connect Google Drive" button in the app. Google Cloud setup is therefore an **External** app moved to **In production** (no 7-day expiry; `drive.file` is non-sensitive, so no verification or user cap), replacing Personal mode (single account, one-time choice) as the primary in PLAN §10.3. Users never see the Cloud console. For a Play release later: register the Play app-signing SHA-1 as another Android client, and add a home page + privacy policy on an owned domain for brand verification (so the consent screen shows "Roz Budget"). | Owner |
 | 2026-12-18 | T51 | Battery Saver, including the Adaptive Battery Saver a Pixel turns on by itself (the owner's phone: on from 09:14 to 03:12), holds the ordinary alarms and jobs of every background app until the app is opened or the saver switches off. The widget therefore arms a second, allow-while-idle midnight alarm (fires within the hour under Battery Saver) beside the precise 10-minute one; whichever fires first re-arms both. Checked with `dumpsys alarm` on the emulator: precise alarm held "+365 d", the fallback not held. | Claude |
 | 2026-12-18 | T52 | For P4 auto-backups (same finding): scheduled backup work can wait many hours while Battery Saver is on, typically until the phone charges. Plan: periodic WorkManager backup plus a catch-up when the app is opened or an expense is saved and the last backup is overdue (expedited work, which Battery Saver doesn't hold — verify in P4), and Settings shows the last backup time. | Claude |
 | 2026-12-18 | T53 | Explore's average for weeks, weekends, months, quarters and years leaves out the unfinished current period when finished ones exist ("Average … per finished month"), like "Lowest" already did: a week 1–2 days in counted as a whole week could understate a weekly average by ~20%. A day average still counts today, matching the per-day figure. | Claude |
@@ -68,23 +68,23 @@
 | 2026-12-18 | T59 | A range before the first record is unknown, not empty: Compare shows "No records" and says so instead of Rs 0 with every category "new", and notes when records start partway through the base range. Comparisons whose base isn't covered are dropped from Overview and the cards. | Claude |
 | 2026-12-18 | T60 | Unfinished periods are never measured against themselves: the trend's 3-period average for a running bucket is the three finished buckets before it, and the months-by-year shading runs from the lowest to the highest finished month, with the running month outlined. Heat cells are capped at 45% tint so the theme's text keeps 4.5:1 in both themes. | Claude |
 | 2026-12-18 | T61 | "Recurring" means one payment a month: a monthly-spaced run counts only if at most one other expense of the same category (and note) falls inside it, so daily groceries or weekly dinners never show as subscriptions. | Claude |
-| 2026-12-18 | T62 | Replace restore keeps the replaced data as a backup file (`files/safety/before-replace.spendly`, written and synced first; outside the Auto Backup folder). If that copy can't be written, nothing changes. Undo puts it back and then discards it; the next Replace overwrites it. The backup's settings come with a Replace, like a restore into an empty Spendly. | Claude |
-| 2026-12-18 | T64 | Drive folder per build: the real app (`app.spendly`) uses "Spendly Backups", every other build "Spendly Backups (dev)", so testing never touches real backups. The folder is looked up by name on every run (no stored id), so a deleted folder is simply made again. | Claude |
-| 2026-12-18 | T65 | Spendly's Drive files carry private `appProperties` (`app=spendly`, the data fingerprint, the record count). Retention deletes only files with that tag and Spendly's name pattern, never the newest, and a pruning error never fails the backup. Scheduled runs skip unchanged data without touching the network; "Back up now" checks the fingerprint is really in Drive and uploads again if not. An empty Spendly is never uploaded (a new phone connecting before it restores can't make an empty backup the newest). | Claude |
-| 2026-12-18 | T66 | Disconnect stops the schedule and forgets the cached token but doesn't revoke Google's grant: revoking needs the account, which Spendly never reads. The dialog links to Google Account › connections for a full removal. Reconnecting uploads afresh. | Claude |
+| 2026-12-18 | T62 | Replace restore keeps the replaced data as a backup file (`files/safety/before-replace.rozbudget`, written and synced first; outside the Auto Backup folder). If that copy can't be written, nothing changes. Undo puts it back and then discards it; the next Replace overwrites it. The backup's settings come with a Replace, like a restore into an empty Roz Budget. | Claude |
+| 2026-12-18 | T64 | Drive folder per build: the real app (`app.rozbudget`) uses "Roz Budget Backups", every other build "Roz Budget Backups (dev)", so testing never touches real backups. The folder is looked up by name on every run (no stored id), so a deleted folder is simply made again. | Claude |
+| 2026-12-18 | T65 | Roz Budget's Drive files carry private `appProperties` (`app=rozbudget`, the data fingerprint, the record count). Retention deletes only files with that tag and Roz Budget's name pattern, never the newest, and a pruning error never fails the backup. Scheduled runs skip unchanged data without touching the network; "Back up now" checks the fingerprint is really in Drive and uploads again if not. An empty Roz Budget is never uploaded (a new phone connecting before it restores can't make an empty backup the newest). | Claude |
+| 2026-12-18 | T66 | Disconnect stops the schedule and forgets the cached token but doesn't revoke Google's grant: revoking needs the account, which Roz Budget never reads. The dialog links to Google Account › connections for a full removal. Reconnecting uploads afresh. | Claude |
 | 2026-12-18 | T67 | Google's consent screen is shown by a translucent activity with no UI of its own, started from the app context; it hands the result to the waiting `connect()`. View models never hold an activity, and backing out simply cancels. | Claude |
 | 2026-12-18 | T68 | Schedule: a periodic check every min(frequency, 1 day), needing a network and battery not low, retrying passing failures (no network, 5xx, 429) with 30-minute exponential backoff up to 5 times; `isDue` decides. A prompt catch-up (expedited, network only) runs when a backup is overdue, checked 5 s after the app starts and after each change (T52). Alerts when failing for over twice the interval or when Google wants consent; notification permission is asked right after connecting. Settings › Backup & restore holds Drive, export, import and "Put back your data from before the last Replace"; Welcome offers "Restore from Google Drive". | Claude |
 | 2026-12-18 | T69 | "Delete all data" asks for a backup first (Back up to Google Drive when connected, or Save a backup file), with "Delete without a backup" behind its own warning. It stops Drive backups, then has Android clear the app's storage (as Settings › Apps › Clear storage does), so nothing is missed: database, settings, snapshot, safety copy, crash log, caches and scheduled work. The app closes and opens next time as a new install. | Claude |
-| 2026-12-18 | T70 | The crash log (T18) is a default uncaught-exception handler installed first in `Application.onCreate`: it writes `files/crashes/crash-<millis>.txt` (time, app version, Android version and device model, stack) and passes the crash on; the newest 10 are kept, shared only from Settings › About. Licences are listed by the AboutLibraries Gradle plugin at build time (`res/raw/aboutlibraries.json`, no runtime library) and shown with Spendly's own screen. | Claude |
+| 2026-12-18 | T70 | The crash log (T18) is a default uncaught-exception handler installed first in `Application.onCreate`: it writes `files/crashes/crash-<millis>.txt` (time, app version, Android version and device model, stack) and passes the crash on; the newest 10 are kept, shared only from Settings › About. Licences are listed by the AboutLibraries Gradle plugin at build time (`res/raw/aboutlibraries.json`, no runtime library) and shown with Roz Budget's own screen. | Claude |
 | 2026-12-18 | T71 | Accessibility is checked by an instrumented walk on the emulator (Compose's Accessibility Test Framework integration), not in Robolectric tests, where the framework checks nothing. JVM tests keep the screenshots, including 200% font. The walk's script refuses phones, since installing it there would replace the dev app. |
-| 2026-12-18 | T72 | Widgets start from still layouts (the empty card; Quick Add's +), not Glance's default spinner, and every Spendly widget is redrawn 5 s after each app start and with the daily clock refresh. A Quick Add widget whose update was lost (the process restarted during an install) stayed on the spinner for good: + did nothing, and the launcher redrew at 60 fps (the emulator used ~10 host cores idle; ~10% after the fix). |
-| 2026-12-19 | T73 | **Website** for the app's future name **Roz Budget** (the owner bought rozbudget.download and will rename the app later): static files in `website/` (no framework or build step; one CSS, one JS, self-hosted fonts, screenshots from the bench build's made-up data), served by Cloudflare Workers static assets on the owner's account (Worker `rozbudget-site` with the apex as a custom domain; `rozbudget-www-redirect` sends www to the apex). Pages: home, `/guide`, `/privacy` (with the Google user data section and Limited Use statement), `/terms`, 404. Strict CSP (no inline styles or scripts), no cookies, analytics or third-party requests. Public contact `hello@rozbudget.download` through Cloudflare Email Routing, set up by the owner. Replaces the drafts in `docs/site/`. | Claude |
+| 2026-12-18 | T72 | Widgets start from still layouts (the empty card; Quick Add's +), not Glance's default spinner, and every Roz Budget widget is redrawn 5 s after each app start and with the daily clock refresh. A Quick Add widget whose update was lost (the process restarted during an install) stayed on the spinner for good: + did nothing, and the launcher redrew at 60 fps (the emulator used ~10 host cores idle; ~10% after the fix). |
+| 2026-12-19 | T73 | **Website** for the app's future name **Roz Budget** (the owner bought rozbudget.download; the app took the name in T76): static files in `website/` (no framework or build step; one CSS, one JS, self-hosted fonts, screenshots from the bench build's made-up data), served by Cloudflare Workers static assets on the owner's account (Worker `rozbudget-site` with the apex as a custom domain; `rozbudget-www-redirect` sends www to the apex). Pages: home, `/guide`, `/privacy` (with the Google user data section and Limited Use statement), `/terms`, 404. Strict CSP (no inline styles or scripts), no cookies, analytics or third-party requests. Public contact `hello@rozbudget.download` through Cloudflare Email Routing, set up by the owner. Replaces the drafts in `docs/site/`. | Claude |
 | 2026-12-19 | T74 | **Domain mail and Google branding**, set up by the owner with Claude's steps: Email Routing forwards `hello@rozbudget.download` to the owner's Gmail; replies leave through Resend's SMTP (Gmail "Send mail as"), because Gmail's own servers can't sign for the domain. DMARC `p=reject` with strict alignment, so any new sender needs this domain's DKIM first. DNSSEC, Always Use HTTPS and TLS 1.2 minimum are on. The Branding page uses Roz Budget and `hello@` as the support email (a Google account without Gmail, a project Owner); the developer contact stays the owner's Gmail. The Cloud project is kept: its display name can change, its ID can't, and users never see it. Details in `website/README.md`. | Owner |
 | 2026-12-19 | T75 | The app-start widget redraw (T72) runs at most every 12 h (`Widgets.healIfDue`). Each Glance `updateAll` keeps its session worker, and so the process, alive for up to a minute; on every start that cost battery for nothing and made `am kill` refuse to end the process, so most phone "cold" timings were warm. Writes and the midnight alarm still redraw at once, and T72's still layouts keep a lost update harmless in between. | Claude |
-| 2026-12-19 | T76 | **Rename to Roz Budget** before release (owner, 19 Dec): the app name, every identifier (code packages, classes, plugin ids, resources, deep links, the Drive folder "Roz Budget Backups", backup files `rozbudget-backup-….rozbudget` with format label `rozbudget-backup`), the docs and the signing-key folder (`~/.rozbudget/keys/`). The application ID becomes `app.rozbudget` (`.dev`, `.bench`), chosen by the owner because Play fixes it for good: the renamed app installs beside the old one, so the owner's data moves by backup and import, Drive is reconnected (a new Android OAuth client per ID, same signing key) and the widgets are added again. `verify.sh` fails on any tracked file that names the working name. Git history keeps it. | Owner |
+| 2026-12-19 | T76 | **Rename to Roz Budget** before release (owner, 19 Dec): the app name, every identifier (code packages, classes, plugin ids, resources, deep links, the Drive folder "Roz Budget Backups", backup files `rozbudget-backup-….rozbudget` with format label `rozbudget-backup`), the docs and the signing-key folder (`~/.rozbudget/keys/`). The application ID becomes `app.rozbudget` (`.dev`, `.bench`), chosen by the owner because Play fixes it for good: the renamed app installs beside the old one, so the owner's data moves by backup and import, Drive is reconnected (a new Android OAuth client per ID, same signing key) and the widgets are added again. `verify.sh` fails on any tracked file that names the working name. Docs and reports, history included, use the new name and IDs; git history keeps the old ones. | Owner |
 | 2026-12-19 | T77 | Backups made before the rename are converted once, outside the app, by a git-ignored script in `realdata/` (format label, file names recorded in import history, data checksum), as T36 did for the previous app's history. The app reads Roz Budget backups only and has no code for the old label. | Owner |
 | 2026-12-18 | T63 | Saved views go in backups as an optional `savedViews` field of `data.json` (the app's own saved-view JSON), written only when views exist, so earlier backups keep their bytes and format v1 stays readable both ways (unknown fields are ignored). Importing adds views or updates them by id and keeps views only this phone has, in every mode; category filters follow where the categories landed. Supersedes T42's "format v2". | Claude |
-| 2026-12-18 | T33 | Performance assertions run alone (`-Pspendly.perf=true` in `verify.sh`); in a parallel suite they measure contention. Long ranges are served by a per-day series (`dateTotals`) or per-category totals; per-day-per-category is for ranges up to a year. | Claude |
+| 2026-12-18 | T33 | Performance assertions run alone (`-Prozbudget.perf=true` in `verify.sh`); in a parallel suite they measure contention. Long ranges are served by a per-day series (`dateTotals`) or per-category totals; per-day-per-category is for ranges up to a year. | Claude |
 | 2026-12-18 | T34 | Slack compose-lints enforced as errors: public screens take a `modifier`, helpers have one root, view models are default parameters (assisted ones too). | Claude |
 | 2026-12-18 | T22 | Rollup triggers use `INSERT … WHERE NOT EXISTS` + `UPDATE`, never `INSERT OR IGNORE`: an outer `INSERT OR ABORT` (Room's default) overrides a trigger's conflict clause. Triggers/views are versioned (`SchemaExtras.VERSION`) and self-heal on open. | Claude |
 | 2026-12-18 | T38 | Category merge rewrites the records' `category_id` (fresh `updated_at`) rather than resolving merges at read time: summaries, filters and backups stay simple, and merges travel through backup merging. | Claude |
@@ -106,42 +106,42 @@
 - [x] P1-08 `core:data`: repositories, `LedgerWriter`, `CategoryWriter`, seeder, Wallet importer with per-record verification and undo
 - [x] P1-05 `core:designsystem` + `core:ui`: Midnight Lime light/dark, WCAG-checked colours, 170 icons, keypad, rows, screenshot goldens
 - [x] P1-09 Onboarding: Welcome (Import / Start fresh / Restore), file picker, preview, verified import, undo
-- [x] P1-10 App shell: Nav3, bottom bar, FAB bottom-right, global snackbar with Undo, splash, Quick Add activity, `spendly://add`, launcher shortcut, StrictMode (debug)
+- [x] P1-10 App shell: Nav3, bottom bar, FAB bottom-right, global snackbar with Undo, splash, Quick Add activity, `rozbudget://add`, launcher shortcut, StrictMode (debug)
 - [x] P1-11 Home: month summary, MTD comparison, category bar, day-grouped list, swipe delete with Undo
 - [x] P1-12 Add/Edit: keypad with `+` sums, smart suggestions by time of day, frequent amounts, picker with search, date/time, keep adding, process-death safe
 - [x] P1-13 Settings v1: theme, currency symbol, decimals, grouping, week start, weekend, month start day, fiscal year, keypad, import, export, health check
 - [x] P1-14 Safety net: backup format v1, Auto Backup snapshot + rules, "Restore my data" on a fresh install, export to share sheet
 - [x] P1-16 Phase gate on the owner's phone: release installed, history imported and verified, start-up measured
-- [x] P1-17 Import existing Spendly data (U5, T36–T37): restore or merge a backup file with preview and per-record verification; history converted; CSV importer removed
+- [x] P1-17 Import existing Roz Budget data (U5, T36–T37): restore or merge a backup file with preview and per-record verification; history converted; CSV importer removed
 - [x] P1-15 Performance: `:benchmark` (cold/warm/Quick Add start, add-flow frames), Baseline + Startup profiles, `reportFullyDrawn`, 50k-row query test. Emulator medians: cold TTID 324 ms, TTFD 428 ms, warm 122 ms, Quick Add 277 ms.
 - [x] P1-03 leftovers: Spotless/ktlint, Kover, `scripts/verify.sh`; README, CLAUDE.md, DATA_MODEL.md
-- [x] P1-04 Identity: dev/release/bench variants, adaptive + monochrome icon from `spendly.svg` (dev build has an amber dot), splash, release keystore
+- [x] P1-04 Identity: dev/release/bench variants, adaptive + monochrome icon from `rozbudget.svg` (dev build has an amber dot), splash, release keystore
 
 ### Verified on the emulator (API 37, dev and release builds)
 
 - Wallet import of the real export: preview 4,058 records / total matching the CSV / 45 income hidden; "All 4,058 records verified".
-- Add (FAB → amount → suggestion → Save), Undo, edit, delete with Undo, Quick Add via `spendly://add` (194 ms warm).
+- Add (FAB → amount → suggestion → Save), Undo, edit, delete with Undo, Quick Add via `rozbudget://add` (194 ms warm).
 - `bmgr` Auto Backup round trip: backup (≈197 KB, snapshot only) → uninstall → reinstall → "Welcome back… 4,058 records" → restore → totals identical.
 - Release (R8) cold start 142–189 ms before baseline profiles; export opens the share sheet with Drive.
 
 ## Phase 2 — Organize & explore
 
-- [x] P2-01 Drive spike. Owner set up project "Spendly" (External, two Android clients, Drive API,
+- [x] P2-01 Drive spike. Owner set up project "Roz Budget" (External, two Android clients, Drive API,
   `drive.file`); publishing needs a home page + privacy policy (Branding page), so it runs in **Testing**
   with the owner as test user for now (7-day approvals; publish before P4 auto-backups, T50).
-  18 Dec on the phone (Spendly Dev): consent granted (one tap); foreground round trip ok in 7.0 s
+  18 Dec on the phone (Roz Budget Dev): consent granted (one tap); foreground round trip ok in 7.0 s
   (folder, upload, list, download, delete); background worker with the app in background got a silent
   token, round trip ok in 6.5 s. **Silent token after the 1-hour expiry: ok.** A background check
   scheduled for 70 min later was due at 16:43, held by the phone's Adaptive Battery Saver (`Force all
   apps standby: true`; T51, T52), and ran at 17:27 when Google's adaptive policy relaxed (saver still on,
   not charging, app not opened): silent token ~2 h after consent, round trip ok in 6.8 s. **24 h+
   check passed** (19 Dec 16:31, 25 h after consent, background job, silent token, round trip ok in
-  6.4 s); test folder deleted and Spendly Dev uninstalled from the phone 19 Dec, `app.spendly` untouched.
+  6.4 s); test folder deleted and Roz Budget Dev uninstalled from the phone 19 Dec, `app.rozbudget` untouched.
   Code ready: `:sync:gdrive` with
   `DriveClient` (Drive REST v3 on OkHttp: folder, multipart upload, paged list, download, delete; 401 →
   `DriveAuthException`; errors carry only status and reason; 9 tests) and `DriveAuthorizer`
   (AuthorizationClient, `drive.file`, consent, silent token, clear token). Dev-only spike screen and
-  worker in `app/src/debug` (adb-only via the DUMP permission; folder "Spendly Backups (dev spike)"):
+  worker in `app/src/debug` (adb-only via the DUMP permission; folder "Roz Budget Backups (dev spike)"):
   connect, round trip with clear-and-retry on 401, background check now / in 70 min / in 25 h, clean up,
   log file.
   Smoke-tested on the emulator up to Google's consent screen. The module is `debugImplementation` until
@@ -213,13 +213,13 @@
   profile regenerated with an Insights journey. Phone (19 Dec): release 0.3.0 (built from `7cb7bb9`, as
   later commits carry Phase 4 code) installed as an update after the owner's fresh backup, first install
   date unchanged; health check "All good"; Insights open 193 ms median (161–224, 5 cold opens, the app's
-  `SpendlyPerf` log); Months by year, Compare and a category page open; no crash or ANR. **Passed, tag
+  `RozBudgetPerf` log); Months by year, Compare and a category page open; no crash or ANR. **Passed, tag
   `phase-3`.**
 
 ## Phase 4 — Backup, restore & release
 
 Started 18 Dec (owner: "can you start phase 4"), alongside the Phase 2/3 phone steps. The owner's history is
-already in Spendly (U5, T36), so P4-08 is install + first Drive backup + test restore, not a data import.
+already in Roz Budget (U5, T36), so P4-08 is install + first Drive backup + test restore, not a data import.
 
 - [x] P4-01 Replace restore (T62): with existing data the import preview offers Merge (recommended, default) or
   Replace, confirmed in a dialog; a safety copy of the current data is written and synced before one write
@@ -248,7 +248,7 @@ already in Spendly (U5, T36), so P4-08 is install + first Drive backup + test re
   names. Screenshots: connected (light, dark), off, failing, restore list; Welcome re-recorded.
 - [x] Drive end to end on the phone (19 Dec, dev build 0.3.0-dev with the Phase 4 code, made-up expenses;
   the Phase 2 spike code is removed): connect took the owner's one tap (Google's popup names the Android
-  app, "Spendly Dev"); the first backup uploaded right after connecting (3 KB); Back up now with nothing
+  app, "Roz Budget Dev"); the first backup uploaded right after connecting (3 KB); Back up now with nothing
   changed → "Already backed up" with no upload; after a change Back up now uploaded and Drive listed both
   backups with record counts; Merge preview "0 new · 3 already here"; Replace with the older backup →
   "All 3 records verified"; Undo → "All 4 records verified"; Settings shows "Google Drive · last backup
@@ -284,7 +284,7 @@ already in Spendly (U5, T36), so P4-08 is install + first Drive backup + test re
   done in P4-07). 19 Dec: 1.0.0 (versionCode 4) smoke-tested as a release build on the emulator, then
   installed on the phone as an update after the owner's 18:00 backup (first install date unchanged,
   widget alarms kept); health check "All good"; widgets idle; Drive connected by the owner (one tap;
-  Google's sheet names the installed app, "Spendly", even with Roz Budget branding published) and the
+  Google's sheet names the installed app, "Roz Budget", even with Roz Budget branding published) and the
   first backup of the real data uploaded at once; notifications allowed. **Left (20 Dec):** the dev
   app's first scheduled upload, compiled start-up timing of 1.0 on the phone, restore of the real Drive
   backup into the dev app (then disconnect and uninstall it).
@@ -299,23 +299,24 @@ already in Spendly (U5, T36), so P4-08 is install + first Drive backup + test re
 
 - [x] Approve the plan (17 Dec 2026)
 - [x] Pair the phone for wireless debugging (18 Dec; `adb` needs `source scripts/env.sh`, so pairing runs through Claude)
-- [x] Google Cloud setup for Drive (18 Dec: project "Spendly", External, in Testing with the owner as test user)
+- [x] Google Cloud setup for Drive (18 Dec: project "Roz Budget", External, in Testing with the owner as test user)
 - [x] (Before P4 auto-backups) Publish the Google app to In production (T50). **In production since 19 Dec**
   (no more 7-day approvals). Branding verified and published the same day (Verification Centre). The home page, privacy policy
   and terms are live at https://rozbudget.download (T73). Done 19 Dec: contact email (receives and
   replies), Cloudflare hardening, Branding page as **Roz Budget** (T74). Domain verified in Google Search
   Console (19 Dec, the owner's Gmail). Left: Audience › Publish app after the Phase 2 Drive check ends,
   then brand verification if Google asks (`website/README.md`).
-- [ ] Rename the app to Roz Budget (owner, later). The privacy policy already names the Drive folder
-  "Roz Budget Backups", so `DriveModule.kt` changes with the rename; checklist in `website/README.md`.
+- [ ] Rename to Roz Budget (T76; code side in P4-10): in Google Cloud, Android OAuth clients for
+  `app.rozbudget` (release SHA-1) and `app.rozbudget.dev` (debug SHA-1) and the project's display name; then,
+  with Claude, the move of the data to the renamed app on the phone.
 - [x] Back up the release signing key and its four gradle properties (done by the owner, 18 Dec)
 
 ## Signing fingerprints (not secret; needed for Google Cloud in Phase 2)
 
 | Build | Package | SHA-1 |
 |---|---|---|
-| Release | `app.spendly` | `C3:14:03:E6:EB:A2:5C:DC:2C:9C:36:3E:0B:F5:CF:33:9C:9E:62:8A` |
-| Dev (debug key) | `app.spendly.dev` | `F4:C1:75:F9:65:29:C7:9E:6A:7E:67:55:13:4C:9F:A5:C2:2B:FC:A1` |
+| Release | `app.rozbudget` | `C3:14:03:E6:EB:A2:5C:DC:2C:9C:36:3E:0B:F5:CF:33:9C:9E:62:8A` |
+| Dev (debug key) | `app.rozbudget.dev` | `F4:C1:75:F9:65:29:C7:9E:6A:7E:67:55:13:4C:9F:A5:C2:2B:FC:A1` |
 
 ## Notes for future sessions
 

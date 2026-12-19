@@ -59,7 +59,7 @@ readout of the selected point. Light and dark themes; chart colours are checked 
 - **Insights screens**: 10 presenter tests (every highlight's wording, labels, edge cases), 6 view-model
   tests against fake repositories (shared period, options, compare bases, the months table), 8 screenshot
   tests.
-- **Your real history (P3-07), on this Mac only** (git-ignored, never committed): your Spendly backup is
+- **Your real history (P3-07), on this Mac only** (git-ignored, never committed): your Roz Budget backup is
   restored into a fresh database the way the app does it, and the engine's figures are compared with ones
   computed separately, straight from your original export by a small Python script: every month's total
   and count, every year, every category per year, the months × years table, December's overview
@@ -101,7 +101,7 @@ backup; read-only, nothing added or changed):
 | Insights open: tap → cards drawn, first open after a cold start (median of 5) | **193 ms** (161–224) | ≤ 300 ms |
 
 Smoke check: data health check "All good: summaries match all records"; Insights, Months by year, Compare
-and a category's page all open; no crash or freeze recorded. The timing uses the app's own `SpendlyPerf`
+and a category's page all open; no crash or freeze recorded. The timing uses the app's own `RozBudgetPerf`
 log of the same trace section the benchmark reads.
 
 No regression: Insights adds nothing to start-up (it loads only when opened). Differences of a few percent
@@ -140,13 +140,13 @@ and `verify.sh`'s privacy scan passes.
 
 - Highlight thresholds are fixed (for example +30% against the six-month average); they are not settings.
 - The shared period starts at This month each time the app starts.
-- Budgets are not part of Spendly (planning decision).
+- Budgets are not part of Roz Budget (planning decision).
 
 ## Gate steps
 
 1. `verify.sh` green; Insights benchmark within budget; start-up compared with Phase 2 (above). Done.
 2. Phase 2 gate closes (Drive check, 19 Dec) and is tagged. Done.
-3. You save a fresh backup from Spendly (Settings › Export backup file). Done.
-4. Release 0.3.0 installed over your Spendly (an update: your data stays); smoke check and Insights timing
+3. You save a fresh backup from Roz Budget (Settings › Export backup file). Done.
+4. Release 0.3.0 installed over your Roz Budget (an update: your data stays); smoke check and Insights timing
    on the phone, read-only (above). Done.
 5. Tag `phase-3`. Done.

@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <application
-        android:name=".SpendlyApp"
+        android:name=".RozBudgetApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -11,7 +11,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Spendly">
+        android:theme="@style/Theme.RozBudget">
 
         <!-- Lets macrobenchmark and baseline-profile tools measure release builds; no data access. -->
         <profileable
@@ -19,7 +19,7 @@
             tools:targetApi="29" />
 
         <!-- WorkManager (used by the widgets' Glance sessions) starts on first use, not at app start:
-             SpendlyApp provides its configuration. -->
+             RozBudgetApp provides its configuration. -->
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"
@@ -35,7 +35,7 @@
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
-            android:theme="@style/Theme.Spendly.Starting"
+            android:theme="@style/Theme.RozBudget.Starting"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -55,14 +55,14 @@
             android:taskAffinity=""
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
-                <action android:name="app.spendly.action.ADD_EXPENSE" />
+                <action android:name="app.rozbudget.action.ADD_EXPENSE" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <!-- spendly://add in the real app; spendly-dev:// and spendly-bench:// in the side builds, so they never compete. -->
+                <!-- rozbudget://add in the real app; rozbudget-dev:// and rozbudget-bench:// in the side builds, so they never compete. -->
                 <data android:scheme="${quickAddScheme}" android:host="add" />
             </intent-filter>
         </activity>

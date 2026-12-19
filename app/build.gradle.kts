@@ -1,7 +1,7 @@
 plugins {
-    alias(libs.plugins.spendly.android.application)
-    alias(libs.plugins.spendly.android.compose)
-    alias(libs.plugins.spendly.hilt)
+    alias(libs.plugins.rozbudget.android.application)
+    alias(libs.plugins.rozbudget.android.compose)
+    alias(libs.plugins.rozbudget.hilt)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.baselineprofile)
     alias(libs.plugins.aboutlibraries)
@@ -9,12 +9,12 @@ plugins {
 
 // Release signing comes from ~/.gradle/gradle.properties (never the repo). Without it, release
 // builds are unsigned, which is fine for CI and tests.
-val releaseStoreFile: String? = providers.gradleProperty("spendly.release.storeFile").orNull
+val releaseStoreFile: String? = providers.gradleProperty("rozbudget.release.storeFile").orNull
 
 android {
-    namespace = "app.spendly"
+    namespace = "app.rozbudget"
     defaultConfig {
-        applicationId = "app.spendly"
+        applicationId = "app.rozbudget"
         versionCode = 4
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -27,9 +27,9 @@ android {
         if (releaseStoreFile != null) {
             create("release") {
                 storeFile = file(releaseStoreFile)
-                storePassword = providers.gradleProperty("spendly.release.storePassword").get()
-                keyAlias = providers.gradleProperty("spendly.release.keyAlias").get()
-                keyPassword = providers.gradleProperty("spendly.release.keyPassword").get()
+                storePassword = providers.gradleProperty("rozbudget.release.storePassword").get()
+                keyAlias = providers.gradleProperty("rozbudget.release.keyAlias").get()
+                keyPassword = providers.gradleProperty("rozbudget.release.keyPassword").get()
             }
         }
     }
@@ -37,15 +37,15 @@ android {
         debug {
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
-            resValue("string", "app_name", "Spendly Dev")
-            manifestPlaceholders["quickAddScheme"] = "spendly-dev"
+            resValue("string", "app_name", "Roz Budget Dev")
+            manifestPlaceholders["quickAddScheme"] = "rozbudget-dev"
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            resValue("string", "app_name", "Spendly")
-            manifestPlaceholders["quickAddScheme"] = "spendly"
+            resValue("string", "app_name", "Roz Budget")
+            manifestPlaceholders["quickAddScheme"] = "rozbudget"
             signingConfig = signingConfigs.findByName("release")
         }
         // Used by :benchmark. Declared here (the baselineprofile plugin would otherwise create them
@@ -55,8 +55,8 @@ android {
             applicationIdSuffix = ".bench"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
-            resValue("string", "app_name", "Spendly Bench")
-            manifestPlaceholders["quickAddScheme"] = "spendly-bench"
+            resValue("string", "app_name", "Roz Budget Bench")
+            manifestPlaceholders["quickAddScheme"] = "rozbudget-bench"
         }
         create("nonMinifiedRelease") {
             initWith(getByName("release"))
@@ -65,8 +65,8 @@ android {
             isShrinkResources = false
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
-            resValue("string", "app_name", "Spendly Bench")
-            manifestPlaceholders["quickAddScheme"] = "spendly-bench"
+            resValue("string", "app_name", "Roz Budget Bench")
+            manifestPlaceholders["quickAddScheme"] = "rozbudget-bench"
         }
     }
 }

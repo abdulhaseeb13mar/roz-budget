@@ -155,11 +155,11 @@ spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
 aboutlibraries = { id = "com.mikepenz.aboutlibraries.plugin.android", version.ref = "aboutlibraries" }
 
 # Convention plugins (build-logic)
-spendly-android-application = { id = "spendly.android.application" }
-spendly-android-library = { id = "spendly.android.library" }
-spendly-android-compose = { id = "spendly.android.compose" }
-spendly-android-feature = { id = "spendly.android.feature" }
-spendly-hilt = { id = "spendly.hilt" }
-spendly-room = { id = "spendly.android.room" }
-spendly-android-test = { id = "spendly.android.test" }
-spendly-jvm-library = { id = "spendly.jvm.library" }
+rozbudget-android-application = { id = "rozbudget.android.application" }
+rozbudget-android-library = { id = "rozbudget.android.library" }
+rozbudget-android-compose = { id = "rozbudget.android.compose" }
+rozbudget-android-feature = { id = "rozbudget.android.feature" }
+rozbudget-hilt = { id = "rozbudget.hilt" }
+rozbudget-room = { id = "rozbudget.android.room" }
+rozbudget-android-test = { id = "rozbudget.android.test" }
+rozbudget-jvm-library = { id = "rozbudget.jvm.library" }

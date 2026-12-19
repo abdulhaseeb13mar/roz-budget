@@ -1,11 +1,11 @@
 plugins {
-    alias(libs.plugins.spendly.android.library)
-    alias(libs.plugins.spendly.room)
-    alias(libs.plugins.spendly.hilt)
+    alias(libs.plugins.rozbudget.android.library)
+    alias(libs.plugins.rozbudget.room)
+    alias(libs.plugins.rozbudget.hilt)
 }
 
 android {
-    namespace = "app.spendly.core.database"
+    namespace = "app.rozbudget.core.database"
 }
 
 dependencies {
@@ -14,8 +14,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
 }
 
-// SummaryPerformanceTest runs only when asked (-Pspendly.perf=true), alone, so other suites don't skew timings.
-val perfRun = providers.gradleProperty("spendly.perf").orElse("false")
+// SummaryPerformanceTest runs only when asked (-Prozbudget.perf=true), alone, so other suites don't skew timings.
+val perfRun = providers.gradleProperty("rozbudget.perf").orElse("false")
 tasks.withType<Test>().configureEach {
-    systemProperty("spendly.perf", perfRun.get())
+    systemProperty("rozbudget.perf", perfRun.get())
 }

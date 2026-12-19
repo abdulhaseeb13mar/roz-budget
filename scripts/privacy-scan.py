@@ -16,7 +16,7 @@ import subprocess
 import sys
 from decimal import Decimal, InvalidOperation
 
-BINARY = (".png", ".jpg", ".jpeg", ".webp", ".jar", ".ttf", ".otf", ".spendly", ".keystore", ".jks")
+BINARY = (".png", ".jpg", ".jpeg", ".webp", ".jar", ".ttf", ".otf", ".rozbudget", ".keystore", ".jks")
 
 
 def totals(path):

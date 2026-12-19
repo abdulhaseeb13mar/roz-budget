@@ -1,13 +1,13 @@
-# Spendly user guide
+# Roz Budget user guide
 
-Spendly records what you spend and shows where the money goes. Everything is kept on your phone. If you
+Roz Budget records what you spend and shows where the money goes. Everything is kept on your phone. If you
 turn on Google Drive backups, a copy also goes to a folder in your own Drive.
 
 ## Adding an expense
 
 - Tap **+** at the bottom right of Home, Explore or Insights.
 - Without opening the app, you can also:
-  - long-press Spendly's icon and choose **Add expense**;
+  - long-press Roz Budget's icon and choose **Add expense**;
   - use the **Add expense** widget;
   - tap **+** on the **This month** widget.
 - Type the amount on the keypad. To add several amounts together, use **+** on the keypad: `450 + 120`
@@ -63,7 +63,7 @@ Explore answers "how much did I spend on…" for any dates and categories.
 
 ## Widgets
 
-Long-press your home screen, choose **Widgets**, then **Spendly**:
+Long-press your home screen, choose **Widgets**, then **Roz Budget**:
 
 - **This month** shows this month's spending by category, with a **+** button. Make it wider to see a
   legend.
@@ -71,20 +71,20 @@ Long-press your home screen, choose **Widgets**, then **Spendly**:
 
 ## Backups
 
-Spendly has three kinds of backup. Use Google Drive for automatic backups; the other two are extra safety.
+Roz Budget has three kinds of backup. Use Google Drive for automatic backups; the other two are extra safety.
 
 ### Google Drive (automatic)
 
 1. Open **Settings › Backup & restore** and tap **Connect Google Drive**.
-2. Approve access in Google's window. Spendly can see only the files it creates, in a folder called
-   **Spendly Backups** in your Drive.
-3. Allow notifications when asked, so Spendly can tell you if backups stop working.
+2. Approve access in Google's window. Roz Budget can see only the files it creates, in a folder called
+   **Roz Budget Backups** in your Drive.
+3. Allow notifications when asked, so Roz Budget can tell you if backups stop working.
 
 Backups then run by themselves: twice a day by default. You can change this under **Automatic backups**,
 from 3 times a day down to once a year.
 
 - A backup runs only when there is something new and the phone is online with enough battery. If the
-  phone missed a backup, it runs soon after you next open Spendly.
+  phone missed a backup, it runs soon after you next open Roz Budget.
 - **Back up now** makes one straight away.
 - The screen shows the last backup, the next one, and recent attempts. If backups fail for twice the
   chosen interval, you get a notification. If Google asks you to approve access again, you also get a
@@ -94,17 +94,17 @@ from 3 times a day down to once a year.
   - then one a week for 3 months;
   - then one a month for 2 years;
   - then one a year.
-- **Disconnect** stops backups on this phone. Your backups stay in Drive. To remove Spendly's access to
+- **Disconnect** stops backups on this phone. Your backups stay in Drive. To remove Roz Budget's access to
   your Google account completely, use the **Open Google Account** link in the same dialog.
 
 ### Android's backup (automatic, safety net)
 
-Android also keeps a copy of your Spendly data with your Google account. When you install Spendly on a
+Android also keeps a copy of your Roz Budget data with your Google account. When you install Roz Budget on a
 new phone signed in to the same account, the Welcome screen offers **Restore my data**.
 
 ### Backup files (by hand)
 
-**Export backup file** creates a `.spendly` file. Save it anywhere through the share sheet: email,
+**Export backup file** creates a `.rozbudget` file. Save it anywhere through the share sheet: email,
 Drive, a messaging app, or the phone's storage.
 
 ## Restoring and importing
@@ -113,15 +113,15 @@ Choose one of these:
 
 - **Restore from Google Drive** (in Backup & restore, or on the Welcome screen of a new phone) lists your
   Drive backups, newest first.
-- **Import a backup file** opens a `.spendly` file.
+- **Import a backup file** opens a `.rozbudget` file.
 
 Before anything changes, you see what the backup holds. Then:
 
-- **Into an empty Spendly**, the backup is restored as it is.
-- **Into a Spendly that already has data**, choose one:
+- **Into an empty Roz Budget**, the backup is restored as it is.
+- **Into a Roz Budget that already has data**, choose one:
   - **Merge (recommended)** adds what is new. When a record differs, the newer edit wins. Importing the
     same file twice changes nothing.
-  - **Replace** puts the backup in place of your data. Spendly keeps a copy of your data first. **Undo**
+  - **Replace** puts the backup in place of your data. Roz Budget keeps a copy of your data first. **Undo**
     on the result screen puts it back. So does **Put back your data from before the last Replace** in
     Backup & restore, until the next Replace.
 
@@ -131,10 +131,10 @@ Every import checks each record afterwards and tells you if anything didn't matc
 
 1. On the old phone, open Backup & restore and tap **Back up now**. If Drive isn't connected, use
    **Export backup file** instead.
-2. On the new phone, install Spendly. The Welcome screen offers:
+2. On the new phone, install Roz Budget. The Welcome screen offers:
    - **Restore my data** (from Android's backup), if it found one;
    - **Restore from Google Drive**: connect, then pick the newest backup;
-   - **Import existing Spendly data**: open the file you exported.
+   - **Import existing Roz Budget data**: open the file you exported.
 
 ## Settings
 
@@ -148,13 +148,13 @@ Every import checks each record afterwards and tells you if anything didn't matc
 | Month starts on day | For a monthly cycle that follows payday instead of the calendar |
 | Year starts in | For a financial year instead of January–December |
 | Data health check | Checks that every total matches your records, and rebuilds them if not |
-| Delete all data | Removes everything from this phone after you keep a backup; Spendly then opens as if just installed |
-| Open-source licences | The libraries Spendly is built with |
-| Crash log | If Spendly ever crashes, the details stay on this phone. Share them only if you want to report a problem. |
+| Delete all data | Removes everything from this phone after you keep a backup; Roz Budget then opens as if just installed |
+| Open-source licences | The libraries Roz Budget is built with |
+| Crash log | If Roz Budget ever crashes, the details stay on this phone. Share them only if you want to report a problem. |
 
 ## Privacy
 
-- Spendly has no ads, no analytics and no account of its own.
+- Roz Budget has no ads, no analytics and no account of its own.
 - It connects to the internet only for Google Drive backups, and only after you connect Drive.
 - Your data leaves the phone only:
   - to your own Google Drive;

@@ -1,4 +1,4 @@
-# Spendly — Development Plan
+# Roz Budget — Development Plan
 
 **Version** 1.0 · 18 Dec 2026 · **Status:** awaiting your approval
 **Product owner:** you · **Lead engineer & tester:** Claude
@@ -7,7 +7,7 @@
 
 ## 0. Executive summary
 
-Spendly is a native Android expense tracker built around two promises:
+Roz Budget is a native Android expense tracker built around two promises:
 
 1. **Capture in seconds.** Open → tap `+` (bottom-right) → type the amount → tap a suggested category → Save. A typical entry is 4 taps plus the digits.
 2. **See your spending any way you want.** Any date range, totals by day / week / weekend / month / quarter / year, your own categories, and real insights.
@@ -79,8 +79,8 @@ Spending by year (expenses only): 2022 Rs 0.58 M (Mar–Dec) · 2023 Rs 1.42 M �
 
 | # | Topic | Decision |
 |---|---|---|
-| U1 | Backups | **Google Drive** (automatic, visible "Spendly Backups" folder). Also included: Android Auto Backup safety net, manual "export backup file" (share sheet), and import from file. No phone-folder auto-backups. |
-| U2 | Categories | Import Wallet's 10 groups and 59 categories **as-is**; tidy up inside Spendly afterwards. Each record keeps its original Wallet category name. |
+| U1 | Backups | **Google Drive** (automatic, visible "Roz Budget Backups" folder). Also included: Android Auto Backup safety net, manual "export backup file" (share sheet), and import from file. No phone-folder auto-backups. |
+| U2 | Categories | Import Wallet's 10 groups and 59 categories **as-is**; tidy up inside Roz Budget afterwards. Each record keeps its original Wallet category name. |
 | U3 | Income | **Expenses-only UI.** The 45 income records are stored but excluded from every view. |
 | U4 | Budgets | **Not in this plan** (backlog). |
 | — | From your brief | Backup frequency 3×/day … 1×/year, default 2×/day. `+` at bottom-right. Light/dark themes. Midnight Lime palette. Widget = month pie + `+`. Summaries maintained from day 1. AI as a separate later phase. |
@@ -102,7 +102,7 @@ Spending by year (expenses only): 2022 Rs 0.58 M (Mar–Dec) · 2023 Rs 1.42 M �
 | T11 | **Jetpack Glance 1.2** for the widget | Compose-style API on top of RemoteViews | Hand-written RemoteViews |
 | T12 | **DataStore (Preferences)** for settings | Async, transactional, tiny | SharedPreferences |
 | T13 | **Backups:** versioned JSON-in-ZIP. Google Drive with `drive.file` scope via Google Identity `AuthorizationClient` + Drive REST v3 on OkHttp. Auto Backup carries a consistent snapshot file, not the live database. | Small, inspectable, forward-compatible. No heavy Google client libraries. Snapshot avoids WAL inconsistency. | Raw DB file copies · `drive.appdata` (hidden from you) |
-| T14 | **Two app identities:** `app.spendly.dev` ("Spendly Dev") and `app.spendly` ("Spendly"), installed side by side | I test on your phone without ever touching your real data | One identity |
+| T14 | **Two app identities:** `app.rozbudget.dev` ("Roz Budget Dev") and `app.rozbudget` ("Roz Budget"), installed side by side | I test on your phone without ever touching your real data | One identity |
 | T15 | **Multi-module Gradle** (~20 modules, convention plugins) | Enforced layering, faster incremental builds, isolated features (AI = new module) | Single module |
 | T16 | **minSdk 26** (Android 8), **target/compile 37** (Android 17) | Covers essentially all active phones; java.time built in | — |
 | T17 | **Quality tooling:** Spotless + ktlint (+ Compose rules), Android Lint (+ Slack Compose checks), Kover coverage | Consistent style; catches Compose pitfalls | Detekt (its Kotlin-2 release is still alpha) |
@@ -157,7 +157,7 @@ Versions live in `gradle/libs.versions.toml`. I upgrade deliberately, never mid-
 | Module | Type | Contents |
 |---|---|---|
 | `build-logic/convention` | Gradle | Convention plugins: android-application, android-library, compose, hilt, room, jvm-library, testing |
-| `app` | Android app | `SpendlyApp`, `MainActivity`, `QuickAddActivity`, Nav3 graph, deep links, shortcuts, DI root |
+| `app` | Android app | `RozBudgetApp`, `MainActivity`, `QuickAddActivity`, Nav3 graph, deep links, shortcuts, DI root |
 | `core/model` | Kotlin/JVM | Domain types: `Money`, `Transaction`, `Category`, `DateRange`, `Granularity`, `PeriodConfig`, `SpendFilter` |
 | `core/domain` | Kotlin/JVM | Use cases, Summary Engine interfaces, period math, suggestion ranking, insight rules, retention policy, ID generators, `Clock` |
 | `core/database` | Android lib | Room 3 database, entities, DAOs, views, trigger installer, migrations, exported schemas |
@@ -178,11 +178,11 @@ Dependency rule: `feature/*` → `core/domain`, `core/model`, `core/ui`, `core/d
 
 | Variant | Application ID | Name / icon | Purpose |
 |---|---|---|---|
-| `debug` | `app.spendly.dev` | "Spendly Dev", amber-badged icon | My development and on-device testing. Safe to wipe. |
-| `release` | `app.spendly` | "Spendly" | **Your real app.** R8 full mode, signed with the release key. |
-| `benchmark` | `app.spendly` (release-like) | — | Performance measurement only (emulator, or your phone with care) |
+| `debug` | `app.rozbudget.dev` | "Roz Budget Dev", amber-badged icon | My development and on-device testing. Safe to wipe. |
+| `release` | `app.rozbudget` | "Roz Budget" | **Your real app.** R8 full mode, signed with the release key. |
+| `benchmark` | `app.rozbudget` (release-like) | — | Performance measurement only (emulator, or your phone with care) |
 
-The release keystore lives outside the repo (`~/.spendly/keys/`), with passwords in `~/.gradle/gradle.properties`. **You must back it up:** losing it means future updates can't install over your app.
+The release keystore lives outside the repo (`~/.rozbudget/keys/`), with passwords in `~/.gradle/gradle.properties`. **You must back it up:** losing it means future updates can't install over your app.
 
 ---
 
@@ -305,14 +305,14 @@ Launcher icon ─▶ MainActivity: [ Home | Explore | Insights ]   (bottom navig
                      └─▶ Settings ─▶ Categories · Backup & restore · Import from Wallet · Preferences · About
 Long-press icon "Add expense" ─┐
 Widget `+` ────────────────────┴─▶ QuickAddActivity (Add screen only; Save returns you to where you were)
-Deep link: spendly://add
+Deep link: rozbudget://add
 ```
 
 ### 7.2 Home
 
 ```
 ┌──────────────────────────────────────┐
-│ Spendly                           ⚙  │
+│ Roz Budget                           ⚙  │
 │ ◀ December 2026 ▶                    │
 │ Rs 154,320                           │  big tabular number
 │ ▲ 12% vs Nov · Rs 9,645/day          │  red when up, green when down
@@ -528,7 +528,7 @@ An automated test asserts WCAG AA for every foreground/background pair. Amounts 
 ### 7.11 Iconography, type and motion
 
 - **Icons:** a curated Material Symbols Rounded set of about 150 icons, generated as vector drawables so the widget can use them too.
-- **Launcher icon:** built from `spendly.svg`:
+- **Launcher icon:** built from `rozbudget.svg`:
   - adaptive (background `#0B0F0C`, lime foreground)
   - monochrome layer for Android 13+ themed icons
   - the dev variant gets an amber badge
@@ -580,7 +580,7 @@ An automated test asserts WCAG AA for every foreground/background pair. Amounts 
 | `type=Income` (45 rows) | Imported as INCOME, hidden from all views (U3) |
 | `transfer=true`, zero amount, non-PKR currency, bad date | Skipped and listed in the report (none exist in your file) |
 | Date `yyyy-MM-dd HH:mm:ss` | Read as local time in the phone's time zone (shown in the preview, e.g. Asia/Karachi +05:00); offset stored per row |
-| Category whose name equals its group's name (e.g. 'Food & Drinks', env 1003) | Attached to the **group** itself; Spendly lets you log directly against a group |
+| Category whose name equals its group's name (e.g. 'Food & Drinks', env 1003) | Attached to the **group** itself; Roz Budget lets you log directly against a group |
 | `custom_category=true` ('food delivery') | Child of the group its envelope belongs to (Food & Drinks) |
 | Envelope group = `envelope_id ÷ 1000` | 1 Food & Drinks · 2 Shopping · 3 Housing · 4 Transportation · 5 Vehicle · 6 Life & Entertainment · 7 Communication, PC · 8 Financial expenses · 9 Investments · 10 Income · unknown → "Other" |
 
@@ -591,7 +591,7 @@ An automated test asserts WCAG AA for every foreground/background pair. Amounts 
 
 **Re-import and cutover:**
 - Rows already present are skipped, so importing a newer full export adds only what's new.
-- Categories resolve through `origin_ref` and the `merged_into_id` chain, so your renames and merges inside Spendly are respected.
+- Categories resolve through `origin_ref` and the `merged_into_id` chain, so your renames and merges inside Roz Budget are respected.
 - Every import is an `import_batch` that can be undone as a unit.
 
 **Result:** 10 groups and 50 categories are created (60 entries; the full mapping with icons is in Appendix A). Each record keeps its original Wallet category name in `origin_ref`.
@@ -602,7 +602,7 @@ An automated test asserts WCAG AA for every foreground/background pair. Amounts 
 
 ### 10.1 Backup file format v1
 
-`spendly-backup-2026-12-18T0930.spendly` is a ZIP containing:
+`rozbudget-backup-2026-12-18T0930.rozbudget` is a ZIP containing:
 
 - `manifest.json`: format name and version, database schema version, app version, created at, record counts, SHA-256 of `data.json`, and a content fingerprint
 - `data.json`: categories, transactions (including tombstones) and portable settings, sorted by ID so identical data produces identical bytes
@@ -613,9 +613,9 @@ Readers keep accepting every older format version. Golden backup files committed
 
 | Destination | Mechanism | Phase |
 |---|---|---|
-| **Google Drive (automatic)** | `drive.file` scope: a visible **"Spendly Backups"** folder in your Drive; the app can see only files it created. Auth via Google Identity `AuthorizationClient` (play-services-auth 22): one consent tap, then silent tokens in background workers. Upload via Drive REST v3 multipart (OkHttp). Free; no quota concerns at this size. | Spike P2, done P4 |
-| **Android Auto Backup** (safety net) | The backup job also writes a consistent snapshot file (same format) into app storage; Auto Backup rules include only that snapshot and settings, **not** the live DB, avoiding WAL inconsistency. Android backs it up to your Google account about once a day (idle + Wi-Fi, ≤ 25 MB) and restores it automatically when the app is installed on a new phone. Spendly then offers "Restore n records from device backup". | P1 |
-| **Export backup file** | Writes a `.spendly` file to the share sheet (email, Telegram, Drive, …) | P1 |
+| **Google Drive (automatic)** | `drive.file` scope: a visible **"Roz Budget Backups"** folder in your Drive; the app can see only files it created. Auth via Google Identity `AuthorizationClient` (play-services-auth 22): one consent tap, then silent tokens in background workers. Upload via Drive REST v3 multipart (OkHttp). Free; no quota concerns at this size. | Spike P2, done P4 |
+| **Android Auto Backup** (safety net) | The backup job also writes a consistent snapshot file (same format) into app storage; Auto Backup rules include only that snapshot and settings, **not** the live DB, avoiding WAL inconsistency. Android backs it up to your Google account about once a day (idle + Wi-Fi, ≤ 25 MB) and restores it automatically when the app is installed on a new phone. Roz Budget then offers "Restore n records from device backup". | P1 |
+| **Export backup file** | Writes a `.rozbudget` file to the share sheet (email, Telegram, Drive, …) | P1 |
 | **Import backup file** | System file picker → preview → Merge or Replace | P4 |
 
 ### 10.3 Google OAuth setup (once, by you; I'll send exact steps with your SHA-1 values)
@@ -624,12 +624,12 @@ Readers keep accepting every older format version. Golden backup files committed
 
 **Primary setup:**
 1. Use Google's **Personal mode** at `console.cloud.google.com/auth/overview/personal`. It is meant for single-user apps: no verification, no "unverified app" screen, no 7-day expiry. Use the same Google account you'll back up to.
-2. Create one **Android** OAuth client per app identity: `app.spendly` with the release SHA-1, and `app.spendly.dev` with the debug SHA-1.
+2. Create one **Android** OAuth client per app identity: `app.rozbudget` with the release SHA-1, and `app.rozbudget.dev` with the debug SHA-1.
 3. Enable the **Google Drive API**.
 
 **Fallback:** if Personal mode misbehaves with `AuthorizationClient` (not yet documented either way, hence the P2 spike), use an External app moved to **In production**. `drive.file` is a non-sensitive scope, so no verification is needed.
 
-**Last resort:** keep Testing status and have Spendly prompt for a quick re-consent each week.
+**Last resort:** keep Testing status and have Roz Budget prompt for a quick re-consent each week.
 
 ### 10.4 Automatic backup schedule
 
@@ -657,7 +657,7 @@ Readers keep accepting every older format version. Golden backup files committed
   - **Category name collisions** (same group, same name, different ID): the incoming category is mapped onto yours.
   - **Atomicity:** everything runs in one transaction, and the triggers keep summaries exact.
   - **Report:** inserted, updated, unchanged and skipped counts.
-- **Replace (restore):** before any change, Spendly writes a safety snapshot of your current data, then replaces everything atomically. The restore itself can be undone from that snapshot.
+- **Replace (restore):** before any change, Roz Budget writes a safety snapshot of your current data, then replaces everything atomically. The restore itself can be undone from that snapshot.
 - **Properties proven by tests:**
   - Merging the same backup twice changes nothing.
   - Nothing you have is lost unless a newer edit or delete supersedes it.
@@ -760,7 +760,7 @@ Your real CSV and any expectations derived from it stay **local and git-ignored*
 
 ### Phase 1 — Foundation & fast capture
 
-**At the end you can:** install Spendly, import all your Wallet history (verified), and add, edit and delete expenses in seconds from the app, the launcher shortcut or `spendly://add`. Light/dark Midnight Lime theme. Data protected by Android Auto Backup.
+**At the end you can:** install Roz Budget, import all your Wallet history (verified), and add, edit and delete expenses in seconds from the app, the launcher shortcut or `rozbudget://add`. Light/dark Midnight Lime theme. Data protected by Android Auto Backup.
 
 - **P1-01 Dev environment.**
   - Homebrew OpenJDK 21.
@@ -773,7 +773,7 @@ Your real CSV and any expectations derived from it stay **local and git-ignored*
   - `git init`.
   - `.gitignore`: build outputs, `local.properties`, keystores, `expenses-data.csv` and real-data fixtures.
   - `README.md`, `CLAUDE.md` (conventions and commands for every future session), `docs/PROGRESS.md`.
-  - Your `AppIcons/` and `spendly.svg` are kept as source assets.
+  - Your `AppIcons/` and `rozbudget.svg` are kept as source assets.
 - **P1-03 Gradle skeleton & quality tooling.**
   - Gradle 9.9.4 wrapper, version catalog, `build-logic` convention plugins, all modules.
   - Spotless/ktlint, Lint + Compose checks, Kover, test dependencies.
@@ -784,7 +784,7 @@ Your real CSV and any expectations derived from it stay **local and git-ignored*
 - **P1-04 App identity.**
   - Variants (dev / release / benchmark).
   - Release and debug keystores, plus their SHA-1 values for the Google setup.
-  - Adaptive and monochrome launcher icon from `spendly.svg`; legacy mipmaps from your PNGs; amber-badged dev icon.
+  - Adaptive and monochrome launcher icon from `rozbudget.svg`; legacy mipmaps from your PNGs; amber-badged dev icon.
   - SplashScreen API with themed background.
 - **P1-05 Design system.**
   - Midnight Lime colour schemes (Appendix B), extended semantic colours, typography with tabular figures, shape and spacing tokens.
@@ -815,7 +815,7 @@ Your real CSV and any expectations derived from it stay **local and git-ignored*
 - **P1-10 App shell.**
   - `MainActivity` + Navigation 3.
   - Bottom navigation (Explore and Insights show "coming in Phase 2/3" until built).
-  - `QuickAddActivity`, launcher shortcut "Add expense", `spendly://add`.
+  - `QuickAddActivity`, launcher shortcut "Add expense", `rozbudget://add`.
   - Edge-to-edge, predictive back.
 - **P1-11 Home** (§7.2), with month stepping, the stacked category bar, recent days and the empty state.
 - **P1-12 Add/Edit expense** (§7.3), including:
@@ -855,7 +855,7 @@ Your real CSV and any expectations derived from it stay **local and git-ignored*
 - use the home-screen widget
 
 - **P2-01 Drive de-risk spike** (needs your Google setup + 1 consent tap on the dev app).
-  - Authorize, upload, list and delete in the "Spendly Backups" folder.
+  - Authorize, upload, list and delete in the "Roz Budget Backups" folder.
   - Confirm a silent token works from a background worker 24 h+ later.
   - Lock in Personal mode or switch to the fallback (§10.3).
 - **P2-02 Category management** (§7.6): CRUD, icon and colour pickers, reorder, archive, move, merge (with `merged_into_id`), delete-if-unused, Undo.
@@ -899,7 +899,7 @@ Your real CSV and any expectations derived from it stay **local and git-ignored*
 
 ### Phase 4 — Backup, restore & release
 
-**At the end you have** Spendly v1.0 as your daily app: automatic Drive backups at your chosen frequency, restore and merge-import, complete settings, all history migrated from Wallet.
+**At the end you have** Roz Budget v1.0 as your daily app: automatic Drive backups at your chosen frequency, restore and merge-import, complete settings, all history migrated from Wallet.
 
 - **P4-01 Merge & restore engine** (§10.5): preview, safety snapshot, atomic apply, report. Property-based tests.
 - **P4-02 Google Drive transport:**
@@ -928,7 +928,7 @@ Your real CSV and any expectations derived from it stay **local and git-ignored*
   - Write `docs/USER_GUIDE.md`.
 - **P4-09 Phase 4 gate & handover:** final report, success criteria S1–S6 checked, tag `v1.0.0`.
 
-**When to switch from Wallet.** Default: keep logging in Wallet until P4-08, then I import your fresh export and Spendly becomes your only app. Until then, treat the release build as a preview; I wipe it before the final import so nothing is double-counted.
+**When to switch from Wallet.** Default: keep logging in Wallet until P4-08, then I import your fresh export and Roz Budget becomes your only app. Until then, treat the release build as a preview; I wipe it before the final import so nothing is double-counted.
 
 Want to switch earlier? Say "switch now" at any phase gate. I'll do the import then, and you stop using Wallet from that day.
 
@@ -1039,14 +1039,14 @@ Want to switch earlier? Say "switch now" at any phase gate. I'll do the import t
    - Run the `! adb pair …` command I give you. USB works too.
 4. **Google Cloud setup, about 10 minutes** (any time before Phase 2 ends). I'll send click-by-click steps with your two SHA-1 fingerprints (§10.3).
 5. **Back up the release signing key** I generate (location and passwords given in P1-04) to your password manager or private cloud.
-6. **Two consent taps:** "Allow Spendly Dev to access Drive files" (Phase 2 spike) and "Allow Spendly" (Phase 4).
+6. **Two consent taps:** "Allow Roz Budget Dev to access Drive files" (Phase 2 spike) and "Allow Roz Budget" (Phase 4).
 7. **Cutover** (P4-08):
    - Export a fresh **full-range** CSV from Wallet into this folder.
    - If Wallet has data before Mar 2022, include it; the importer handles overlaps.
 
 ---
 
-## Appendix A — Wallet → Spendly category mapping
+## Appendix A — Wallet → Roz Budget category mapping
 
 **Bold** = the group itself (Wallet's group-level entries are attached to it). Counts are expenses; income rows are noted separately. Icons are Material Symbols names. Colours: each group gets its own hue, and its categories use tonal variants (palette validated in P3-02).
 

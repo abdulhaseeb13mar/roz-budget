@@ -5,11 +5,11 @@ on your Pixel 7a with all 4,058 records imported and verified.
 
 ## What you get
 
-- **Import existing Spendly data** (Welcome and Settings): pick a Spendly backup file, see what it holds
-  and what will change, then import. Into an empty Spendly it goes in whole; otherwise it merges with your
+- **Import existing Roz Budget data** (Welcome and Settings): pick a Roz Budget backup file, see what it holds
+  and what will change, then import. Into an empty Roz Budget it goes in whole; otherwise it merges with your
   data (the newer edit of a record wins, deletes stay deleted, same-named categories map onto yours, and
   importing the same file twice changes nothing). Every record is re-read and checked afterwards.
-- **Your history** (4,058 records since 1 Mar 2022) was converted once into a Spendly backup file,
+- **Your history** (4,058 records since 1 Mar 2022) was converted once into a Roz Budget backup file,
   outside the app, and cross-checked against the original by independent code: every record and all 58
   monthly totals identical, and 45 income records kept hidden.
 - **Home**: this month's total, comparison with the same days last month, per-day average, top
@@ -17,15 +17,15 @@ on your Pixel 7a with all 4,058 records imported and verified.
 - **Add expense in two taps**: `+` at the bottom right, a big keypad (with `+` to add up amounts),
   categories suggested by time of day and habit, your frequent amounts, Today/Yesterday/any date and
   time, an optional note, "Keep adding" for several in a row, and Undo after saving.
-- **Quick Add** from the launcher shortcut (long-press the icon) or `spendly://add`: opens straight
+- **Quick Add** from the launcher shortcut (long-press the icon) or `rozbudget://add`: opens straight
   to the keypad and closes after saving.
 - **Settings**: theme (light, dark, system), keypad layout, currency symbol, paisa on/off, digit
   grouping, week start, weekend days, month start day (payday months), fiscal year start, Import
-  existing Spendly data, Export backup file, Data health check.
+  existing Roz Budget data, Export backup file, Data health check.
 - **Safety net**: Android Auto Backup carries a consistent snapshot of your data (about 200 KB). After a
-  reinstall or on a new phone, Spendly greets you with "Welcome back: Restore my data". You can also
+  reinstall or on a new phone, Roz Budget greets you with "Welcome back: Restore my data". You can also
   export a backup file to any app (Drive, Gmail…) at any time.
-- **Midnight Lime** light and dark themes, an adaptive and themed icon, and a dev build ("Spendly Dev",
+- **Midnight Lime** light and dark themes, an adaptive and themed icon, and a dev build ("Roz Budget Dev",
   amber dot) that installs next to the real app for testing.
 
 ## Verification
@@ -45,7 +45,7 @@ on your Pixel 7a with all 4,058 records imported and verified.
 - Import of your real history (before it became a backup file): preview, import, "All 4,058 records verified".
 - Add (FAB → 450 → Taxi → Save): Home updated instantly, and Undo reverted it. Edit, delete and Undo
   all work.
-- Quick Add via `spendly://add`: opens in 194 ms with the process warm, saves, and shows a toast.
+- Quick Add via `rozbudget://add`: opens in 194 ms with the process warm, saves, and shows a toast.
 - **Auto Backup round trip with `bmgr`**: backup (~197 KB, snapshot only) → uninstall → reinstall →
   "Welcome back… 4,058 records" → restore → identical totals.
 
@@ -55,8 +55,8 @@ on your Pixel 7a with all 4,058 records imported and verified.
 - Quick Add from outside the app: opens in 147 ms with the process warm, saves, and returns to the launcher.
 - The "Add expense" launcher shortcut is registered. Export opens the share sheet with the backup file,
   and the health check reports "All good".
-- Fixed on the way: the dev and real builds both claimed `spendly://add`, so Android would have asked
-  which one to open. The dev build now uses `spendly-dev://add`.
+- Fixed on the way: the dev and real builds both claimed `rozbudget://add`, so Android would have asked
+  which one to open. The dev build now uses `rozbudget-dev://add`.
 
 ## Performance
 
@@ -105,8 +105,8 @@ background, so it isn't cancelled if you leave.
 
 ## Gate steps (all done, 18 Dec)
 
-1. Phone paired; "Spendly Dev" checked on it, then removed at your request.
-2. Release "Spendly" installed; you imported your history: "All 4,058 records verified".
+1. Phone paired; "Roz Budget Dev" checked on it, then removed at your request.
+2. Release "Roz Budget" installed; you imported your history: "All 4,058 records verified".
 3. Start-up measured on the phone (above).
 4. Signing key and its passwords backed up by you.
 

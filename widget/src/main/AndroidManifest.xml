@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Only used while a Spendly widget is on the home screen (the receiver is off otherwise). -->
+    <!-- Only used while a Roz Budget widget is on the home screen (the receiver is off otherwise). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application>

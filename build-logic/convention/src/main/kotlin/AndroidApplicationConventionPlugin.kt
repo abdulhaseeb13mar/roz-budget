@@ -8,7 +8,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         pluginManager.apply("com.android.application")
         extensions.configure<ApplicationExtension> {
             configureAndroidCommon(this)
-            defaultConfig.targetSdk = SpendlySdk.TARGET
+            defaultConfig.targetSdk = RozBudgetSdk.TARGET
         }
         addUnitTestDependencies()
     }

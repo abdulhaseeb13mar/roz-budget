@@ -17,7 +17,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "spendly"
+rootProject.name = "rozbudget"
 
 include(":app")
 include(":core:model")

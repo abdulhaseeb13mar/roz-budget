@@ -2,7 +2,7 @@
 
 The public website for the app at **https://rozbudget.download**: the home page, the user guide, the
 privacy policy and terms that Google's Branding page asks for, and the public contact address
-`hello@rozbudget.download`. The app is still called Spendly in code; the site already uses its future
+`hello@rozbudget.download`. The app is still called Roz Budget in code; the site already uses its future
 name, Roz Budget.
 
 Plain static files, no framework and no build step. Everything the browser loads comes from this
@@ -66,11 +66,11 @@ data:
 ./gradlew :app:assembleBenchmarkRelease
 adb -s emulator-5554 install -r app/build/outputs/apk/benchmarkRelease/app-benchmarkRelease.apk
 FRESH=1 website/tools/capture-screens.sh      # clears the bench app, shoots Welcome, seeds, shoots the rest
-adb -s emulator-5554 uninstall app.spendly.bench
+adb -s emulator-5554 uninstall app.rozbudget.bench
 ```
 
-Until the app itself is renamed, its screens say Spendly: the current screenshots came from a bench build
-made in a throwaway worktree with the user-visible name changed to Roz Budget (strings only).
+The current screenshots were shot before the rename (T76) from a throwaway worktree whose visible text already
+said Roz Budget, so they match the app; reshoot them only when a screen's text or layout changes.
 
 Backup & restore with Drive connected can't be shot without a Google account on the emulator, so it is
 composed from the Roborazzi golden `feature/settings/src/test/screenshots/backup_connected_dark.png`.
@@ -109,14 +109,13 @@ The Branding page is done: app name **Roz Budget**, logo `website/brand/oauth-lo
 `https://rozbudget.download`, privacy policy `/privacy`, terms `/terms`, authorized domain
 `rozbudget.download`.
 
-## When the app is renamed
+## Keep the site and the app in step
 
-The privacy policy and guide already describe the renamed app. Keep them true:
+The app was renamed to Roz Budget before release (T76): application ID `app.rozbudget`. The privacy policy
+and guide describe it as it is now; keep them true when the app changes:
 
-- Drive folder: the policy says **Roz Budget Backups**; the app still creates `Spendly Backups`
-  (`sync/gdrive/.../di/DriveModule.kt`). Change both together, or change the policy.
-- Backup file names and the share sheet's text ("Spendly backup · …").
-- The Google OAuth app name on the Branding page must match the site's name.
-- The Cloud project's display name ("Spendly") can be changed in IAM & Admin › Settings; its project ID
-  can't, and users never see it.
-- Recapture the screenshots after the rename only if visible text changes (they already show Roz Budget).
+- Drive folder **Roz Budget Backups** (`sync/gdrive/.../di/DriveModule.kt`), named in the policy and guide.
+- Backup file names (`rozbudget-backup-….rozbudget`) and the share sheet's text ("Roz Budget backup · …").
+- The Google OAuth app name on the Branding page matches the site's name. Each application ID needs its own
+  Android OAuth client (package name + signing SHA-1, from `docs/PROGRESS.md`); the Cloud project's display
+  name is set in IAM & Admin › Settings, and its project ID can't change (users never see it).

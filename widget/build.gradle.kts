@@ -1,11 +1,11 @@
 plugins {
-    alias(libs.plugins.spendly.android.library)
-    alias(libs.plugins.spendly.android.compose)
-    alias(libs.plugins.spendly.hilt)
+    alias(libs.plugins.rozbudget.android.library)
+    alias(libs.plugins.rozbudget.android.compose)
+    alias(libs.plugins.rozbudget.hilt)
 }
 
 android {
-    namespace = "app.spendly.widget"
+    namespace = "app.rozbudget.widget"
 }
 
 dependencies {

@@ -1,10 +1,10 @@
 plugins {
-    alias(libs.plugins.spendly.android.feature)
+    alias(libs.plugins.rozbudget.android.feature)
     alias(libs.plugins.roborazzi)
 }
 
 android {
-    namespace = "app.spendly.feature.explore"
+    namespace = "app.rozbudget.feature.explore"
 }
 
 roborazzi {

@@ -4,7 +4,7 @@ plugins {
     `kotlin-dsl`
 }
 
-group = "app.spendly.buildlogic"
+group = "app.rozbudget.buildlogic"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
@@ -27,35 +27,35 @@ dependencies {
 gradlePlugin {
     plugins {
         register("androidApplication") {
-            id = "spendly.android.application"
+            id = "rozbudget.android.application"
             implementationClass = "AndroidApplicationConventionPlugin"
         }
         register("androidLibrary") {
-            id = "spendly.android.library"
+            id = "rozbudget.android.library"
             implementationClass = "AndroidLibraryConventionPlugin"
         }
         register("androidCompose") {
-            id = "spendly.android.compose"
+            id = "rozbudget.android.compose"
             implementationClass = "AndroidComposeConventionPlugin"
         }
         register("androidFeature") {
-            id = "spendly.android.feature"
+            id = "rozbudget.android.feature"
             implementationClass = "AndroidFeatureConventionPlugin"
         }
         register("hilt") {
-            id = "spendly.hilt"
+            id = "rozbudget.hilt"
             implementationClass = "HiltConventionPlugin"
         }
         register("androidRoom") {
-            id = "spendly.android.room"
+            id = "rozbudget.android.room"
             implementationClass = "AndroidRoomConventionPlugin"
         }
         register("androidTest") {
-            id = "spendly.android.test"
+            id = "rozbudget.android.test"
             implementationClass = "AndroidTestConventionPlugin"
         }
         register("jvmLibrary") {
-            id = "spendly.jvm.library"
+            id = "rozbudget.jvm.library"
             implementationClass = "JvmLibraryConventionPlugin"
         }
     }

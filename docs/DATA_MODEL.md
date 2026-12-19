@@ -1,4 +1,4 @@
-# Spendly data model (as built, schema v1)
+# Roz Budget data model (as built, schema v1)
 
 The design rationale is in [PLAN.md §5](PLAN.md). This page records what is actually in the code and the
 rules every change must keep.
@@ -67,11 +67,11 @@ from-scratch recomputation.
 - Bulk edits (`LedgerWriter.recategorize`, `deleteAll`, `restoreAll`) run in one transaction,
   in chunks of 500 ids, and notify once.
 
-## Backup file format v1 (`*.spendly`)
+## Backup file format v1 (`*.rozbudget`)
 
 A ZIP with:
 
-- `manifest.json`: `format` = `"spendly-backup"`, `formatVersion` = 1, `schemaVersion`, `appVersion`,
+- `manifest.json`: `format` = `"rozbudget-backup"`, `formatVersion` = 1, `schemaVersion`, `appVersion`,
   `createdAt` (ISO instant), `counts` {categories, transactions, deletedTransactions, importBatches},
   and `dataSha256`.
 - `data.json`: `categories`, `transactions` (tombstones included), `importBatches`, `settings` (portable
@@ -85,14 +85,14 @@ Rules:
 - `BackupCodec.decode` rejects, before any write: a checksum mismatch, count mismatch, duplicate IDs,
   missing parents or categories, nesting over 2 levels, bad merges, amounts outside 1..99,999,999,999,
   and oversized entries (zip-bomb guard).
-- The golden file `core/backup/src/test/resources/golden/backup-v1.spendly` must keep decoding.
+- The golden file `core/backup/src/test/resources/golden/backup-v1.rozbudget` must keep decoding.
 
-## Importing a backup file (Settings › Import existing Spendly data, or Welcome)
+## Importing a backup file (Settings › Import existing Roz Budget data, or Welcome)
 
 `BackupService.inspectFile` decodes and checks the file and writes nothing; the preview says what will
 change. `importFile` re-reads the file, refuses it if its data fingerprint changed since the preview, then:
 
-- **Spendly has no expenses** → `restoreIntoEmpty`: the file goes in whole, its settings applied.
+- **Roz Budget has no expenses** → `restoreIntoEmpty`: the file goes in whole, its settings applied.
 - **Otherwise** → `merge` (`BackupMerge`, docs/PLAN.md §10.5), in one transaction:
   - rows match by ID; a new row is inserted; for a row on both sides the newer `updated_at` wins,
     tombstones included, so a later delete is never undone by an older file;
@@ -108,8 +108,8 @@ change. `importFile` re-reads the file, refuses it if its data fingerprint chang
 Only `files/snapshot/` is backed up (`data_extraction_rules.xml`, `backup_rules.xml`), never the live
 database or the settings file:
 
-- `latest.spendly` is rewritten 3 s after ledger changes and checked at every app start. It is never
+- `latest.rozbudget` is rewritten 3 s after ledger changes and checked at every app start. It is never
   written for an empty ledger.
-- On a fresh install, a `latest.spendly` that Android restored is moved to `previous-install.spendly`
+- On a fresh install, a `latest.rozbudget` that Android restored is moved to `previous-install.rozbudget`
   before anything else can write. Welcome offers "Restore my data" from it. It is deleted only after a
   successful restore and a new snapshot.

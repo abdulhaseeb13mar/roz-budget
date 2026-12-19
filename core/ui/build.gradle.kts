@@ -1,11 +1,11 @@
 plugins {
-    alias(libs.plugins.spendly.android.library)
-    alias(libs.plugins.spendly.android.compose)
+    alias(libs.plugins.rozbudget.android.library)
+    alias(libs.plugins.rozbudget.android.compose)
     alias(libs.plugins.roborazzi)
 }
 
 android {
-    namespace = "app.spendly.core.ui"
+    namespace = "app.rozbudget.core.ui"
 }
 
 dependencies {

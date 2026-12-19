@@ -11,7 +11,7 @@ class AndroidTestConventionPlugin : Plugin<Project> {
             configureAndroidCommon(this)
             // Baseline Profile generation needs API 28+; macrobenchmark runs on the emulator (API 37).
             defaultConfig.minSdk = 28
-            defaultConfig.targetSdk = SpendlySdk.TARGET
+            defaultConfig.targetSdk = RozBudgetSdk.TARGET
         }
     }
 }

@@ -2,11 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application>
-        <!-- Benchmark builds only (app.spendly.bench), never the real app: loads five years of
+        <!-- Benchmark builds only (app.rozbudget.bench), never the real app: loads five years of
              made-up expenses for the Insights budget. DUMP is held by adb's shell, not by apps,
              so only `adb shell am start` can open it. -->
         <activity
-            android:name="app.spendly.bench.BenchSeedActivity"
+            android:name="app.rozbudget.bench.BenchSeedActivity"
             android:exported="true"
             android:permission="android.permission.DUMP" />
     </application>

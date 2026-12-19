@@ -10,8 +10,8 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
         pluginManager.apply("org.jetbrains.kotlinx.kover")
         extensions.configure<LibraryExtension> {
             configureAndroidCommon(this)
-            testOptions.targetSdk = SpendlySdk.TARGET
-            lint.targetSdk = SpendlySdk.TARGET
+            testOptions.targetSdk = RozBudgetSdk.TARGET
+            lint.targetSdk = RozBudgetSdk.TARGET
             defaultConfig.testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
             defaultConfig.consumerProguardFiles("consumer-rules.pro")
         }

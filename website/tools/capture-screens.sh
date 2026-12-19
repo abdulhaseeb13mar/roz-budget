@@ -2,7 +2,7 @@
 # Captures the website's app screenshots on the test emulator (never a phone) and writes them as
 # WebP to website/public/assets/screens/ (720 px) and screens/thumbs/ (360 px).
 #
-#   website/tools/capture-screens.sh [package]        # default app.spendly.bench
+#   website/tools/capture-screens.sh [package]        # default app.rozbudget.bench
 #
 # Needs an installed build with data, ideally the benchmark build with made-up data:
 #   ./gradlew :app:assembleBenchmarkRelease && adb -s emulator-5554 install -r app/build/outputs/apk/benchmarkRelease/app-benchmarkRelease.apk
@@ -19,7 +19,7 @@ export ANDROID_SERIAL="${ANDROID_SERIAL:-emulator-5554}"
 [[ "$ANDROID_SERIAL" == emulator-* ]] || { echo "Refusing to run on a non-emulator device: $ANDROID_SERIAL" >&2; exit 1; }
 [[ "$(adb -s "$ANDROID_SERIAL" get-serialno 2>/dev/null)" == "$ANDROID_SERIAL" ]] || { echo "Emulator $ANDROID_SERIAL is not running" >&2; exit 1; }
 
-PKG="${1:-app.spendly.bench}"
+PKG="${1:-app.rozbudget.bench}"
 RAW="${RAW_DIR:-$(mktemp -d)}"
 OUT=website/public/assets/screens
 GOLDEN="${BACKUP_GOLDEN:-feature/settings/src/test/screenshots/backup_connected_dark.png}"

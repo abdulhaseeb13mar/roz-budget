@@ -14,6 +14,14 @@ if [[ -f expenses-data.csv ]]; then
   python3 -I scripts/privacy-scan.py expenses-data.csv
 fi
 
+echo "== Name: the app's working name must not come back (T76)"
+# Spelled backwards so this file passes its own check. Covers tracked and new, not-ignored files and paths.
+old=$(echo yldneps | rev)
+if git grep -il --untracked "$old" || git ls-files --cached --others --exclude-standard | grep -i "$old"; then
+  echo "FAIL: the files above name the working name; the app is Roz Budget (T76)" >&2
+  exit 1
+fi
+
 tasks=(spotlessCheck :core:model:test :core:domain:test testDebugUnitTest lintDebug :app:assembleDebug :app:assembleRelease)
 if [[ "${1:-}" == "--coverage" ]]; then
   tasks+=(:core:domain:koverXmlReport :core:data:koverXmlReportDebug :core:database:koverXmlReportDebug :core:backup:koverXmlReportDebug)
@@ -29,7 +37,7 @@ for m in core/domain core/database core/datastore core/data core/backup core/des
 done
 if [[ "${1:-}" == "--coverage" ]]; then python3 -I scripts/coverage-summary.py; fi
 echo "== Performance: summary queries on 50k rows, run alone (budget 20 ms)"
-./gradlew :core:database:testDebugUnitTest --rerun --tests "*SummaryPerformanceTest*" -Pspendly.perf=true -i --console=plain \
+./gradlew :core:database:testDebugUnitTest --rerun --tests "*SummaryPerformanceTest*" -Prozbudget.perf=true -i --console=plain \
   | grep -E "SummaryPerformance " | sed 's/^ *//'
 
 echo "== OK"
