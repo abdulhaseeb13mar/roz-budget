@@ -290,7 +290,13 @@ already in Roz Budget (U5, T36), so P4-08 is install + first Drive backup + test
   backup into the dev app (then disconnect and uninstall it).
 - [ ] P4-10 Rename (T76, T77): code, resources, docs and key folder renamed; guard in `verify.sh`; tests,
   screenshots, accessibility walk, A/B and start-up profiles redone; old-backup converter tested on the
-  emulator. With the owner: Android OAuth clients for the new IDs, install Roz Budget, import the
+  emulator. 19 Dec: renamed in one commit (314 files; `verify.sh` green; 26 screenshots changed, only the
+  name, reviewed at 200% font too); release APK `app.rozbudget` "Roz Budget", same key, no trace of the
+  old name inside; the real-data tests pass on the converted history backup. Emulator rehearsal of the
+  move: the old dev build's own backup, converted, imported into a fresh Roz Budget Dev from Welcome
+  ("All 1,611 records verified"), and the new app's snapshot has byte-identical `data.json`; a crafted
+  file with an old name in its import history came through renamed. Importing a file adds no import-history
+  entry, so in practice only the format label changes. Accessibility walk passes. With the owner: Android OAuth clients for the new IDs, install Roz Budget, import the
   converted backup and check it record by record, connect Drive, add the widgets, then remove the old app
   when the owner says so.
 - [ ] P4-09 Phase 4 gate, tag `v1.0.0` (after P4-10: the release is Roz Budget 1.0)
