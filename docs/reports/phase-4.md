@@ -35,9 +35,9 @@ phone, reconnecting Drive there, and the phone measurements below marked *pendin
 |---|---|---|
 | S1 | Cold start to an interactive Home on your phone, ≤ 500 ms | 112 ms first frame on 0.2.0 (Phase 2, compiled); Roz Budget 1.0: *pending* |
 | S2 | Launcher → expense saved, ≤ 4 taps plus digits | Widget `+` → digits → category → Save: 3 taps; app icon → `+` → digits → category → Save: 4 |
-| S3 | Import fidelity | Your full history, every record, imported and checked in Phase 1 (U5, T36); carried to Roz Budget record by record: *pending* |
+| S3 | Import fidelity | Your full history, every record, imported and checked in Phase 1 (U5, T36); carried to Roz Budget on 20 Dec: every record verified on import, and Home, Insights and the health check identical to the old app |
 | S4 | Viewing freedom | Any dates, day to year, weekends, any categories (Phase 2), plus Insights (Phase 3) |
-| S5 | Backups | Drive end to end on your phone with the dev build (connect, upload, skip unchanged, restore, merge, replace, undo); first scheduled upload: *pending (20 Dec)*; Roz Budget's own first Drive backup: *pending* |
+| S5 | Backups | Drive end to end on your phone with the dev build (connect, upload, skip unchanged, restore, merge, replace, undo); first scheduled upload: *pending (20 Dec)*; Roz Budget's first Drive backup uploaded at connect (20 Dec) |
 | S6 | Quality | All suites green; 0 crashes or ANRs in on-device runs; StrictMode clean (P4-06) |
 
 ## Verification
@@ -106,9 +106,9 @@ git-ignored folder; fixtures, goldens and this report use made-up figures.
 
 1. `verify.sh` green; start-up compared with Phase 3; accessibility walk; release smoke (above). Done.
 2. Rename to Roz Budget, code side (P4-10). Done.
-3. You add Android OAuth clients for `app.rozbudget` and `app.rozbudget.dev` in Google Cloud. *Pending.*
+3. You add Android OAuth clients for `app.rozbudget` and `app.rozbudget.dev` in Google Cloud. Done (20 Dec).
 4. First scheduled Drive upload checked on the phone. *Pending (20 Dec).*
 5. Your data moved to Roz Budget on the phone: fresh backup from the old app, converted, imported,
-   checked record by record; Drive connected; widgets added. *Pending.*
+   checked record by record; Drive connected (first backup uploaded); widgets added. Done (20 Dec).
 6. Phone timings of Roz Budget. *Pending.*
 7. Tag `v1.0.0`. *Pending.*

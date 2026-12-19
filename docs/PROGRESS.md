@@ -307,7 +307,19 @@ already in Roz Budget (U5, T36), so P4-08 is install + first Drive backup + test
   converted backup imported from Welcome ("All 1,611 records verified"), Home totals equal to the old
   app's, Insights, Explore, Add expense, Backup & restore (Export offers `rozbudget-backup-….rozbudget`;
   Connect opens Google sign-in, Back leaves Drive off), licences, Delete all data, About "Roz Budget
-  1.0.0", Quick Add shortcut; 0 crashes; launcher idle. The emulator AVD is now `rozbudget_test`. With the owner: Android OAuth clients for the new IDs, install Roz Budget, import the
+  1.0.0", Quick Add shortcut; 0 crashes; launcher idle. The emulator AVD is now `rozbudget_test`.
+  **On the phone, 20 Dec (00:30–01:15), with the owner:** Android OAuth clients for `app.rozbudget` and
+  `app.rozbudget.dev` created by the owner; a fresh backup exported from the old app at 00:27 (via Drive,
+  downloaded on the phone; the Drive app adds `.zip` to the name), converted on the Mac in `realdata/`
+  (format label only; `data.json` byte-identical) and pushed back; Roz Budget 1.0.0 installed beside the old
+  app (old app untouched: same version and first-install date). The owner imported it from Welcome ("All
+  … records verified"). Read-only comparison of the two apps, masked: Home (38 lines, 25 figures),
+  Insights (44 lines, 22 figures) and the health check ("All good", same record count) identical; 0
+  crashes. The owner connected Drive in Roz Budget (one tap); the first backup uploaded at once; the
+  periodic job is registered (battery not low, network, timing); notifications allowed. Both widgets
+  added (one each), the old app's removed; launcher idle. **Left:** phone timings of Roz Budget once
+  Android has compiled it, then the old app's removal when the owner says so (then delete its two OAuth
+  clients; its Drive folders can go too). With the owner: Android OAuth clients for the new IDs, install Roz Budget, import the
   converted backup and check it record by record, connect Drive, add the widgets, then remove the old app
   when the owner says so.
 - [ ] P4-09 Phase 4 gate, tag `v1.0.0` (after P4-10: the release is Roz Budget 1.0)
@@ -323,9 +335,9 @@ already in Roz Budget (U5, T36), so P4-08 is install + first Drive backup + test
   replies), Cloudflare hardening, Branding page as **Roz Budget** (T74). Domain verified in Google Search
   Console (19 Dec, the owner's Gmail). Left: Audience › Publish app after the Phase 2 Drive check ends,
   then brand verification if Google asks (`website/README.md`).
-- [ ] Rename to Roz Budget (T76; code side in P4-10): in Google Cloud, Android OAuth clients for
-  `app.rozbudget` (release SHA-1) and `app.rozbudget.dev` (debug SHA-1) and the project's display name; then,
-  with Claude, the move of the data to the renamed app on the phone.
+- [x] Rename to Roz Budget (T76; code side in P4-10): Android OAuth clients for `app.rozbudget` and
+  `app.rozbudget.dev` (20 Dec); data moved to Roz Budget on the phone with Claude (20 Dec). Left: remove the
+  old app when the owner decides, then its two OAuth clients.
 - [x] Back up the release signing key and its four gradle properties (done by the owner, 18 Dec)
 
 ## Signing fingerprints (not secret; needed for Google Cloud in Phase 2)
