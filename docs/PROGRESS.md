@@ -13,9 +13,10 @@
   medians for 0.2.0: cold 112 ms first frame / 134 ms data, warm 28 ms, Quick Add 112 / 130 ms.
 - **Phase 3 passed** (19 Dec 2026, tag `phase-3`; gate report: [reports/phase-3.md](reports/phase-3.md)).
   Release 0.3.0 is on the owner's phone; Insights opens in 193 ms there with their full history.
-- **Phase 4 in progress** (started 18 Dec). Done: P4-01 to P4-07 (Drive tested on the emulator and with a mock
-  server; the phone check waits until the Phase 2 gate frees the dev app). Next: Drive end to end on the
-  phone with the dev build (one consent tap by the owner), then P4-08 release 1.0.
+- **Phase 4 in progress** (started 18 Dec). Done: P4-01 to P4-07; Drive end to end on the phone; 1.0 on the
+  phone with its first Drive backup (19 Dec). The owner then renamed the app to **Roz Budget** before
+  release (T76): code side done 19 Dec (P4-10). Next, with the owner: Android OAuth clients for the new
+  IDs, then the move of their data to Roz Budget on the phone, then the gate (P4-09).
 - **Website live** at https://rozbudget.download (19 Dec, T73): home page, user guide, privacy policy and
   terms for Google's Branding page. Source in `website/`.
   `hello@rozbudget.download` receives and replies (T74).
@@ -296,7 +297,17 @@ already in Roz Budget (U5, T36), so P4-08 is install + first Drive backup + test
   move: the old dev build's own backup, converted, imported into a fresh Roz Budget Dev from Welcome
   ("All 1,611 records verified"), and the new app's snapshot has byte-identical `data.json`; a crafted
   file with an old name in its import history came through renamed. Importing a file adds no import-history
-  entry, so in practice only the format label changes. Accessibility walk passes. With the owner: Android OAuth clients for the new IDs, install Roz Budget, import the
+  entry, so in practice only the format label changes. Accessibility walk passes. Start-up profiles regenerated.
+  Interleaved A/B against Phase 3 (`7cb7bb9`), three rounds, emulator: add-expense frames equal (P50
+  6.9 vs 6.8 ms); cold starts equal within noise (with profile: first frame 318–398 vs 318–353 ms); warm
+  start slower in all three rounds (first frame 102–116 vs 92–102 ms; budget ≤ 150 ms). The code on the
+  warm path is unchanged since Phase 3 (Home, its view model, theme, libraries; the shell only gained the
+  notification hook), and an earlier A/B at P4-06 showed no difference, so this is left as an
+  observation; the phone's warm start was 31 ms on 1.0 (28 ms on 0.2.0). Release smoke on the emulator:
+  converted backup imported from Welcome ("All 1,611 records verified"), Home totals equal to the old
+  app's, Insights, Explore, Add expense, Backup & restore (Export offers `rozbudget-backup-….rozbudget`;
+  Connect opens Google sign-in, Back leaves Drive off), licences, Delete all data, About "Roz Budget
+  1.0.0", Quick Add shortcut; 0 crashes; launcher idle. The emulator AVD is now `rozbudget_test`. With the owner: Android OAuth clients for the new IDs, install Roz Budget, import the
   converted backup and check it record by record, connect Drive, add the widgets, then remove the old app
   when the owner says so.
 - [ ] P4-09 Phase 4 gate, tag `v1.0.0` (after P4-10: the release is Roz Budget 1.0)
