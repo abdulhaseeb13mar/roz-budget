@@ -1,7 +1,8 @@
 # Phase 3 gate report: Insights
 
-**Status: all criteria met on the emulator; Insights opens in about a tenth of a second with five years of
-data.** Left: release 0.3.0 on your Pixel 7a after the Phase 2 gate closes and you save a fresh backup.
+**Status: passed (19 Dec 2026).** Insights opens in about a tenth of a second with five years of made-up
+data on the emulator, and in under a fifth of a second with your own history on your Pixel 7a, where
+release 0.3.0 is now installed.
 
 ## What you get
 
@@ -92,6 +93,17 @@ each; medians averaged):
 | Warm start, initial display | 106 ms | 111 ms |
 | Add expense typing, frame CPU time P90 | 24.6 ms | 23.0 ms |
 
+**On your Pixel 7a, release 0.3.0 with your data** (19 Dec, installed as an update after your fresh
+backup; read-only, nothing added or changed):
+
+| Metric | Result | Budget |
+|---|---|---|
+| Insights open: tap → cards drawn, first open after a cold start (median of 5) | **193 ms** (161–224) | ≤ 300 ms |
+
+Smoke check: data health check "All good: summaries match all records"; Insights, Months by year, Compare
+and a category's page all open; no crash or freeze recorded. The timing uses the app's own `SpendlyPerf`
+log of the same trace section the benchmark reads.
+
 No regression: Insights adds nothing to start-up (it loads only when opened). Differences of a few percent
 either way are within the emulator's run-to-run noise.
 
@@ -133,8 +145,8 @@ and `verify.sh`'s privacy scan passes.
 ## Gate steps
 
 1. `verify.sh` green; Insights benchmark within budget; start-up compared with Phase 2 (above). Done.
-2. Phase 2 gate closes (Drive check, 19 Dec) and is tagged.
-3. You save a fresh backup from Spendly (Settings › Export backup file).
+2. Phase 2 gate closes (Drive check, 19 Dec) and is tagged. Done.
+3. You save a fresh backup from Spendly (Settings › Export backup file). Done.
 4. Release 0.3.0 installed over your Spendly (an update: your data stays); smoke check and Insights timing
-   on the phone, read-only.
-5. Tag `phase-3`.
+   on the phone, read-only (above). Done.
+5. Tag `phase-3`. Done.

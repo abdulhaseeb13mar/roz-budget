@@ -11,13 +11,11 @@
 - **Phase 2 passed** (19 Dec 2026, tag `phase-2`; gate report: [reports/phase-2.md](reports/phase-2.md)).
   The Drive connection held for 25 h with silent tokens; Spendly Dev is off the phone. Compiled phone
   medians for 0.2.0: cold 112 ms first frame / 134 ms data, warm 28 ms, Quick Add 112 / 130 ms.
-- **Phase 3 in progress** (started 18 Dec, alongside the Phase 2 Drive wait). Done: P3-01 Summary Engine v2, P3-02 chart
-  foundation, P3-03–P3-06 (Insights dashboard, category detail, compare, months-by-year table, insight rules),
-  P3-07 real-data golden check. P3-08 gate: emulator criteria met ([reports/phase-3.md](reports/phase-3.md));
-  left: release 0.3.0 on the phone after the Phase 2 gate and a fresh backup, then tag `phase-3`.
+- **Phase 3 passed** (19 Dec 2026, tag `phase-3`; gate report: [reports/phase-3.md](reports/phase-3.md)).
+  Release 0.3.0 is on the owner's phone; Insights opens in 193 ms there with their full history.
 - **Phase 4 in progress** (started 18 Dec). Done: P4-01 to P4-07 (Drive tested on the emulator and with a mock
-  server; the phone check waits until the Phase 2 gate frees the dev app). Next: P4-08 release 1.0 on the
-  phone, after the Phase 2 gate, the 0.3.0 install and a fresh backup from the owner.
+  server; the phone check waits until the Phase 2 gate frees the dev app). Next: Drive end to end on the
+  phone with the dev build (one consent tap by the owner), then P4-08 release 1.0.
 - **Website live** at https://rozbudget.download (19 Dec, T73): home page, user guide, privacy policy and
   terms for Google's Branding page, under the app's future name Roz Budget. Source in `website/`.
   `hello@rozbudget.download` receives and replies (T74).
@@ -206,10 +204,14 @@
   table, December's overview and projection, November's pace, 2025's patterns, top 10, the 12-month trend).
   All match; failures name the figure, never the amount. Synthetic fixtures: the engine, rules and feature
   tests above.
-- [ ] P3-08 Phase 3 gate: Insights open (tap → cards drawn) is an async trace section (`OpenTrace`) read by
+- [x] P3-08 Phase 3 gate: Insights open (tap → cards drawn) is an async trace section (`OpenTrace`) read by
   `InsightsBenchmark` on five years of made-up data, loaded by a seeding screen that exists only in the
   benchmark builds (`app/src/benchmarkRelease`, shell-only). 121 ms median vs the 300 ms budget. Baseline
-  profile regenerated with an Insights journey. Left: phone install and tag.
+  profile regenerated with an Insights journey. Phone (19 Dec): release 0.3.0 (built from `7cb7bb9`, as
+  later commits carry Phase 4 code) installed as an update after the owner's fresh backup, first install
+  date unchanged; health check "All good"; Insights open 193 ms median (161–224, 5 cold opens, the app's
+  `SpendlyPerf` log); Months by year, Compare and a category page open; no crash or ANR. **Passed, tag
+  `phase-3`.**
 
 ## Phase 4 — Backup, restore & release
 
