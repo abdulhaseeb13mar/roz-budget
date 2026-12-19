@@ -100,7 +100,7 @@ composed from the Roborazzi golden `feature/settings/src/test/screenshots/backup
    the domain lapses). The proof is a TXT record `google-site-verification=…` at the apex: keep it, or the
    verification lapses.
 2. ~~Publish app~~ **Done 19 Dec: In production.** Google then shows "Your app requires verification":
-   submit brand verification from the Verification Centre (step below).
+   brand verification passed at once from the Verification Centre, and the branding is published (19 Dec).
    Before: **Google Auth Platform › Audience › Publish app** (Testing → In production). While the app is in
    Testing, Google ends the Drive connection after 7 days. `drive.file` is non-sensitive, so no security
    review is needed. Then submit brand verification if the Verification Center asks for it (a few days).

@@ -278,7 +278,13 @@ already in Spendly (U5, T36), so P4-08 is install + first Drive backup + test re
   Backup history rows read as one TalkBack item. 200% font screenshots added for Backup & restore and
   Delete all data. `docs/USER_GUIDE.md` written from the app's own labels and rules.
 - [ ] P4-08 Release 1.0 on the phone, first Drive backup, test restore into the dev app (`docs/USER_GUIDE.md`
-  done in P4-07)
+  done in P4-07). 19 Dec: 1.0.0 (versionCode 4) smoke-tested as a release build on the emulator, then
+  installed on the phone as an update after the owner's 18:00 backup (first install date unchanged,
+  widget alarms kept); health check "All good"; widgets idle; Drive connected by the owner (one tap;
+  Google's sheet names the installed app, "Spendly", even with Roz Budget branding published) and the
+  first backup of the real data uploaded at once; notifications allowed. **Left (20 Dec):** the dev
+  app's first scheduled upload, compiled start-up timing of 1.0 on the phone, restore of the real Drive
+  backup into the dev app (then disconnect and uninstall it).
 - [ ] P4-09 Phase 4 gate, tag `v1.0.0`
 
 ## Open items needing the owner
@@ -287,8 +293,7 @@ already in Spendly (U5, T36), so P4-08 is install + first Drive backup + test re
 - [x] Pair the phone for wireless debugging (18 Dec; `adb` needs `source scripts/env.sh`, so pairing runs through Claude)
 - [x] Google Cloud setup for Drive (18 Dec: project "Spendly", External, in Testing with the owner as test user)
 - [x] (Before P4 auto-backups) Publish the Google app to In production (T50). **In production since 19 Dec**
-  (no more 7-day approvals). Left for the owner: brand verification (Verification Centre › submit), which
-  Google asks for because of the name and logo; Drive works while it is reviewed. The home page, privacy policy
+  (no more 7-day approvals). Branding verified and published the same day (Verification Centre). The home page, privacy policy
   and terms are live at https://rozbudget.download (T73). Done 19 Dec: contact email (receives and
   replies), Cloudflare hardening, Branding page as **Roz Budget** (T74). Domain verified in Google Search
   Console (19 Dec, the owner's Gmail). Left: Audience › Publish app after the Phase 2 Drive check ends,
