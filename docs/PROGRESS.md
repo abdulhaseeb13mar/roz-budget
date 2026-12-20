@@ -382,7 +382,7 @@ Plan: [PLAN.md §12, Phase 5](PLAN.md). Started 20 Dec (owner: "go ahead and sta
 - [ ] P5-05 Website. Done 20 Dec: the privacy policy gains "Google Play" (installs and updates, opt-in
   crash statistics in Play Console), the SIM/network country read once on the phone to suggest a
   currency, and Send feedback; the guides (site and `USER_GUIDE.md`) gain Currency and Send feedback, and
-  the home page's money card says "Your currency, your way". **Left:** Play badge at launch (P5-11).
+  the home page's money card says "Your currency, your way". Deployed 20 Dec and checked live. **Left:** Play badge at launch (P5-11).
 - [x] P5-06 Send feedback in Settings › About: an email draft to `hello@rozbudget.download` with only
   "Roz Budget 1.1.0 (5)" and "Android 16 (API 36)"; without an email app a message gives the address.
 - [ ] P5-07 Play Console setup with the owner; first bundle on Internal testing

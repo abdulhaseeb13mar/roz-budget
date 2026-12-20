@@ -41,6 +41,8 @@ scripts/verify.sh                           # everything a commit must pass
 scripts/benchmark.sh                        # macrobenchmarks on the emulator
 scripts/baseline-profile.sh                 # regenerate baseline + startup profiles (commit the output)
 scripts/a11y-check.sh                       # accessibility walk on the emulator (never a phone)
+scripts/play-bundle.sh                      # Play bundle, upload-key signed and checked, into play/release/
+scripts/bundle-smoke.sh                     # install what Play would deliver, on the emulator only
 python3 -I scripts/test-summary.py <module> # summarise JUnit XML for a module
 python3 -I scripts/ui.py tap|wait|dump|shot # drive the device UI over adb for E2E checks
 cd website && npx wrangler dev              # preview rozbudget.download locally (Node >= 22.19: Homebrew's)
@@ -72,6 +74,8 @@ state; writes go through one path per aggregate and notify `LedgerChangeListener
 - Wrangler needs Node >= 22.19; the default nvm Node (22.13) fails. Use `export PATH=/opt/homebrew/bin:$PATH`.
 - The website's CSP blocks inline `style=""` and `<script>`: set dynamic styles through CSSOM from `site.js`.
   Chrome's full-page screenshots repeat content past 16,384 px, so check the long home page section by section.
+- After the project folder moves, dexing fails on stale absolute paths in transform caches: `./gradlew clean`.
+- Release builds are signed with the Play upload key (`rozbudget.upload.*`), never the app signing key (T80).
 - Emulator benchmarks drift with host load (a Spotlight burst doubled every startup figure). Judge a
   regression only by interleaved A/B runs against a `git worktree` of the baseline tag, and read the
   Perfetto traces: a lower time-to-initial-display can just mean a blank first frame.
