@@ -120,6 +120,7 @@ server, an account, or the AI assistant of Phase 6, which would send summaries t
 | Feature graphic | `play/listing/en-US/images/featureGraphic.png` (1024×500) |
 | Phone screenshots | `play/listing/en-US/images/phoneScreenshots/`, in file-name order |
 | Tablet and other screenshots | none |
+| AI asset declaration | **Label assets as created or edited using AI**, then tick the **icon** and the **feature graphic** only: the logo was designed with Claude. The screenshots are real captures of the app with captions and frames drawn by a script, so they are not labelled. Google leaves the call to the developer, per asset ([Play Console Help](https://support.google.com/googleplay/android-developer/answer/17262077)). |
 
 ## Store settings
 
