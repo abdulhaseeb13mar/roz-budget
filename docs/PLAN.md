@@ -1,6 +1,6 @@
 # Roz Budget — Development Plan
 
-**Version** 1.0 · 18 Dec 2026 · **Status:** awaiting your approval
+**Version** 1.1 · 20 Dec 2026 · **Status:** Phases 1–4 done (v1.0.0); Phase 5 awaiting your approval
 **Product owner:** you · **Lead engineer & tester:** Claude
 
 ---
@@ -20,7 +20,8 @@ Roz Budget is a native Android expense tracker built around two promises:
 | **Phase 2** | **Organize & explore.** Category management (create, edit, archive, merge, move). Explore with any date range and period totals. Filters, saved views, bulk edit, and the home-screen widget. |
 | **Phase 3** | **Insights.** Analytics dashboard, charts, comparisons, spending patterns, and rule-based insight cards. |
 | **Phase 4** | **Backup, restore & release.** Automatic Drive backups (3×/day to 1×/year, default 2×/day). Restore and merge-import. Settings, performance hardening, v1.0, and cutover from Wallet. |
-| **Phase 5 (later)** | AI assistant using your own API key. Not built now, but its data foundations are laid from day 1. |
+| **Phase 5** | **Google Play release** (added 20 Dec 2026). Each user's own currency, a Play bundle signed with your existing key, store listing and policy answers, a 14-day closed test, then production in every country. |
+| **Phase 6 (later)** | AI assistant using your own API key. Not built now, but its data foundations are laid from day 1. |
 | **Your time** | Pair your phone once, a ~10-minute Google Cloud setup, two consent taps, and the cutover. I do everything else, including testing on your phone. |
 
 Phases run back-to-back without waiting on you. Each ends with a written report, screenshots and an updated build on your phone.
@@ -37,8 +38,8 @@ Phases run back-to-back without waiting on you. Each ends with a written report,
 - multiple currencies or accounts
 - sync between devices
 - iOS
-- Play Store publishing
-- the AI assistant (Phase 5)
+- Play Store publishing (now Phase 5, §12)
+- the AI assistant (Phase 6)
 
 | # | Success criterion (checked at the Phase 4 gate) | Target |
 |---|---|---|
@@ -932,9 +933,104 @@ Your real CSV and any expectations derived from it stay **local and git-ignored*
 
 Want to switch earlier? Say "switch now" at any phase gate. I'll do the import then, and you stop using Wallet from that day.
 
+### Phase 5 — Google Play release
+
+Added 20 Dec 2026, after the Phase 4 gate.
+
+**At the end you have** Roz Budget on Google Play in every country, free, and your own phone updating from Play like any other app, with your data untouched.
+
+**Your decisions (20 Dec, U6–U9):**
+- a personal developer account created after Nov 2023, so Google's 14-day closed test applies;
+- worldwide, with each user's own currency;
+- Play keeps your existing signing key;
+- free, with no ads and no in-app purchases.
+
+**What Google requires, and where we stand** (checked 20 Dec 2026 against Play Console Help):
+
+| Requirement | Roz Budget today | Task |
+|---|---|---|
+| New apps target API 36 or higher | targets 37 | none |
+| Upload as an Android App Bundle (`.aab`) | builds APKs | P5-02 |
+| 16 KB memory pages | both native libraries aligned to 16 KB | checked by `verify.sh` from P5-02 |
+| Personal accounts: a closed test with at least 12 testers opted in for 14 days in a row, then a production-access application (review "usually seven days or less") | — | P5-09, P5-10 |
+| Privacy policy URL | https://rozbudget.download/privacy | P5-05 adds Google Play |
+| Data safety form | nothing collected, nothing shared | P5-04 |
+| Financial features declaration (every app answers) | none of the listed features | P5-04 |
+| Store assets: 512 px icon, 1024×500 feature graphic, 2–8 phone screenshots (at least 4 at 1080 px or more to be eligible for recommendations) | icon only | P5-03 |
+| Foreground service types (targets 34+) | no typed foreground permission; the Drive worker runs as a plain foreground service only on Android 9–11 | none expected |
+| Advertising ID declaration | no `AD_ID` permission | answer "No" |
+
+**Tasks:**
+
+- **P5-01 Every user's own currency (U7, T79):**
+  - A fresh install takes its currency from the SIM or network country, then the phone's region, then US dollars. The SIM comes first because many phones run English (US) while their owner pays in another currency.
+  - The Welcome screen shows it ("Currency: PKR · Rs · Change") before Start fresh or Restore.
+  - Settings: "Currency symbol" becomes **Currency**, a searchable list of world currencies, with the symbol still editable. "Show paisa (decimals)" becomes **Show decimals**, on by default where the currency's minor unit is used day to day (off for PKR, INR, JPY and similar).
+  - Existing installs keep their money format. An update that finds data but no saved currency writes PKR/Rs, so your phone doesn't change. Tested with a 1.0.0 database and settings file.
+  - The app keeps one currency and doesn't convert: changing the currency relabels every amount. Amounts keep two decimal places, so the three-decimal currencies (KWD, BHD, OMR and a few others) round to two. The guide says so.
+- **P5-02 Play bundle and signing (U8, T80):**
+  - Version 1.1.0 (versionCode 5), built as an `.aab` by `:app:bundleRelease`.
+  - A new **upload key** (RSA 4096 in `~/.rozbudget/keys/`, passwords in `~/.gradle/gradle.properties`). Release builds are signed with it from now on.
+  - Your current key becomes Play's **app signing key**, so Play's copies match the one on your phone and the Google sign-in client for Drive keeps working. I encrypt the key on this Mac with Google's PEPK tool, which you download from Play Console. You upload the encrypted file and the upload certificate once, before the first bundle. Back up the new upload key as you did the first one. A lost upload key can be reset by Google; the app signing key can't.
+  - `verify.sh` also checks the bundle: target SDK, 16 KB alignment, the permission list, no `AD_ID`, the upload-key signature, and a versionCode above the last release.
+  - The emulator runs what Play will deliver, built from the bundle with `bundletool`, through the release smoke test.
+- **P5-03 Store listing (T81):** kept in `play/listing/en-US/`, so it is versioned and privacy-scanned.
+  - Title "Roz Budget: Expense Tracker" (27 of 30 characters), short description (at most 80), full description (at most 4,000), release notes.
+  - 8 captioned phone screenshots, 1080×1920, light and dark, made by a script from the emulator with made-up data in US dollars.
+  - Feature graphic 1024×500; the existing 512 px icon.
+  - Category Finance; contact `hello@rozbudget.download`; website https://rozbudget.download. English (US) only at launch.
+- **P5-04 Play Console answers (T82):** `docs/PLAY_CONSOLE.md` gives, for every App content form, the exact answer and the reason.
+  - Privacy policy URL. App access: everything works without an account. Ads: none.
+  - Content rating: a utility with no violence, no user interaction and no purchases, which should rate Everyone / PEGI 3.
+  - Target audience: 18 and over, which keeps the app out of Google's Families programme.
+  - Data safety: no data collected, no data shared. Google's Data safety FAQ: when "the user chooses to upload their data directly to their own external drive or cloud storage account (such as Google Drive…)", under that provider's terms, and the developer never collects the data, "your app does not need to declare the collection". Exports and crash logs leave the phone only through the share sheet, when you choose.
+  - Financial features: "My app doesn't provide any financial features". Expense tracking isn't among the listed features (banking, loans, payments, trading, credit monitoring, financial advice, insurance). If Google disagrees, the fallback is Support services › Other.
+  - Government, health, news: no.
+- **P5-05 Website:** the privacy policy adds Google Play: how the app is installed and updated, Google's crash statistics from people who allow them, and Play's own terms. "Coming soon" stays until production, then becomes Google's official "Get it on Google Play" badge. The guide covers the currency settings.
+- **P5-06 Feedback from the app:** Settings › About › **Send feedback** opens an email to `hello@rozbudget.download` with the app and Android versions filled in, and nothing else. Testers use it, and Google asks about feedback when we apply for production.
+- **P5-07 Play Console setup** (you, about 45 minutes, with my step-by-step list): create the app, provide the signing key and upload certificate, paste the listing, fill in App content from P5-04, and upload the first bundle to **Internal testing**.
+- **P5-08 Your phone moves to Play** (an agreed step, with a fresh backup first): you join internal testing, and Play updates your installed 1.0.0 to 1.1.0 in place, because the key matches. I check data, Drive backups, widgets and timings as at the Phase 4 gate.
+- **P5-09 Closed test, 14 days:**
+  - You invite testers: 12 is Google's minimum, so aim for 15–20 for a buffer. Use an email list in Play Console or a Google Group. Someone who opts out and back in starts their 14 days again.
+  - I give you a message to send them: how to join, keep the app installed for 14 days, use it a few times, and send feedback.
+  - Google reviews the first closed release, which takes hours to a few days.
+  - During the test I watch Android vitals, the pre-launch report and feedback, and ship fixes as updates.
+- **P5-10 Production access:** Google asks about recruiting, engagement, feedback, changes made and readiness. I draft the answers from the real record of the test; you submit them.
+- **P5-11 Launch and gate:** production release in every country, the badge on the website, tag `v1.1.0`, and the Phase 5 gate report.
+
+**Your time:**
+- recruiting testers (start now: it is the longest step);
+- about 45 minutes of Play Console setup;
+- about 3 minutes per update upload;
+- joining the test on your phone;
+- submitting the production application.
+
+**Timeline:** about four weeks, mostly waiting on Google.
+
+| When | What |
+|---|---|
+| Days 1–2 | P5-01 to P5-06 (me); you recruit testers |
+| Days 2–3 | P5-07 setup, internal test, your phone on Play (P5-08); closed release submitted |
+| Days 3–5 | Google reviews the closed release |
+| Next 14 days | the closed test runs; fixes ship as updates |
+| About day 20 | apply for production; review usually 7 days or less |
+| About day 27 | live on Google Play |
+
+**Gate:**
+- the listing is live in every country;
+- your phone updated through Play with every record, Drive backups and widgets intact;
+- no crashes or ANRs in Android vitals over the test;
+- a fresh install with a Pakistani, US or Japanese SIM or region starts in that currency;
+- `verify.sh` is green, bundle checks included.
+
+**Risks:**
+- *Too few testers, or too little use:* Google can ask for more testing. Recruit 15–20 and send reminders on days 3 and 10.
+- *A declaration is rejected:* the answers in P5-04 cite Google's own wording; fix and resubmit the same day.
+- *The key step is missed:* Play would make its own key, and your phone's copy couldn't update from Play. That would mean backup, uninstall, install from Play, restore, and one more Drive sign-in client. P5-07 provides the key before anything is uploaded.
+
 ---
 
-## 13. Phase 5 (future, not part of this plan) — AI assistant
+## 13. Phase 6 (future, not part of this plan) — AI assistant
 
 **Design sketch, so nothing built now blocks it:**
 
@@ -959,7 +1055,7 @@ Want to switch earlier? Say "switch now" at any phase gate. I'll do the import t
   - the Summary Engine API and SQL views
   - the insight rules
 
-**At Phase 5 kickoff:** current provider docs, models and pricing are re-checked.
+**At Phase 6 kickoff:** current provider docs, models and pricing are re-checked.
 
 ---
 

@@ -20,6 +20,8 @@
 - **Website live** at https://rozbudget.download (19 Dec, T73): home page, user guide, privacy policy and
   terms for Google's Branding page. Source in `website/`.
   `hello@rozbudget.download` receives and replies (T74).
+- **Phase 5 planned** (20 Dec): Google Play release, worldwide and free ([PLAN.md §12](PLAN.md)). Awaiting
+  the owner's approval. The repo is on GitHub as `roz-budget` (the folder too); tags pushed.
 
 ## Decisions log
 
@@ -84,6 +86,16 @@
 | 2026-12-19 | T75 | The app-start widget redraw (T72) runs at most every 12 h (`Widgets.healIfDue`). Each Glance `updateAll` keeps its session worker, and so the process, alive for up to a minute; on every start that cost battery for nothing and made `am kill` refuse to end the process, so most phone "cold" timings were warm. Writes and the midnight alarm still redraw at once, and T72's still layouts keep a lost update harmless in between. | Claude |
 | 2026-12-19 | T76 | **Rename to Roz Budget** before release (owner, 19 Dec): the app name, every identifier (code packages, classes, plugin ids, resources, deep links, the Drive folder "Roz Budget Backups", backup files `rozbudget-backup-….rozbudget` with format label `rozbudget-backup`), the docs and the signing-key folder (`~/.rozbudget/keys/`). The application ID becomes `app.rozbudget` (`.dev`, `.bench`), chosen by the owner because Play fixes it for good: the renamed app installs beside the old one, so the owner's data moves by backup and import, Drive is reconnected (a new Android OAuth client per ID, same signing key) and the widgets are added again. `verify.sh` fails on any tracked file that names the working name. Docs and reports, history included, use the new name and IDs; git history keeps the old ones. | Owner |
 | 2026-12-19 | T77 | Backups made before the rename are converted once, outside the app, by a git-ignored script in `realdata/` (format label, file names recorded in import history, data checksum), as T36 did for the previous app's history. The app reads Roz Budget backups only and has no code for the old label. | Owner |
+| 2026-12-20 | U6 | Google Play: the developer account is personal and newer than Nov 2023, so the release goes through Google's closed test (12+ testers, 14 days in a row) before production | Owner |
+| 2026-12-20 | U7 | Launch worldwide; each user starts in their own currency | Owner |
+| 2026-12-20 | U8 | Play keeps the existing app signing key (provided through PEPK); a new upload key signs releases | Owner |
+| 2026-12-20 | U9 | Free, with no ads and no in-app purchases | Owner |
+| 2026-12-20 | T78 | The Google Play release is Phase 5; the AI assistant becomes Phase 6. | Claude |
+| 2026-12-20 | T79 | Default currency: SIM country, then network country, then the phone's region, then USD (no permission needed); shown on Welcome with Change. Existing installs with data but no saved currency are pinned to PKR/Rs on update. One currency per ledger, no conversion; amounts stay at two decimals. | Claude |
+| 2026-12-20 | T80 | Release builds are signed with the upload key only; the app signing key stays in the owner's backups and Play. Local release APKs then can't overwrite Play's copy on the phone. | Claude |
+| 2026-12-20 | T81 | Store listing: "Roz Budget: Expense Tracker", Finance, English (US), contact `hello@rozbudget.download`; text and assets in `play/listing/` from made-up data; screenshots in US dollars. | Claude |
+| 2026-12-20 | T82 | Play Console answers: Data safety "no data collected or shared" (Google's FAQ on uploads to the user's own Drive); financial features "none" (fallback Support services › Other); audience 18+; no ads; no advertising ID. Written out in `docs/PLAY_CONSOLE.md`. | Claude |
+| 2026-12-20 | T83 | The owner uploads releases in Play Console; no Play Developer API service account, so no long-lived Play credential on the Mac. Revisit if updates become frequent. | Claude |
 | 2026-12-18 | T63 | Saved views go in backups as an optional `savedViews` field of `data.json` (the app's own saved-view JSON), written only when views exist, so earlier backups keep their bytes and format v1 stays readable both ways (unknown fields are ignored). Importing adds views or updates them by id and keeps views only this phone has, in every mode; category filters follow where the categories landed. Supersedes T42's "format v2". | Claude |
 | 2026-12-18 | T33 | Performance assertions run alone (`-Prozbudget.perf=true` in `verify.sh`); in a parallel suite they measure contention. Long ranges are served by a per-day series (`dateTotals`) or per-category totals; per-day-per-category is for ranges up to a year. | Claude |
 | 2026-12-18 | T34 | Slack compose-lints enforced as errors: public screens take a `modifier`, helpers have one root, view models are default parameters (assisted ones too). | Claude |
@@ -330,6 +342,23 @@ already in Roz Budget (U5, T36), so P4-08 is install + first Drive backup + test
   app's two OAuth clients (keep `app.rozbudget` and `app.rozbudget.dev`) and its Drive folders.
 - [x] P4-09 Phase 4 gate, tag `v1.0.0` (20 Dec): [reports/phase-4.md](reports/phase-4.md), S1–S6 met.
 
+## Phase 5 — Google Play release
+
+Planned 20 Dec (owner: "time for the next step, which is taking this app to officially on playstore").
+Plan: [PLAN.md §12, Phase 5](PLAN.md). Not started: awaiting approval.
+
+- [ ] P5-01 Every user's own currency (U7, T79)
+- [ ] P5-02 Play bundle and signing: 1.1.0 (vc 5), upload key, PEPK export, bundle checks in `verify.sh` (U8, T80)
+- [ ] P5-03 Store listing text, screenshots and feature graphic in `play/listing/` (T81)
+- [ ] P5-04 `docs/PLAY_CONSOLE.md`: every App content answer with its reason (T82)
+- [ ] P5-05 Website: privacy policy for Google Play; Play badge at launch
+- [ ] P5-06 Send feedback in Settings › About
+- [ ] P5-07 Play Console setup with the owner; first bundle on Internal testing
+- [ ] P5-08 The owner's phone updates from Play (fresh backup first)
+- [ ] P5-09 Closed test: 12+ testers opted in for 14 days in a row
+- [ ] P5-10 Production access application
+- [ ] P5-11 Production release, tag `v1.1.0`, Phase 5 gate report
+
 ## Open items needing the owner
 
 - [x] Approve the plan (17 Dec 2026)
@@ -345,6 +374,8 @@ already in Roz Budget (U5, T36), so P4-08 is install + first Drive backup + test
   `app.rozbudget.dev` (20 Dec); data moved to Roz Budget on the phone with Claude (20 Dec). The old app was
   removed by the owner (20 Dec). Left: delete its two OAuth clients.
 - [x] Back up the release signing key and its four gradle properties (done by the owner, 18 Dec)
+- [ ] (Phase 5) Recruit 15–20 testers with Android phones and Google accounts (12 is Google's minimum)
+- [ ] (Phase 5) Play Console setup with Claude's steps (P5-07); back up the new upload key
 
 ## Signing fingerprints (not secret; needed for Google Cloud in Phase 2)
 
