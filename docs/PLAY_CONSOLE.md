@@ -55,7 +55,7 @@ Google account. Then copy the "Join on the web" link.
 | Sign-in details (was App access) | "Is any part of your app restricted?" **No** | No account or login. Google Drive is optional and uses the Google account already on the phone, through Google's consent screen, so a reviewer needs no credentials from us; it works on Play installs because Play signs with the original key (T84). |
 | Ads | **No, my app does not contain ads** | U9. |
 | Content rating | See [the questionnaire](#content-rating-questionnaire) | Expected result: Everyone / PEGI 3 / IARC 3+. |
-| Target audience and content | Ages **18 and over** only. "Could your store listing unintentionally appeal to children?" **No** | A money app for adults. Choosing under-18 ages would bring the Families policy requirements. |
+| Target audience and content | Ages **18 and over** only; leave "Restrict users that Google has determined to be minors" **unticked**. "Could your store listing unintentionally appeal to children?" **No** | A money app for adults. Choosing under-18 ages would bring the Families policy requirements. Blocking minors isn't needed (rated Everyone, nothing sold) and Google's age estimates could turn away adult testers. |
 | News apps | **No** | |
 | Health apps | **My app does not have any health features** (or no box ticked, if that's how it is worded) | |
 | Government apps | **No** | |
