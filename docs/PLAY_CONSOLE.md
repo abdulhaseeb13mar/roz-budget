@@ -26,11 +26,13 @@ What the answers rest on (true of the app today; re-check them when a release ch
 | Free or paid | Free (U9). Google never lets a free app become paid. |
 | Declarations | Developer Program Policies, US export laws and Play App Signing terms: accept all three. |
 
-## App integrity › App signing (before the first upload)
+## Protected with Play › App signing (before the first upload)
 
-Choose **Change app signing key** › **Use a key from Java keystore** (the wording may be "Export and upload a key
-from Java keystore"). Download the PEPK tool and Google's encryption public key into a new, empty folder in
-Downloads and tell Claude. Claude encrypts the existing key and makes the upload certificate (P5-02, U8). Then:
+In the left menu: **Protected with Play** › expand **Play Store protection** › **Play app signing** › **Change app
+signing key** (the warning about existing testers doesn't apply before any upload) › **App signing preferences**:
+**Provide a copy of your app signing key**, never the preselected "Let Google manage…". Download Google's
+encryption key and the PEPK tool, and tell Claude. Claude moves them to `~/Downloads/roz-pepk/` and runs PEPK in a
+pseudo-terminal (it reads passwords only from a console), so no password reaches a command line (P5-02, U8). Then:
 
 - Upload the encrypted key: `~/.rozbudget/keys/play/encrypted-app-signing-key.zip`.
 - Upload the upload key's certificate: `~/.rozbudget/keys/play/upload-certificate.pem`.
