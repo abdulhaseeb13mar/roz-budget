@@ -386,10 +386,12 @@ Plan: [PLAN.md §12, Phase 5](PLAN.md). Started 20 Dec (owner: "go ahead and sta
   the home page's money card says "Your currency, your way". Deployed 20 Dec and checked live. **Left:** Play badge at launch (P5-11).
 - [x] P5-06 Send feedback in Settings › About: an email draft to `hello@rozbudget.download` with only
   "Roz Budget 1.1.0 (5)" and "Android 16 (API 36)"; without an email app a message gives the address.
-- [ ] P5-07 Play Console setup with the owner. 20 Dec: app created (`app.rozbudget`); Play App Signing uses the
+- [x] P5-07 Play Console setup with the owner. 20 Dec: app created (`app.rozbudget`); Play App Signing uses the
   original key (T84), uploaded with PEPK, and the upload key's certificate: the owner checked both fingerprints
   (`C3:14:03:E6…` app, `F4:99:81:9B…` upload). 1.1.0 (5) published on Internal testing to the owner's list.
-  **Left:** App content forms, store listing and store settings from `PLAY_CONSOLE.md`.
+  All 11 Dashboard setup tasks done by the owner with `PLAY_CONSOLE.md` (privacy policy, sign-in details No,
+  ads No, content rating, 18+, Data safety no data, government/financial/health none, advertising ID No,
+  category Finance, store listing with the icon and feature graphic labelled as AI-made).
 - [ ] P5-08 The owner's phone updates from Play (fresh backup first)
 - [ ] P5-09 Closed test: 12+ testers opted in for 14 days in a row
 - [ ] P5-10 Production access application

@@ -1,8 +1,9 @@
 # Closed test: the message for testers (P5-09)
 
-Send this to each tester. Replace the two placeholders once Play Console gives you the links: the
-"Join on the web" link from Closed testing › Testers, and the Play Store link. Google needs at least 12
-testers opted in for 14 days in a row, so ask 15–20 people.
+Send this to each tester once their Google account email is on the closed test's email list and Google has
+approved the closed test release. The join link is the closed test's "Join on the web" link from Closed testing ›
+Testers (normally the one below; use the Console's if it differs). Google needs at least 12 testers opted in
+for 14 days in a row, so ask 15–20 people, and ask each for the email of the Google account on their phone.
 
 ---
 
@@ -15,8 +16,9 @@ testers?
 What it takes, in about 10 minutes over two weeks:
 
 1. Open this link on your Android phone, signed in with your Google account, and tap **Become a tester**:
-   `<JOIN-ON-THE-WEB LINK>`
-2. Install Roz Budget from Google Play: `<PLAY STORE LINK>` (it may take a few minutes to appear after step 1).
+   https://play.google.com/apps/testing/app.rozbudget
+2. Install Roz Budget from Google Play: https://play.google.com/store/apps/details?id=app.rozbudget
+   (it may take a few minutes to appear after step 1).
 3. **Keep it installed for 14 days**, and don't leave the test before then. If you leave and rejoin,
    Google restarts the count.
 4. Use it a few times: log some expenses, try Explore and Insights, maybe add the widget. Made-up amounts are
