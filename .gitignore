@@ -34,3 +34,6 @@ tools/out/
 # Website tooling (website/)
 website/node_modules/
 website/.wrangler/
+
+# Play bundles to upload (scripts/play-bundle.sh): build outputs, not sources
+play/release/

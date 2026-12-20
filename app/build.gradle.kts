@@ -7,16 +7,18 @@ plugins {
     alias(libs.plugins.aboutlibraries)
 }
 
-// Release signing comes from ~/.gradle/gradle.properties (never the repo). Without it, release
-// builds are unsigned, which is fine for CI and tests.
-val releaseStoreFile: String? = providers.gradleProperty("rozbudget.release.storeFile").orNull
+// Release builds are signed with the Play upload key (T80), from ~/.gradle/gradle.properties (never the
+// repo). The app signing key never signs a build: Play holds a copy and signs what it delivers, so a
+// local build can't overwrite Play's copy on a phone. Without the upload key, release builds are
+// unsigned, which is fine for CI and tests.
+val uploadStoreFile: String? = providers.gradleProperty("rozbudget.upload.storeFile").orNull
 
 android {
     namespace = "app.rozbudget"
     defaultConfig {
         applicationId = "app.rozbudget"
-        versionCode = 4
-        versionName = "1.0.0"
+        versionCode = 5
+        versionName = "1.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures {
@@ -24,12 +26,12 @@ android {
         resValues = true
     }
     signingConfigs {
-        if (releaseStoreFile != null) {
-            create("release") {
-                storeFile = file(releaseStoreFile)
-                storePassword = providers.gradleProperty("rozbudget.release.storePassword").get()
-                keyAlias = providers.gradleProperty("rozbudget.release.keyAlias").get()
-                keyPassword = providers.gradleProperty("rozbudget.release.keyPassword").get()
+        if (uploadStoreFile != null) {
+            create("upload") {
+                storeFile = file(uploadStoreFile)
+                storePassword = providers.gradleProperty("rozbudget.upload.storePassword").get()
+                keyAlias = providers.gradleProperty("rozbudget.upload.keyAlias").get()
+                keyPassword = providers.gradleProperty("rozbudget.upload.keyPassword").get()
             }
         }
     }
@@ -46,7 +48,7 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             resValue("string", "app_name", "Roz Budget")
             manifestPlaceholders["quickAddScheme"] = "rozbudget"
-            signingConfig = signingConfigs.findByName("release")
+            signingConfig = signingConfigs.findByName("upload")
         }
         // Used by :benchmark. Declared here (the baselineprofile plugin would otherwise create them
         // with the release id) so a benchmark install can never replace the real app on a phone.

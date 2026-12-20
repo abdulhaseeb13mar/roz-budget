@@ -359,7 +359,17 @@ Plan: [PLAN.md §12, Phase 5](PLAN.md). Started 20 Dec (owner: "go ahead and sta
   language. Tests: table, countries, defaults, switching, search; repository (fresh US/JP/IN, first write
   saves it, old install keeps rupees, region asked once and never when saved); Welcome and Settings view
   models; Welcome and Settings goldens re-recorded and reviewed.
-- [ ] P5-02 Play bundle and signing: 1.1.0 (vc 5), upload key, PEPK export, bundle checks in `verify.sh` (U8, T80)
+- [ ] P5-02 Play bundle and signing (U8, T80). Done 20 Dec: version 1.1.0 (5); upload key `rozbudget-upload.jks`
+  (RSA 4096, alias `upload`, CN=Roz Budget) in `~/.rozbudget/keys/` with its certificate in `keys/play/`, password
+  only in `~/.gradle/gradle.properties` (`rozbudget.upload.*`); release builds are signed with it and nothing
+  else. `scripts/play-bundle.sh` builds, checks and copies `play/release/rozbudget-<version>-<code>.aab`
+  (git-ignored); `scripts/bundle-check.py` (also in `verify.sh`): package, not debuggable, target SDK ≥ 36,
+  exact permissions, release notes for the versionCode, 16 KB-aligned native libraries, no working name,
+  signed by the upload key (`play/upload-certificate.sha256`) and never the app signing key. `bundletool`
+  1.18.3 pinned by SHA-256 (`scripts/bundletool.sh`). Emulator (`scripts/bundle-smoke.sh`, what Play delivers,
+  split APKs): fresh install says "US Dollar · $" (US SIM), Change › search "euro" › Euro; Start fresh;
+  18.50 + 6 saves € 24.50; Home "€ 24.50", "€ 1.22/day"; Settings: Euro (EUR), €, Show decimals on; Send
+  feedback opens Gmail. **Left:** encrypt the app signing key with PEPK once the owner downloads it (P5-07).
 - [ ] P5-03 Store listing text, screenshots and feature graphic in `play/listing/` (T81)
 - [ ] P5-04 `docs/PLAY_CONSOLE.md`: every App content answer with its reason (T82)
 - [ ] P5-05 Website: privacy policy for Google Play; Play badge at launch
@@ -397,6 +407,9 @@ Plan: [PLAN.md §12, Phase 5](PLAN.md). Started 20 Dec (owner: "go ahead and sta
 | Dev (debug key) | `app.rozbudget.dev` | `F4:C1:75:F9:65:29:C7:9E:6A:7E:67:55:13:4C:9F:A5:C2:2B:FC:A1` |
 
 ## Notes for future sessions
+
+- After the folder moved (20 Dec), incremental dexing still pointed into the old path: `./gradlew clean`
+  fixed it. Do the same after any move of the project folder.
 
 - Lint's Kotlin analysis crashed once during `verify.sh` ("Error while resolving FirRegularClassImpl from
   RAW_FIR") on unchanged test files, then passed on the next runs. If it recurs, re-run that lint task alone

@@ -22,7 +22,7 @@ if git grep -il --untracked "$old" || git ls-files --cached --others --exclude-s
   exit 1
 fi
 
-tasks=(spotlessCheck :core:model:test :core:domain:test testDebugUnitTest lintDebug :app:assembleDebug :app:assembleRelease)
+tasks=(spotlessCheck :core:model:test :core:domain:test testDebugUnitTest lintDebug :app:assembleDebug :app:assembleRelease :app:bundleRelease)
 if [[ "${1:-}" == "--coverage" ]]; then
   tasks+=(:core:domain:koverXmlReport :core:data:koverXmlReportDebug :core:database:koverXmlReportDebug :core:backup:koverXmlReportDebug)
 fi
@@ -36,6 +36,9 @@ for m in core/domain core/database core/datastore core/data core/backup core/des
   python3 -I scripts/test-summary.py "$m" | tail -1 | sed "s|^|$m: |"
 done
 if [[ "${1:-}" == "--coverage" ]]; then python3 -I scripts/coverage-summary.py; fi
+echo "== Play: the release bundle (P5-02)"
+BUNDLETOOL="$(scripts/bundletool.sh --ensure)" python3 -I scripts/bundle-check.py app/build/outputs/bundle/release/app-release.aab
+
 echo "== Performance: summary queries on 50k rows, run alone (budget 20 ms)"
 ./gradlew :core:database:testDebugUnitTest --rerun --tests "*SummaryPerformanceTest*" -Prozbudget.perf=true -i --console=plain \
   | grep -E "SummaryPerformance " | sed 's/^ *//'

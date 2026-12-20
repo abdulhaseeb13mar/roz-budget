@@ -957,7 +957,7 @@ Added 20 Dec 2026, after the Phase 4 gate.
 | Data safety form | nothing collected, nothing shared | P5-04 |
 | Financial features declaration (every app answers) | none of the listed features | P5-04 |
 | Store assets: 512 px icon, 1024×500 feature graphic, 2–8 phone screenshots (at least 4 at 1080 px or more to be eligible for recommendations) | icon only | P5-03 |
-| Foreground service types (targets 34+) | no typed foreground permission; the Drive worker runs as a plain foreground service only on Android 9–11 | none expected |
+| Foreground service types (targets 34+) | no typed foreground permission; the Drive worker runs as a plain foreground service only on Android 8–11 | none expected |
 | Advertising ID declaration | no `AD_ID` permission | answer "No" |
 
 **Tasks:**
