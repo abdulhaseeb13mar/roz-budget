@@ -1,10 +1,10 @@
 # Phase 4 gate report: Backup, restore & release
 
-**Status: in progress (draft of 19 Dec 2026).** Everything that needs no one is done and green: automatic
-Google Drive backups, restore and merge, the finished Settings, performance and accessibility passes, the
-user guide, and the rename to **Roz Budget** (application ID `app.rozbudget`). Left, with you: the Android
-sign-in clients for the new ID in Google Cloud, moving your data from the old app to Roz Budget on your
-phone, reconnecting Drive there, and the phone measurements below marked *pending*.
+**Status: passed (20 Dec 2026).** Roz Budget 1.0 is your app: your full history moved into it and checked
+identical, it backs up to your Google Drive by itself, and on your Pixel 7a it opens to your data in about
+a seventh of a second. Automatic backups, restore and merge, the finished Settings, performance and
+accessibility passes, the user guide and the rename (application ID `app.rozbudget`) are all done and
+green. Left for you, when you choose: removing the old app (then its two OAuth clients and Drive folders).
 
 ## What you get
 
@@ -33,11 +33,11 @@ phone, reconnecting Drive there, and the phone measurements below marked *pendin
 
 | # | Criterion | Result |
 |---|---|---|
-| S1 | Cold start to an interactive Home on your phone, ≤ 500 ms | 112 ms first frame on 0.2.0 (Phase 2, compiled); Roz Budget 1.0: *pending* |
+| S1 | Cold start to an interactive Home on your phone, ≤ 500 ms | Roz Budget 1.0: **118 ms** first frame, 140 ms to your data (compiled; 146 / 177 ms as installed) |
 | S2 | Launcher → expense saved, ≤ 4 taps plus digits | Widget `+` → digits → category → Save: 3 taps; app icon → `+` → digits → category → Save: 4 |
 | S3 | Import fidelity | Your full history, every record, imported and checked in Phase 1 (U5, T36); carried to Roz Budget on 20 Dec: every record verified on import, and Home, Insights and the health check identical to the old app |
 | S4 | Viewing freedom | Any dates, day to year, weekends, any categories (Phase 2), plus Insights (Phase 3) |
-| S5 | Backups | Drive end to end on your phone with the dev build (connect, upload, skip unchanged, restore, merge, replace, undo); first scheduled upload: *pending (20 Dec)*; Roz Budget's first Drive backup uploaded at connect (20 Dec) |
+| S5 | Backups | Drive end to end on your phone with the dev build (connect, upload, skip unchanged, restore, merge, replace, undo); first scheduled upload by itself on 20 Dec, 10:19 (due ~06:18, held by Doze until a maintenance window); Roz Budget's first Drive backup uploaded at connect (20 Dec) |
 | S6 | Quality | All suites green; 0 crashes or ANRs in on-device runs; StrictMode clean (P4-06) |
 
 ## Verification
@@ -69,7 +69,21 @@ round). Host load climbed during the run (5 → 12), so read the ranges, not sin
 Warm start came out slower in all three rounds. The code it runs is the same as Phase 3 (Home, its view
 model, theme and libraries are unchanged; the shell only gained the notification hook), an earlier A/B in
 Phase 4 showed no difference, and Phase 3's own report measured 111 ms for the same figure. It stays within
-budget, and on your phone the warm start of 1.0 measured 31 ms. On your phone with Roz Budget: *pending*.
+budget, and on your phone it doesn't show: Roz Budget's warm start is 28 ms, the same as 0.2.0 in Phase 2.
+
+On your Pixel 7a, with your full history (8 cold, 6 warm and 6 Quick Add starts per column, medians;
+cold starts via Home + process end, so Android's alarms stay intact):
+
+| Metric | 0.2.0 (Phase 2, compiled) | Roz Budget 1.0 as installed | Roz Budget 1.0 compiled |
+|---|---|---|---|
+| Cold start, first frame | 112 ms | 146 ms (127–173) | **118 ms** (105–130) |
+| Cold start, your data shown | 134 ms | 177 ms (155–200) | **140 ms** (126–162) |
+| Warm start | 28 ms | 30 ms (27–38) | **28 ms** (23–36) |
+| Quick Add, first frame / ready | 112 / 130 ms | 153 / 186 ms | **115 / 138 ms** |
+
+"Compiled" is what Android does by itself overnight while charging; it was triggered once with
+`cmd package compile -m speed-profile` (no data touched). Every cold start was really cold: the widget
+redraw no longer holds the process (T75).
 
 Release APK: 4.17 MB (3.65 MB at Phase 3: Google sign-in, OkHttp, WorkManager, the licence list).
 
@@ -107,9 +121,9 @@ git-ignored folder; fixtures, goldens and this report use made-up figures.
 1. `verify.sh` green; start-up compared with Phase 3; accessibility walk; release smoke (above). Done.
 2. Rename to Roz Budget, code side (P4-10). Done.
 3. You add Android OAuth clients for `app.rozbudget` and `app.rozbudget.dev` in Google Cloud. Done (20 Dec).
-4. First scheduled Drive upload checked on the phone. *Pending:* at 09:09 it was due on time (queued ~06:18) and
-   held by Android's Doze while the phone lay unplugged; it runs at the next maintenance window or unlock.
+4. First scheduled Drive upload checked on the phone: due on time (queued ~06:18), held by Android's Doze while
+   the phone lay unplugged, uploaded by itself at 10:19. The dev build was then uninstalled. Done (20 Dec).
 5. Your data moved to Roz Budget on the phone: fresh backup from the old app, converted, imported,
    checked record by record; Drive connected (first backup uploaded); widgets added. Done (20 Dec).
-6. Phone timings of Roz Budget. *Pending.*
-7. Tag `v1.0.0`. *Pending.*
+6. Phone timings of Roz Budget (above). Done (20 Dec).
+7. Tag `v1.0.0`. Done.

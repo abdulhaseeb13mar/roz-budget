@@ -13,10 +13,10 @@
   medians for 0.2.0: cold 112 ms first frame / 134 ms data, warm 28 ms, Quick Add 112 / 130 ms.
 - **Phase 3 passed** (19 Dec 2026, tag `phase-3`; gate report: [reports/phase-3.md](reports/phase-3.md)).
   Release 0.3.0 is on the owner's phone; Insights opens in 193 ms there with their full history.
-- **Phase 4 in progress** (started 18 Dec). Done: P4-01 to P4-07; Drive end to end on the phone; 1.0 on the
-  phone with its first Drive backup (19 Dec). The owner then renamed the app to **Roz Budget** before
-  release (T76): code side done 19 Dec (P4-10). Next, with the owner: Android OAuth clients for the new
-  IDs, then the move of their data to Roz Budget on the phone, then the gate (P4-09).
+- **Phase 4 passed** (20 Dec 2026, tag `v1.0.0`; gate report: [reports/phase-4.md](reports/phase-4.md)).
+  **Roz Budget 1.0** (`app.rozbudget`, renamed before release, T76) is the owner's app with their full
+  history, backing up to Drive by itself. Phone, compiled: cold 118 ms first frame / 140 ms data, warm
+  28 ms, Quick Add 115 / 138 ms. The old app stays installed until the owner removes it.
 - **Website live** at https://rozbudget.download (19 Dec, T73): home page, user guide, privacy policy and
   terms for Google's Branding page. Source in `website/`.
   `hello@rozbudget.download` receives and replies (T74).
@@ -281,17 +281,18 @@ already in Roz Budget (U5, T36), so P4-08 is install + first Drive backup + test
   (`scripts/a11y-check.sh`, emulator only). A deliberately 20 dp button fails it, so the checks run.
   Backup history rows read as one TalkBack item. 200% font screenshots added for Backup & restore and
   Delete all data. `docs/USER_GUIDE.md` written from the app's own labels and rules.
-- [ ] P4-08 Release 1.0 on the phone, first Drive backup, test restore into the dev app (`docs/USER_GUIDE.md`
+- [x] P4-08 Release 1.0 on the phone, first Drive backup, test restore into the dev app (`docs/USER_GUIDE.md`
   done in P4-07). 19 Dec: 1.0.0 (versionCode 4) smoke-tested as a release build on the emulator, then
   installed on the phone as an update after the owner's 18:00 backup (first install date unchanged,
   widget alarms kept); health check "All good"; widgets idle; Drive connected by the owner (one tap;
   Google's sheet names the installed app, "Roz Budget", even with Roz Budget branding published) and the
-  first backup of the real data uploaded at once; notifications allowed. **Left (20 Dec):** the dev
-  app's first scheduled upload (09:09 check: due on time, queued by Android at ~06:18, 12 h after the last
-  upload, but held: the phone sat in deep Doze unplugged and the dev app is in the RARE standby bucket, so
-  network is blocked until a maintenance window or the next unlock; the dev build stays until it runs), compiled start-up timing of 1.0 on the phone, restore of the real Drive
-  backup into the dev app (then disconnect and uninstall it).
-- [ ] P4-10 Rename (T76, T77): code, resources, docs and key folder renamed; guard in `verify.sh`; tests,
+  first backup of the real data uploaded at once; notifications allowed. 20 Dec: the dev
+  app's first scheduled upload ran by itself at 10:19 (queued on time at ~06:18, 12 h after the last
+  upload, then held: the phone sat in deep Doze unplugged and the dev app was in the RARE standby bucket,
+  so network waited for a maintenance window); the old dev build was then uninstalled. The restore of real
+  data was proven by the move to Roz Budget instead (P4-10: converted backup imported, every record
+  verified, screens identical), so it never went into a dev build.
+- [x] P4-10 Rename (T76, T77): code, resources, docs and key folder renamed; guard in `verify.sh`; tests,
   screenshots, accessibility walk, A/B and start-up profiles redone; old-backup converter tested on the
   emulator. 19 Dec: renamed in one commit (314 files; `verify.sh` green; 26 screenshots changed, only the
   name, reviewed at 200% font too); release APK `app.rozbudget` "Roz Budget", same key, no trace of the
@@ -321,11 +322,13 @@ already in Roz Budget (U5, T36), so P4-08 is install + first Drive backup + test
   periodic job is registered (battery not low, network, timing); notifications allowed. Both widgets
   added (one each), the old app's removed; launcher idle. 09:09: Roz Budget's Drive job registered (ACTIVE
   bucket, next slot ~12:50); not compiled overnight (`verify`: the phone wasn't charging, so the background
-  dexopt didn't run). **Left:** phone timings of Roz Budget (as installed, and compiled), then the old app's removal when the owner says so (then delete its two OAuth
-  clients; its Drive folders can go too). With the owner: Android OAuth clients for the new IDs, install Roz Budget, import the
-  converted backup and check it record by record, connect Drive, add the widgets, then remove the old app
-  when the owner says so.
-- [ ] P4-09 Phase 4 gate, tag `v1.0.0` (after P4-10: the release is Roz Budget 1.0)
+  dexopt didn't run). 11:05, phone timings (8 cold, 6 warm, 6 Quick Add; every cold start really cold
+  now, T75): as installed cold 146 / 177 ms, warm 30, Quick Add 153 / 186; after `cmd package compile -m
+  speed-profile` (what Android does overnight while charging; no data touched) cold 118 / 140 ms, warm 28,
+  Quick Add 115 / 138 (0.2.0 in Phase 2: 112 / 134, 28, 112 / 130); 0 crashes. **Left, the owner's call:**
+  remove the old app after a day of Roz Budget's own backups, then delete its two OAuth clients and its
+  Drive folders.
+- [x] P4-09 Phase 4 gate, tag `v1.0.0` (20 Dec): [reports/phase-4.md](reports/phase-4.md), S1–S6 met.
 
 ## Open items needing the owner
 
