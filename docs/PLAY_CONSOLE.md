@@ -52,7 +52,7 @@ Google account. Then copy the "Join on the web" link.
 | Form | Answer | Why |
 |---|---|---|
 | Privacy policy | `https://rozbudget.download/privacy` | Live since 19 Dec. It covers the app, Drive, Android's backup, Google Play and the currency lookup. |
-| App access | **All functionality is available without any access restrictions** | No account or login. |
+| Sign-in details (was App access) | "Is any part of your app restricted?" **No** | No account or login. Google Drive is optional and uses the Google account already on the phone, through Google's consent screen, so a reviewer needs no credentials from us; it works on Play installs because Play signs with the original key (T84). |
 | Ads | **No, my app does not contain ads** | U9. |
 | Content rating | See [the questionnaire](#content-rating-questionnaire) | Expected result: Everyone / PEGI 3 / IARC 3+. |
 | Target audience and content | Ages **18 and over** only. "Could your store listing unintentionally appeal to children?" **No** | A money app for adults. Choosing under-18 ages would bring the Families policy requirements. |
