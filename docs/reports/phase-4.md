@@ -107,7 +107,8 @@ git-ignored folder; fixtures, goldens and this report use made-up figures.
 1. `verify.sh` green; start-up compared with Phase 3; accessibility walk; release smoke (above). Done.
 2. Rename to Roz Budget, code side (P4-10). Done.
 3. You add Android OAuth clients for `app.rozbudget` and `app.rozbudget.dev` in Google Cloud. Done (20 Dec).
-4. First scheduled Drive upload checked on the phone. *Pending (20 Dec).*
+4. First scheduled Drive upload checked on the phone. *Pending:* at 09:09 it was due on time (queued ~06:18) and
+   held by Android's Doze while the phone lay unplugged; it runs at the next maintenance window or unlock.
 5. Your data moved to Roz Budget on the phone: fresh backup from the old app, converted, imported,
    checked record by record; Drive connected (first backup uploaded); widgets added. Done (20 Dec).
 6. Phone timings of Roz Budget. *Pending.*

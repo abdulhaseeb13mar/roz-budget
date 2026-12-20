@@ -287,7 +287,9 @@ already in Roz Budget (U5, T36), so P4-08 is install + first Drive backup + test
   widget alarms kept); health check "All good"; widgets idle; Drive connected by the owner (one tap;
   Google's sheet names the installed app, "Roz Budget", even with Roz Budget branding published) and the
   first backup of the real data uploaded at once; notifications allowed. **Left (20 Dec):** the dev
-  app's first scheduled upload, compiled start-up timing of 1.0 on the phone, restore of the real Drive
+  app's first scheduled upload (09:09 check: due on time, queued by Android at ~06:18, 12 h after the last
+  upload, but held: the phone sat in deep Doze unplugged and the dev app is in the RARE standby bucket, so
+  network is blocked until a maintenance window or the next unlock; the dev build stays until it runs), compiled start-up timing of 1.0 on the phone, restore of the real Drive
   backup into the dev app (then disconnect and uninstall it).
 - [ ] P4-10 Rename (T76, T77): code, resources, docs and key folder renamed; guard in `verify.sh`; tests,
   screenshots, accessibility walk, A/B and start-up profiles redone; old-backup converter tested on the
@@ -317,8 +319,9 @@ already in Roz Budget (U5, T36), so P4-08 is install + first Drive backup + test
   Insights (44 lines, 22 figures) and the health check ("All good", same record count) identical; 0
   crashes. The owner connected Drive in Roz Budget (one tap); the first backup uploaded at once; the
   periodic job is registered (battery not low, network, timing); notifications allowed. Both widgets
-  added (one each), the old app's removed; launcher idle. **Left:** phone timings of Roz Budget once
-  Android has compiled it, then the old app's removal when the owner says so (then delete its two OAuth
+  added (one each), the old app's removed; launcher idle. 09:09: Roz Budget's Drive job registered (ACTIVE
+  bucket, next slot ~12:50); not compiled overnight (`verify`: the phone wasn't charging, so the background
+  dexopt didn't run). **Left:** phone timings of Roz Budget (as installed, and compiled), then the old app's removal when the owner says so (then delete its two OAuth
   clients; its Drive folders can go too). With the owner: Android OAuth clients for the new IDs, install Roz Budget, import the
   converted backup and check it record by record, connect Drive, add the widgets, then remove the old app
   when the owner says so.
