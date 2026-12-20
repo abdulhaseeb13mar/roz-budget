@@ -370,7 +370,7 @@ Plan: [PLAN.md §12, Phase 5](PLAN.md). Started 20 Dec (owner: "go ahead and sta
   1.18.3 pinned by SHA-256 (`scripts/bundletool.sh`). Emulator (`scripts/bundle-smoke.sh`, what Play delivers,
   split APKs): fresh install says "US Dollar · $" (US SIM), Change › search "euro" › Euro; Start fresh;
   18.50 + 6 saves € 24.50; Home "€ 24.50", "€ 1.22/day"; Settings: Euro (EUR), €, Show decimals on; Send
-  feedback opens Gmail. **Left:** encrypt the app signing key with PEPK once the owner downloads it (P5-07).
+  feedback opens Gmail. The app signing key was encrypted with PEPK for Play on 20 Dec (P5-07).
 - [x] P5-03 Store listing (T81) in `play/listing/en-US/`: title "Roz Budget: Expense Tracker", short and full
   description, release notes `changelogs/5.txt`, 8 captioned 1080×1920 screenshots (US dollars, made-up
   bench data seeded with `--es currency USD`), a 1024×500 feature graphic and the 512 icon. Rebuild:
@@ -386,7 +386,10 @@ Plan: [PLAN.md §12, Phase 5](PLAN.md). Started 20 Dec (owner: "go ahead and sta
   the home page's money card says "Your currency, your way". Deployed 20 Dec and checked live. **Left:** Play badge at launch (P5-11).
 - [x] P5-06 Send feedback in Settings › About: an email draft to `hello@rozbudget.download` with only
   "Roz Budget 1.1.0 (5)" and "Android 16 (API 36)"; without an email app a message gives the address.
-- [ ] P5-07 Play Console setup with the owner; first bundle on Internal testing
+- [ ] P5-07 Play Console setup with the owner. 20 Dec: app created (`app.rozbudget`); Play App Signing uses the
+  original key (T84), uploaded with PEPK, and the upload key's certificate: the owner checked both fingerprints
+  (`C3:14:03:E6…` app, `F4:99:81:9B…` upload). 1.1.0 (5) published on Internal testing to the owner's list.
+  **Left:** App content forms, store listing and store settings from `PLAY_CONSOLE.md`.
 - [ ] P5-08 The owner's phone updates from Play (fresh backup first)
 - [ ] P5-09 Closed test: 12+ testers opted in for 14 days in a row
 - [ ] P5-10 Production access application
