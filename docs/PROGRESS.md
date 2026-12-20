@@ -16,7 +16,7 @@
 - **Phase 4 passed** (20 Dec 2026, tag `v1.0.0`; gate report: [reports/phase-4.md](reports/phase-4.md)).
   **Roz Budget 1.0** (`app.rozbudget`, renamed before release, T76) is the owner's app with their full
   history, backing up to Drive by itself. Phone, compiled: cold 118 ms first frame / 140 ms data, warm
-  28 ms, Quick Add 115 / 138 ms. The old app stays installed until the owner removes it.
+  28 ms, Quick Add 115 / 138 ms. The old app was removed by the owner on 20 Dec.
 - **Website live** at https://rozbudget.download (19 Dec, T73): home page, user guide, privacy policy and
   terms for Google's Branding page. Source in `website/`.
   `hello@rozbudget.download` receives and replies (T74).
@@ -325,9 +325,9 @@ already in Roz Budget (U5, T36), so P4-08 is install + first Drive backup + test
   dexopt didn't run). 11:05, phone timings (8 cold, 6 warm, 6 Quick Add; every cold start really cold
   now, T75): as installed cold 146 / 177 ms, warm 30, Quick Add 153 / 186; after `cmd package compile -m
   speed-profile` (what Android does overnight while charging; no data touched) cold 118 / 140 ms, warm 28,
-  Quick Add 115 / 138 (0.2.0 in Phase 2: 112 / 134, 28, 112 / 130); 0 crashes. **Left, the owner's call:**
-  remove the old app after a day of Roz Budget's own backups, then delete its two OAuth clients and its
-  Drive folders.
+  Quick Add 115 / 138 (0.2.0 in Phase 2: 112 / 134, 28, 112 / 130); 0 crashes. The owner removed the
+  old app the same day (only `app.rozbudget` is on the phone). **Left, the owner's call:** delete the old
+  app's two OAuth clients (keep `app.rozbudget` and `app.rozbudget.dev`) and its Drive folders.
 - [x] P4-09 Phase 4 gate, tag `v1.0.0` (20 Dec): [reports/phase-4.md](reports/phase-4.md), S1–S6 met.
 
 ## Open items needing the owner
@@ -342,8 +342,8 @@ already in Roz Budget (U5, T36), so P4-08 is install + first Drive backup + test
   Console (19 Dec, the owner's Gmail). Left: Audience › Publish app after the Phase 2 Drive check ends,
   then brand verification if Google asks (`website/README.md`).
 - [x] Rename to Roz Budget (T76; code side in P4-10): Android OAuth clients for `app.rozbudget` and
-  `app.rozbudget.dev` (20 Dec); data moved to Roz Budget on the phone with Claude (20 Dec). Left: remove the
-  old app when the owner decides, then its two OAuth clients.
+  `app.rozbudget.dev` (20 Dec); data moved to Roz Budget on the phone with Claude (20 Dec). The old app was
+  removed by the owner (20 Dec). Left: delete its two OAuth clients.
 - [x] Back up the release signing key and its four gradle properties (done by the owner, 18 Dec)
 
 ## Signing fingerprints (not secret; needed for Google Cloud in Phase 2)
