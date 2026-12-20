@@ -393,7 +393,9 @@ Plan: [PLAN.md §12, Phase 5](PLAN.md). Started 20 Dec (owner: "go ahead and sta
   ads No, content rating, 18+, Data safety no data, government/financial/health none, advertising ID No,
   category Finance, store listing with the icon and feature graphic labelled as AI-made).
 - [ ] P5-08 The owner's phone updates from Play (fresh backup first)
-- [ ] P5-09 Closed test: 12+ testers opted in for 14 days in a row
+- [ ] P5-09 Closed test: 12+ testers opted in for 14 days in a row. 20 Dec: track "Closed testing - Alpha",
+  all countries, the owner's email list of testers, release 5 (1.1.0) from the library; sent for review
+  (managed publishing off, so it goes live when approved). Invite: `play/tester-invite.md`.
 - [ ] P5-10 Production access application
 - [ ] P5-11 Production release, tag `v1.1.0`, Phase 5 gate report
 
