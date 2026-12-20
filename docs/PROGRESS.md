@@ -397,7 +397,9 @@ Plan: [PLAN.md §12, Phase 5](PLAN.md). Started 20 Dec (owner: "go ahead and sta
   the owner confirmed the month total is unchanged (21 Dec). From now on the phone updates only from Play.
 - [ ] P5-09 Closed test: 12+ testers opted in for 14 days in a row. 20 Dec: track "Closed testing - Alpha",
   all countries, the owner's email list of testers, release 5 (1.1.0) from the library; sent for review
-  (managed publishing off, so it goes live when approved). Invite: `play/tester-invite.md`.
+  (managed publishing off, so it goes live when approved). Invite: `play/tester-invite.md`. Approved and
+  published by 21 Dec, with the store listing, App content and store settings (submission 1). **Next:** the
+  owner invites testers; the 14 days start when the 12th tester opts in.
 - [ ] P5-10 Production access application
 - [ ] P5-11 Production release, tag `v1.1.0`, Phase 5 gate report
 
