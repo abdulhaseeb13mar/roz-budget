@@ -20,6 +20,7 @@ What the answers rest on (true of the app today; re-check them when a release ch
 | Field | Answer |
 |---|---|
 | App name | `Roz Budget: Expense Tracker` |
+| Package name | `app.rozbudget`: permanent, and it must match the app on the owner's phone (never the `.dev` build's) |
 | Default language | English (United States) – en-US |
 | App or game | App |
 | Free or paid | Free (U9). Google never lets a free app become paid. |
