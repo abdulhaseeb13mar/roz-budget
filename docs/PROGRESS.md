@@ -392,7 +392,9 @@ Plan: [PLAN.md §12, Phase 5](PLAN.md). Started 20 Dec (owner: "go ahead and sta
   All 11 Dashboard setup tasks done by the owner with `PLAY_CONSOLE.md` (privacy policy, sign-in details No,
   ads No, content rating, 18+, Data safety no data, government/financial/health none, advertising ID No,
   category Finance, store listing with the icon and feature graphic labelled as AI-made).
-- [ ] P5-08 The owner's phone updates from Play (fresh backup first)
+- [x] P5-08 The owner's phone updates from Play. 20 Dec: fresh backup first, joined the internal test; Play
+  offered **Update** (not Install), so Play's signing key is the original (T84), and the update kept the data:
+  the owner confirmed the month total is unchanged (21 Dec). From now on the phone updates only from Play.
 - [ ] P5-09 Closed test: 12+ testers opted in for 14 days in a row. 20 Dec: track "Closed testing - Alpha",
   all countries, the owner's email list of testers, release 5 (1.1.0) from the library; sent for review
   (managed publishing off, so it goes live when approved). Invite: `play/tester-invite.md`.
