@@ -37,3 +37,33 @@ Thank you!
 
 > Quick reminder about Roz Budget: please keep it installed until <DATE 14 DAYS AFTER THE START>, and if you
 > have a minute, open it and log something. Any feedback helps. Thank you!
+
+## WhatsApp version (what the owner sends)
+
+`*bold*` is WhatsApp's formatting.
+
+```
+Hi! 👋 I've built an Android app called *Roz Budget*: a fast, private expense tracker. Before it can go live on Google Play, Google needs a few people to test it for 14 days. Could you be one of my testers? It takes about 10 minutes in total.
+
+*1. Join the test* (on your Android phone, with the Google account whose email you gave me):
+https://play.google.com/apps/testing/app.rozbudget
+Tap *Become a tester*.
+
+*2. Install the app from Google Play:*
+https://play.google.com/store/apps/details?id=app.rozbudget
+(If it says not found, wait a few minutes and try again.)
+
+*3. Keep it installed for 14 days* and don't leave the test before then; leaving restarts Google's count.
+
+*4. Use it a few times:* add some expenses (made-up amounts are fine), look at Explore and Insights, maybe add the widget.
+
+Tell me anything confusing or broken: just reply here, or in the app go to Settings › About › Send feedback.
+
+Your data stays on your phone: no account, no ads, no tracking. I can't see anything you enter. Thank you! 🙏
+```
+
+Reminder (day 3 and day 10):
+
+```
+Quick reminder about Roz Budget 🙂 Please keep it installed until *<date>*, and if you have a minute, open it and add an expense. Any feedback helps. Thanks!
+```
