@@ -32,6 +32,10 @@ MAIN = f"{PKG}/app.rozbudget.MainActivity"
 SEED = f"{PKG}/app.rozbudget.bench.BenchSeedActivity"
 FRESH = os.environ.get("FRESH") == "1"
 SET_CLOCK = os.environ.get("SET_CLOCK", "1") == "1"
+# SEED_CURRENCY=USD loads the bench data in US dollars (store screenshots); AMOUNT_KEYS are the
+# keypad labels typed on Add expense, comma-separated.
+SEED_CURRENCY = os.environ.get("SEED_CURRENCY", "")
+AMOUNT_KEYS = os.environ.get("AMOUNT_KEYS", "4,5,0,Plus; long press for minus,1,2,0").split(",")
 BOUNDS = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
 
 
@@ -163,7 +167,7 @@ def restore_clock(auto):
 
 def seed():
     adb("logcat", "-c")
-    adb("shell", "am", "start", "-W", "-n", SEED)
+    adb("shell", "am", "start", "-W", "-n", SEED, *(["--es", "currency", SEED_CURRENCY] if SEED_CURRENCY else []))
     for _ in range(90):
         if "seeded" in adb("logcat", "-d", "-s", "BenchSeed:I"):
             print("seeded")
@@ -195,10 +199,10 @@ def main():
         shot("home-light")
         night(True)
 
-        # Add expense: 450 + 120 on the keypad, then the first suggestion.
+        # Add expense: 450 + 120 on the keypad (AMOUNT_KEYS), then the first suggestion.
         tap("Add expense")
         wait("Suggested", exact=True)
-        for key in ["4", "5", "0", "Plus; long press for minus", "1", "2", "0"]:
+        for key in AMOUNT_KEYS:
             tap(key, wait_after=0.2)
         time.sleep(1)
         suggested = find("Suggested")

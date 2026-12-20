@@ -28,6 +28,7 @@ import kotlin.random.Random
  * Benchmark builds only: loads five years of made-up expenses through the normal import (so the
  * summaries come from the database triggers, as on a phone), then closes. Running it again adds
  * only days that weren't there. `am start -W -n app.rozbudget.bench/app.rozbudget.bench.BenchSeedActivity`
+ * `--es currency USD` loads the same habits in US dollars, for the store screenshots (T81).
  */
 @AndroidEntryPoint
 class BenchSeedActivity : ComponentActivity() {
@@ -38,7 +39,8 @@ class BenchSeedActivity : ComponentActivity() {
         lifecycleScope.launch {
             val file = File(cacheDir, "bench-seed.rozbudget")
             withContext(Dispatchers.Default) {
-                file.writeBytes(BackupCodec.encode(BenchData.fiveYears(LocalDate.now()), 1, "bench", Instant.now()))
+                val dollars = intent.getStringExtra(EXTRA_CURRENCY) == "USD"
+                file.writeBytes(BackupCodec.encode(BenchData.fiveYears(LocalDate.now(), dollars), 1, "bench", Instant.now()))
             }
             val preview = backups.inspectFile(Uri.fromFile(file).toString())
             val outcome = backups.importFile(preview)
@@ -50,6 +52,7 @@ class BenchSeedActivity : ComponentActivity() {
 
     private companion object {
         const val TAG = "BenchSeed"
+        const val EXTRA_CURRENCY = "currency"
     }
 }
 
@@ -70,7 +73,19 @@ internal object BenchData {
     )
     private val notes = listOf("lunch", "with friends", "weekly shop", "full tank", "birthday", null, null, null, null)
 
-    fun fiveYears(end: LocalDate): BackupData {
+    /** The same habits in US dollars (store screenshots): category name → (range in cents, chance per day). */
+    private val dollarHabits = mapOf(
+        "Restaurants" to Triple(1_200, 8_000, 0.6),
+        "Office lunch" to Triple(800, 1_800, 0.9),
+        "Supermarkets" to Triple(2_500, 18_000, 0.45),
+        "Fuel" to Triple(3_000, 7_000, 0.35),
+        "Online" to Triple(1_000, 15_000, 0.15),
+        "Pharmacy" to Triple(500, 4_000, 0.1),
+        "Clothes & shoes" to Triple(2_500, 15_000, 0.05),
+        "Gifts, joy" to Triple(1_500, 10_000, 0.05),
+    )
+
+    fun fiveYears(end: LocalDate, dollars: Boolean = false): BackupData {
         val starters = StarterCategories.all()
         val categories = starters.map {
             CategoryRecord(it.id, it.parentId, it.name, it.iconKey, it.colorKey, it.sortOrder, origin = "USER", createdAt = 0, updatedAt = 0)
@@ -84,13 +99,13 @@ internal object BenchData {
             // One random stream per day: re-running on a later day adds new days and repeats old ones exactly.
             val rnd = Random(day.toEpochDay())
             var n = 0
-            fun add(categoryId: String, rupees: Int, time: LocalTime, note: String?) {
+            fun add(categoryId: String, minor: Long, time: LocalTime, note: String?) {
                 val at = day.atTime(time).toInstant(offset).toEpochMilli()
                 txs += TransactionRecord(
                     id = "bench-$day-${n++}",
                     type = "EXPENSE",
-                    amountMinor = rupees * 100L,
-                    currency = "PKR",
+                    amountMinor = minor,
+                    currency = if (dollars) "USD" else "PKR",
                     categoryId = categoryId,
                     occurredAt = at,
                     utcOffsetMin = 300,
@@ -101,21 +116,31 @@ internal object BenchData {
                     updatedAt = at,
                 )
             }
-            if (day.dayOfMonth == 1) add(rent.id, 45_000, LocalTime.of(10, 0), "Rent")
-            if (day.dayOfMonth == 7) add(internet.id, 3_500, LocalTime.of(9, 0), "Fibre")
+            if (day.dayOfMonth == 1) add(rent.id, if (dollars) 145_000 else 4_500_000, LocalTime.of(10, 0), "Rent")
+            if (day.dayOfMonth == 7) add(internet.id, if (dollars) 6_000 else 350_000, LocalTime.of(9, 0), "Fibre")
             val weekend = day.dayOfWeek.value >= 6
-            for ((name, habit) in habits) {
+            for ((name, habit) in if (dollars) dollarHabits else habits) {
                 val chance = when {
                     name == "Office lunch" && weekend -> 0.0
                     name == "Restaurants" && weekend -> habit.third * 1.5
                     else -> habit.third
                 }
                 if (rnd.nextDouble() >= chance) continue
-                val rupees = rnd.nextInt(habit.first, habit.second + 1) / 10 * 10
-                add(byName.getValue(name).id, rupees, LocalTime.of(rnd.nextInt(8, 23), rnd.nextInt(0, 60)), notes[rnd.nextInt(notes.size)])
+                // Rupees round to tens; dollars keep their cents, rounded to five.
+                val minor = if (dollars) rnd.nextInt(habit.first, habit.second + 1) / 5 * 5L else rnd.nextInt(habit.first, habit.second + 1) / 10 * 1_000L
+                add(byName.getValue(name).id, minor, LocalTime.of(rnd.nextInt(8, 23), rnd.nextInt(0, 60)), notes[rnd.nextInt(notes.size)])
             }
             day = day.plusDays(1)
         }
-        return BackupData(categories, txs, settings = SettingsRecord(currencySymbol = "Rs", weekendDays = listOf("SATURDAY", "SUNDAY")))
+        val money = if (dollars) {
+            SettingsRecord(
+                currencyCode = "USD",
+                currencySymbol = "$",
+                showDecimals = true,
+            )
+        } else {
+            SettingsRecord(currencyCode = "PKR", currencySymbol = "Rs")
+        }
+        return BackupData(categories, txs, settings = money.copy(weekendDays = listOf("SATURDAY", "SUNDAY")))
     }
 }

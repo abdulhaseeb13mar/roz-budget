@@ -143,12 +143,13 @@ Every import checks each record afterwards and tells you if anything didn't matc
 | Theme | System default, light or dark |
 | Open the app on | Home, or straight into Add expense |
 | Keypad layout | 1 2 3 on top (phone) or 7 8 9 on top (calculator) |
-| Currency symbol, digit grouping, decimals | How amounts look: `Rs 1,250,000` or `Rs 12,50,000`, with or without paisa |
+| Currency, symbol, digit grouping, decimals | Your currency starts as your phone's country's; pick another from the list (it relabels amounts, it doesn't convert them). How amounts look: `Rs 1,250,000` or `Rs 12,50,000`, with or without decimals. Amounts keep two decimal places, so three-decimal currencies (KWD, BHD, OMR) show two |
 | Week starts on, weekend days | Used by weekly totals and the weekend filter |
 | Month starts on day | For a monthly cycle that follows payday instead of the calendar |
 | Year starts in | For a financial year instead of January–December |
 | Data health check | Checks that every total matches your records, and rebuilds them if not |
 | Delete all data | Removes everything from this phone after you keep a backup; Roz Budget then opens as if just installed |
+| Send feedback | Opens an email to hello@rozbudget.download with the app's and Android's versions filled in, and nothing else |
 | Open-source licences | The libraries Roz Budget is built with |
 | Crash log | If Roz Budget ever crashes, the details stay on this phone. Share them only if you want to report a problem. |
 

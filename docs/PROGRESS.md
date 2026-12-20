@@ -359,7 +359,7 @@ Plan: [PLAN.md §12, Phase 5](PLAN.md). Started 20 Dec (owner: "go ahead and sta
   language. Tests: table, countries, defaults, switching, search; repository (fresh US/JP/IN, first write
   saves it, old install keeps rupees, region asked once and never when saved); Welcome and Settings view
   models; Welcome and Settings goldens re-recorded and reviewed.
-- [ ] P5-02 Play bundle and signing (U8, T80). Done 20 Dec: version 1.1.0 (5); upload key `rozbudget-upload.jks`
+- [x] P5-02 Play bundle and signing (U8, T80). Done 20 Dec: version 1.1.0 (5); upload key `rozbudget-upload.jks`
   (RSA 4096, alias `upload`, CN=Roz Budget) in `~/.rozbudget/keys/` with its certificate in `keys/play/`, password
   only in `~/.gradle/gradle.properties` (`rozbudget.upload.*`); release builds are signed with it and nothing
   else. `scripts/play-bundle.sh` builds, checks and copies `play/release/rozbudget-<version>-<code>.aab`
@@ -370,9 +370,19 @@ Plan: [PLAN.md §12, Phase 5](PLAN.md). Started 20 Dec (owner: "go ahead and sta
   split APKs): fresh install says "US Dollar · $" (US SIM), Change › search "euro" › Euro; Start fresh;
   18.50 + 6 saves € 24.50; Home "€ 24.50", "€ 1.22/day"; Settings: Euro (EUR), €, Show decimals on; Send
   feedback opens Gmail. **Left:** encrypt the app signing key with PEPK once the owner downloads it (P5-07).
-- [ ] P5-03 Store listing text, screenshots and feature graphic in `play/listing/` (T81)
-- [ ] P5-04 `docs/PLAY_CONSOLE.md`: every App content answer with its reason (T82)
-- [ ] P5-05 Website: privacy policy for Google Play; Play badge at launch
+- [x] P5-03 Store listing (T81) in `play/listing/en-US/`: title "Roz Budget: Expense Tracker", short and full
+  description, release notes `changelogs/5.txt`, 8 captioned 1080×1920 screenshots (US dollars, made-up
+  bench data seeded with `--es currency USD`), a 1024×500 feature graphic and the 512 icon. Rebuild:
+  capture with `SEED_CURRENCY=USD AMOUNT_KEYS=… website/tools/capture_screens.py` into a scratch folder, then
+  `node play/tools/compose-listing.mjs <raw>`; `scripts/play-listing-check.py` (in `verify.sh`) checks
+  lengths, sizes, alpha and ratios. All 8 reviewed. `play/tester-invite.md`: the message for testers.
+- [x] P5-04 `docs/PLAY_CONSOLE.md`: every answer for creating the app, App signing (PEPK), Internal testing,
+  App content (ads, rating, audience, financial features, Data safety "no data collected" with Google's
+  own FAQ as the reason), store settings and the trader status declaration (T82).
+- [ ] P5-05 Website. Done 20 Dec: the privacy policy gains "Google Play" (installs and updates, opt-in
+  crash statistics in Play Console), the SIM/network country read once on the phone to suggest a
+  currency, and Send feedback; the guides (site and `USER_GUIDE.md`) gain Currency and Send feedback, and
+  the home page's money card says "Your currency, your way". **Left:** Play badge at launch (P5-11).
 - [x] P5-06 Send feedback in Settings › About: an email draft to `hello@rozbudget.download` with only
   "Roz Budget 1.1.0 (5)" and "Android 16 (API 36)"; without an email app a message gives the address.
 - [ ] P5-07 Play Console setup with the owner; first bundle on Internal testing

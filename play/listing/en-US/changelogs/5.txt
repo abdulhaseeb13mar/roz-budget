@@ -1,0 +1,3 @@
+Roz Budget's first release on Google Play.
+• Starts in your own currency, and Settings lists every currency to choose from.
+• Send feedback from Settings › About.

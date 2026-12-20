@@ -38,6 +38,7 @@ done
 if [[ "${1:-}" == "--coverage" ]]; then python3 -I scripts/coverage-summary.py; fi
 echo "== Play: the release bundle (P5-02)"
 BUNDLETOOL="$(scripts/bundletool.sh --ensure)" python3 -I scripts/bundle-check.py app/build/outputs/bundle/release/app-release.aab
+python3 -I scripts/play-listing-check.py
 
 echo "== Performance: summary queries on 50k rows, run alone (budget 20 ms)"
 ./gradlew :core:database:testDebugUnitTest --rerun --tests "*SummaryPerformanceTest*" -Prozbudget.perf=true -i --console=plain \

@@ -1,0 +1,44 @@
+Roz Budget is a fast, private expense tracker. Log a purchase in seconds, then see exactly where your money goes, by day, week, month or year.
+
+No account. No ads. No tracking. Your expenses stay on your phone, and backups go to your own Google Drive.
+
+LOG IT IN SECONDS
+• The keypad is ready the moment the screen opens.
+• The categories you usually pick at this hour come first.
+• Type 18.50 + 6 and it saves 24.50: made for split bills and long receipts.
+• Your usual amounts for each category, one tap away.
+• Yesterday is one tap, and any date and time is two.
+• Add from the + button, a shortcut on the app icon, or a home-screen widget.
+
+EXPLORE ANY QUESTION
+• Any date range, with totals by day, week, weekend, month, quarter or year.
+• Drill down from a year to its months, its days and each expense.
+• Filter by category, amount, weekday or note, and save the views you use often.
+• Search every note, category and amount.
+• Export exactly what you filtered as a CSV spreadsheet.
+
+INSIGHTS THAT EXPLAIN THEMSELVES
+• This month against last month and your usual, in plain words.
+• Spending pace: where the month is likely to end.
+• Categories, trends, weekday and hour patterns, and a calendar heatmap.
+• Compare any two periods fairly, day for day.
+• Every month of every year in one table.
+All of it is worked out on your phone.
+
+YOUR DATA, SAFE
+• Automatic backups to your own Google Drive, from three times a day to once a year. Roz Budget can see only the files it creates there.
+• Restore or merge a backup at any time: nothing is lost and nothing is counted twice.
+• Export a backup file and keep it wherever you like.
+• Recently deleted brings back anything removed by mistake.
+
+MADE TO FIT YOU
+• Your own currency and symbol, with or without decimals.
+• Your own categories and groups, with icons and colours.
+• Months that start on payday, a financial year that starts in any month, and your own weekend days.
+• Light and dark themes.
+• Widgets: this month's spending as a donut, and a one-tap Add expense.
+
+PRIVATE BY DESIGN
+Roz Budget has no servers and no accounts, so it never sees your expenses. It shows no ads and uses no analytics. The privacy policy, linked on this page, explains it all in plain words.
+
+Questions or ideas? Write to hello@rozbudget.download.
