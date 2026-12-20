@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import app.rozbudget.core.domain.backup.cloud.CloudBackupStore
 import app.rozbudget.core.domain.explore.SavedViewRepository
+import app.rozbudget.core.domain.money.HomeRegion
 import app.rozbudget.core.domain.repository.SettingsRepository
 import dagger.Binds
 import dagger.Module
@@ -29,6 +30,8 @@ abstract class DataStoreModule {
     @Binds abstract fun savedViewRepository(impl: PreferencesSavedViewRepository): SavedViewRepository
 
     @Binds abstract fun cloudBackupStore(impl: PreferencesCloudBackupStore): CloudBackupStore
+
+    @Binds abstract fun homeRegion(impl: AndroidHomeRegion): HomeRegion
 
     companion object {
         const val SETTINGS_FILE = "settings"

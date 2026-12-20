@@ -59,7 +59,7 @@ import java.time.ZoneOffset
 import java.time.format.TextStyle
 import java.util.Locale
 
-/** Parses a rupee amount typed by the user ("1,250" or "99.5") into paisa; blank or invalid → null. */
+/** Parses an amount typed by the user ("1,250" or "99.5") into hundredths; blank or invalid → null. */
 internal fun parseAmount(text: String): Long? = text.replace(",", "").trim().takeIf { it.isNotEmpty() }
     ?.toBigDecimalOrNull()?.takeIf { it.signum() >= 0 }?.movePointRight(2)?.toLong()
 

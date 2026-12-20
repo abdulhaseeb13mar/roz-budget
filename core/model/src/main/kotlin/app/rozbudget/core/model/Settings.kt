@@ -11,6 +11,10 @@ enum class StartScreen { HOME, ADD_EXPENSE }
 /** WESTERN = 1,250,000 · SOUTH_ASIAN = 12,50,000 */
 enum class DigitGrouping { WESTERN, SOUTH_ASIAN }
 
+/**
+ * The defaults are the app's original money format, kept for installs that saved none (T79).
+ * A fresh install starts in its region's currency instead (`Currencies.defaultFormat`).
+ */
 data class MoneyFormat(
     val currencyCode: String = "PKR",
     val symbol: String = "Rs",

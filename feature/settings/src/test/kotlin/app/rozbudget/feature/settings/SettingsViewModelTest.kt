@@ -100,6 +100,28 @@ class SettingsViewModelTest {
         assertThat(s.periodConfig.yearStartMonth).isEqualTo(Month.JULY)
     }
 
+    @Test fun noEmailAppSaysWhereToWrite() = runTest(main.dispatcher) {
+        val posted = mutableListOf<UserMessage>()
+        val job = launch { messages.messages.collect { posted += it } }
+        vm().noEmailApp()
+        assertThat(posted.single().text).isEqualTo("No email app on this phone. Write to hello@rozbudget.download")
+        job.cancel()
+    }
+
+    @Test fun pickingACurrencyRelabelsAndKeepsGrouping() = runTest(main.dispatcher) {
+        val vm = vm()
+        vm.setGrouping(DigitGrouping.SOUTH_ASIAN)
+        vm.setCurrency("GBP")
+        val money = repo.state.value.moneyFormat
+        assertThat(money.currencyCode).isEqualTo("GBP")
+        assertThat(money.symbol).isEqualTo("£")
+        assertThat(money.showDecimals).isTrue()
+        assertThat(money.grouping).isEqualTo(DigitGrouping.SOUTH_ASIAN)
+        vm.setSymbol("GB£")
+        vm.setCurrency("GBP") // the same currency again keeps the user's symbol
+        assertThat(repo.state.value.moneyFormat.symbol).isEqualTo("GB£")
+    }
+
     @Test fun healthCheckRebuildsWhenOutOfDate() = runTest(main.dispatcher) {
         val posted = mutableListOf<UserMessage>()
         val job = launch { messages.messages.collect { posted += it } }

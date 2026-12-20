@@ -3,6 +3,7 @@ package app.rozbudget.feature.onboarding
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -52,6 +54,9 @@ import app.rozbudget.core.designsystem.icon.RozBudgetIcon
 import app.rozbudget.core.designsystem.theme.RozBudgetTheme
 import app.rozbudget.core.domain.backup.BackupImportOutcome
 import app.rozbudget.core.domain.backup.ImportMode
+import app.rozbudget.core.model.MoneyFormat
+import app.rozbudget.core.ui.CurrencyPickerSheet
+import app.rozbudget.core.ui.currencyLabel
 
 private fun Int.grouped(): String = "%,d".format(java.util.Locale.ENGLISH, this)
 
@@ -63,13 +68,18 @@ private val BACKUP_TYPES = arrayOf("*/*")
 @Composable
 fun WelcomeRoute(onImport: () -> Unit, onStarted: () -> Unit, onDriveRestore: () -> Unit = {}, viewModel: WelcomeViewModel = hiltViewModel()) {
     val offer by viewModel.deviceBackup.collectAsStateWithLifecycle()
+    val money by viewModel.money.collectAsStateWithLifecycle()
+    var picking by rememberSaveable { mutableStateOf(false) }
     WelcomeScreen(
         offer = offer,
+        money = money,
         onImport = onImport,
         onDriveRestore = onDriveRestore,
         onStartFresh = { viewModel.startFresh(onStarted) },
         onRestore = { viewModel.restore(onStarted) },
+        onChangeCurrency = { picking = true },
     )
+    if (picking) CurrencyPickerSheet(current = money?.currencyCode, onPick = viewModel::setCurrency, onDismiss = { picking = false })
 }
 
 @Composable
@@ -78,8 +88,10 @@ fun WelcomeScreen(
     onStartFresh: () -> Unit,
     modifier: Modifier = Modifier,
     offer: DeviceBackupOffer = DeviceBackupOffer.None,
+    money: MoneyFormat? = null,
     onRestore: () -> Unit = {},
     onDriveRestore: () -> Unit = {},
+    onChangeCurrency: () -> Unit = {},
 ) {
     Column(
         modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).systemBarsPadding().padding(24.dp),
@@ -98,6 +110,7 @@ fun WelcomeScreen(
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (money != null && offer != DeviceBackupOffer.Restoring) CurrencyRow(money, onChangeCurrency)
         Spacer(Modifier.weight(1f))
         when (offer) {
             DeviceBackupOffer.None -> Unit
@@ -128,6 +141,27 @@ fun WelcomeScreen(
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.Center,
         )
+    }
+}
+
+/** The currency a fresh start will use, from the phone's region (T79). A restored backup brings its own. */
+@Composable
+private fun CurrencyRow(money: MoneyFormat, onChange: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+            .clickable(onClickLabel = "Change currency", role = Role.Button, onClick = onChange)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        RozBudgetIcon("payments", contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(Modifier.weight(1f)) {
+            Text("Currency", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(currencyLabel(money.currencyCode, money.symbol, LocalLocale.current.platformLocale), style = MaterialTheme.typography.bodyLarge)
+        }
+        Text("Change", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
     }
 }
 

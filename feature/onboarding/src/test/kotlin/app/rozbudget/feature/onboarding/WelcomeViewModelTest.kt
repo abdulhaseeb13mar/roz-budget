@@ -89,4 +89,16 @@ class WelcomeViewModelTest {
         assertThat(done).isTrue()
         assertThat(settings.state.value.onboardingCompleted).isTrue()
     }
+
+    @Test fun showsTheCurrencyAndChangesIt() = runTest(main.dispatcher) {
+        val vm = WelcomeViewModel(FakeBackups(null), FakeSeeder(), settings, messages)
+        assertThat(vm.money.value?.currencyCode).isEqualTo("PKR")
+        vm.setCurrency("EUR")
+        assertThat(vm.money.value?.currencyCode).isEqualTo("EUR")
+        assertThat(vm.money.value?.symbol).isEqualTo("€")
+        assertThat(vm.money.value?.showDecimals).isTrue()
+        vm.startFresh {}
+        assertThat(settings.state.value.moneyFormat.currencyCode).isEqualTo("EUR")
+        assertThat(settings.state.value.onboardingCompleted).isTrue()
+    }
 }

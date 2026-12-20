@@ -5,6 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.rozbudget.core.designsystem.theme.RozBudgetTheme
 import app.rozbudget.core.domain.backup.BackupImportOutcome
 import app.rozbudget.core.domain.backup.ImportMode
+import app.rozbudget.core.model.MoneyFormat
 import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Test
@@ -20,7 +21,9 @@ class OnboardingScreenshotTest {
         captureRoboImage("src/test/screenshots/${name}_$suffix.png") { RozBudgetTheme(darkTheme = dark) { content() } }
     }
 
-    @Test fun welcome() = shot("welcome") { WelcomeScreen(onImport = {}, onStartFresh = {}) }
+    @Test fun welcome() = shot("welcome") {
+        WelcomeScreen(onImport = {}, onStartFresh = {}, money = MoneyFormat("USD", "$", showDecimals = true))
+    }
 
     @Test fun welcomeBack() = shot("welcome_restore") {
         WelcomeScreen(onImport = {}, onStartFresh = {}, offer = DeviceBackupOffer.Available("Backup from 17 Dec 2026, 9:30 PM · 3,912 records"))

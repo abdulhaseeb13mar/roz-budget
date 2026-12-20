@@ -11,7 +11,7 @@ enum class TransactionType { EXPENSE, INCOME }
 enum class TransactionSource { APP, QUICK_ADD, WIDGET, SHORTCUT, IMPORT, BACKUP }
 
 /**
- * A ledger row. Amounts are always positive minor units (paisa); [type] carries the direction.
+ * A ledger row. Amounts are always positive minor units (hundredths of the currency); [type] carries the direction.
  * The UI is expenses-only (decision U3); income rows exist only as hidden history.
  */
 data class Transaction(

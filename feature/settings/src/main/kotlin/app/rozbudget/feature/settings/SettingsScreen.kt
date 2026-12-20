@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -43,12 +44,14 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.rozbudget.core.designsystem.icon.RozBudgetIcon
 import app.rozbudget.core.domain.AppInfo
+import app.rozbudget.core.domain.money.Currencies
 import app.rozbudget.core.domain.money.MoneyFormatter
 import app.rozbudget.core.model.DigitGrouping
 import app.rozbudget.core.model.KeypadLayout
 import app.rozbudget.core.model.StartScreen
 import app.rozbudget.core.model.ThemeMode
 import app.rozbudget.core.model.UserSettings
+import app.rozbudget.core.ui.CurrencyPickerSheet
 import app.rozbudget.core.ui.SectionHeader
 import java.time.DayOfWeek
 import java.time.Month
@@ -88,6 +91,7 @@ fun SettingsRoute(
                 onBack = onBack,
                 onTheme = viewModel::setTheme,
                 onKeypad = viewModel::setKeypad,
+                onCurrency = viewModel::setCurrency,
                 onSymbol = viewModel::setSymbol,
                 onDecimals = viewModel::setDecimals,
                 onGrouping = viewModel::setGrouping,
@@ -98,6 +102,7 @@ fun SettingsRoute(
                 onBackup = onBackup,
                 onDeleteAll = onDeleteAll,
                 onLicences = onLicences,
+                onFeedback = { if (!context.sendFeedback(viewModel.appInfo)) viewModel.noEmailApp() },
                 onShareCrashLog = viewModel::shareCrashLog,
                 onClearCrashLog = viewModel::clearCrashLog,
                 onCategories = onCategories,
@@ -113,6 +118,7 @@ class SettingsActions(
     val onBack: () -> Unit = {},
     val onTheme: (ThemeMode) -> Unit = {},
     val onKeypad: (KeypadLayout) -> Unit = {},
+    val onCurrency: (String) -> Unit = {},
     val onSymbol: (String) -> Unit = {},
     val onDecimals: (Boolean) -> Unit = {},
     val onGrouping: (DigitGrouping) -> Unit = {},
@@ -123,6 +129,7 @@ class SettingsActions(
     val onBackup: () -> Unit = {},
     val onDeleteAll: () -> Unit = {},
     val onLicences: () -> Unit = {},
+    val onFeedback: () -> Unit = {},
     val onShareCrashLog: () -> Unit = {},
     val onClearCrashLog: () -> Unit = {},
     val onCategories: () -> Unit = {},
@@ -131,7 +138,7 @@ class SettingsActions(
     val onHealthCheck: () -> Unit = {},
 )
 
-private enum class Dialog { CRASH_LOG, THEME, OPEN_ON, KEYPAD, SYMBOL, GROUPING, WEEK_START, WEEKEND, MONTH_START, YEAR_START }
+private enum class Dialog { CRASH_LOG, THEME, OPEN_ON, KEYPAD, CURRENCY, SYMBOL, GROUPING, WEEK_START, WEEKEND, MONTH_START, YEAR_START }
 
 private fun DayOfWeek.label() = getDisplayName(TextStyle.FULL, Locale.ENGLISH)
 private fun Month.label() = getDisplayName(TextStyle.FULL, Locale.ENGLISH)
@@ -167,6 +174,7 @@ fun SettingsScreen(
     var dialog by rememberSaveable { mutableStateOf<Dialog?>(null) }
     val config = settings.periodConfig
     val money = settings.moneyFormat
+    val currencyName = Currencies.displayName(money.currencyCode, LocalLocale.current.platformLocale)
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
@@ -185,12 +193,13 @@ fun SettingsScreen(
             item { Item("keyboard", "Keypad layout", settings.keypadLayout.label()) { dialog = Dialog.KEYPAD } }
 
             item { SectionHeader("Money") }
-            item { Item("payments", "Currency symbol", money.symbol) { dialog = Dialog.SYMBOL } }
+            item { Item("payments", "Currency", "$currencyName (${money.currencyCode})") { dialog = Dialog.CURRENCY } }
+            item { Item("sell", "Currency symbol", money.symbol) { dialog = Dialog.SYMBOL } }
             item { Item("percent", "Digit grouping", money.grouping.label()) { dialog = Dialog.GROUPING } }
             item {
                 SwitchItem(
                     "notes",
-                    "Show paisa (decimals)",
+                    "Show decimals",
                     MoneyFormatter.format(125_050, money.copy(showDecimals = true)),
                     money.showDecimals,
                     actions.onDecimals,
@@ -243,6 +252,7 @@ fun SettingsScreen(
                     onClick = null,
                 )
             }
+            item { Item("mail", "Send feedback", "Questions, ideas or problems: ${Feedback.ADDRESS}", onClick = actions.onFeedback) }
             item { Item("gavel", "Open-source licences", "The libraries Roz Budget is built with", onClick = actions.onLicences) }
             item {
                 Item(
@@ -304,6 +314,8 @@ fun SettingsScreen(
         Dialog.YEAR_START -> ChoiceDialog("Year starts in", Month.entries, config.yearStartMonth, { it.label() }, actions.onYearStart) { dialog = null }
 
         Dialog.WEEKEND -> WeekendDialog(config.weekendDays, actions.onWeekendDays) { dialog = null }
+
+        Dialog.CURRENCY -> CurrencyPickerSheet(current = money.currencyCode, onPick = actions.onCurrency, onDismiss = { dialog = null })
 
         Dialog.SYMBOL -> TextDialog("Currency symbol", money.symbol, numeric = false, actions.onSymbol) { dialog = null }
 

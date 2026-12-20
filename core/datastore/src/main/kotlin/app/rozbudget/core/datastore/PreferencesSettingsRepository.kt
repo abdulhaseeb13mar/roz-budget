@@ -8,6 +8,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import app.rozbudget.core.domain.money.Currencies
+import app.rozbudget.core.domain.money.HomeRegion
 import app.rozbudget.core.domain.repository.SettingsRepository
 import app.rozbudget.core.model.KeypadLayout
 import app.rozbudget.core.model.MoneyFormat
@@ -27,18 +29,24 @@ import javax.inject.Singleton
 /**
  * User settings in a Preferences DataStore. Unknown or corrupt values fall back to defaults
  * field by field, so one bad key never resets everything.
+ *
+ * A fresh install's money format follows the phone's region ([HomeRegion], looked up once and only
+ * when no currency is saved). Every write saves all keys, so a currency is saved from the first
+ * change on, and finishing Welcome is one.
  */
 @Singleton
-class PreferencesSettingsRepository @Inject constructor(private val store: DataStore<Preferences>) : SettingsRepository {
+class PreferencesSettingsRepository @Inject constructor(private val store: DataStore<Preferences>, private val region: HomeRegion) : SettingsRepository {
+
+    private val freshMoney by lazy { Currencies.defaultFormat(region.countries()) }
 
     override val settings: Flow<UserSettings> = store.data
         .catch { if (it is IOException) emit(androidx.datastore.preferences.core.emptyPreferences()) else throw it }
-        .map(::read)
+        .map { read(it) { freshMoney } }
         .distinctUntilChanged()
 
     override suspend fun update(transform: (UserSettings) -> UserSettings) {
         store.edit { prefs ->
-            val updated = transform(read(prefs))
+            val updated = transform(read(prefs) { freshMoney })
             write(prefs, updated)
         }
     }
@@ -59,16 +67,24 @@ class PreferencesSettingsRepository @Inject constructor(private val store: DataS
 
         inline fun <reified E : Enum<E>> enumOr(value: String?, default: E): E = value?.let { v -> enumValues<E>().firstOrNull { it.name == v } } ?: default
 
-        fun read(p: Preferences): UserSettings {
+        /**
+         * [fresh] gives the money format of an install that has saved no currency yet. An install
+         * that finished Welcome without one predates T79 and keeps the app's original default.
+         */
+        fun read(p: Preferences, fresh: () -> MoneyFormat = { MoneyFormat() }): UserSettings {
             val d = UserSettings()
+            val money = when {
+                p[CURRENCY] != null || p[ONBOARDED] == true -> d.moneyFormat
+                else -> fresh()
+            }
             val weekend = p[WEEKEND]?.mapNotNull { v -> DayOfWeek.entries.firstOrNull { it.name == v } }?.toSet()
             return UserSettings(
                 themeMode = enumOr(p[THEME], d.themeMode),
                 moneyFormat = MoneyFormat(
-                    currencyCode = p[CURRENCY] ?: d.moneyFormat.currencyCode,
-                    symbol = p[SYMBOL] ?: d.moneyFormat.symbol,
-                    showDecimals = p[DECIMALS] ?: d.moneyFormat.showDecimals,
-                    grouping = enumOr(p[GROUPING], d.moneyFormat.grouping),
+                    currencyCode = p[CURRENCY] ?: money.currencyCode,
+                    symbol = p[SYMBOL] ?: money.symbol,
+                    showDecimals = p[DECIMALS] ?: money.showDecimals,
+                    grouping = enumOr(p[GROUPING], money.grouping),
                 ),
                 periodConfig = PeriodConfig(
                     weekStart = enumOr(p[WEEK_START], d.periodConfig.weekStart),

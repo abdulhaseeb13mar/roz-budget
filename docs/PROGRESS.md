@@ -345,14 +345,26 @@ already in Roz Budget (U5, T36), so P4-08 is install + first Drive backup + test
 ## Phase 5 — Google Play release
 
 Planned 20 Dec (owner: "time for the next step, which is taking this app to officially on playstore").
-Plan: [PLAN.md §12, Phase 5](PLAN.md). Not started: awaiting approval.
+Plan: [PLAN.md §12, Phase 5](PLAN.md). Started 20 Dec (owner: "go ahead and start phase 5 and build steps 1-5").
 
-- [ ] P5-01 Every user's own currency (U7, T79)
+- [x] P5-01 Every user's own currency (U7, T79): `Currencies` (domain) lists 154 current ISO 4217 currencies
+  with a short symbol (at most 4 characters, no right-to-left scripts), everyday decimals and grouping
+  (lakh for INR, BDT, NPR); a country maps through the platform's currency data, with replaced codes
+  (BGN→EUR from 2026, ANG→XCG, …) mapped on. `AndroidHomeRegion`: SIM, network, then region country, no
+  permission. The settings repository asks it once, only when no currency is saved; an install that
+  finished Welcome without one keeps PKR/Rs. Welcome shows "Currency: US Dollar · $ — Change" and Settings
+  has Currency (searchable sheet, current on top) above Currency symbol; "Show paisa" is "Show decimals".
+  Picking a currency brings its symbol and decimals, keeps grouping; re-picking the same keeps the user's
+  symbol. Number style stays the app's own (Latin digits, `.` decimals, symbol first) whatever the
+  language. Tests: table, countries, defaults, switching, search; repository (fresh US/JP/IN, first write
+  saves it, old install keeps rupees, region asked once and never when saved); Welcome and Settings view
+  models; Welcome and Settings goldens re-recorded and reviewed.
 - [ ] P5-02 Play bundle and signing: 1.1.0 (vc 5), upload key, PEPK export, bundle checks in `verify.sh` (U8, T80)
 - [ ] P5-03 Store listing text, screenshots and feature graphic in `play/listing/` (T81)
 - [ ] P5-04 `docs/PLAY_CONSOLE.md`: every App content answer with its reason (T82)
 - [ ] P5-05 Website: privacy policy for Google Play; Play badge at launch
-- [ ] P5-06 Send feedback in Settings › About
+- [x] P5-06 Send feedback in Settings › About: an email draft to `hello@rozbudget.download` with only
+  "Roz Budget 1.1.0 (5)" and "Android 16 (API 36)"; without an email app a message gives the address.
 - [ ] P5-07 Play Console setup with the owner; first bundle on Internal testing
 - [ ] P5-08 The owner's phone updates from Play (fresh backup first)
 - [ ] P5-09 Closed test: 12+ testers opted in for 14 days in a row

@@ -5,7 +5,7 @@ import app.rozbudget.core.model.MoneyFormat
 import kotlin.math.abs
 
 /**
- * Formats minor-unit amounts (paisa). Locale-independent on purpose: the app always shows
+ * Formats minor-unit amounts (hundredths of the currency). Locale-independent on purpose: the app always shows
  * Latin digits and the user's chosen grouping, regardless of the phone's language.
  */
 object MoneyFormatter {
@@ -18,7 +18,7 @@ object MoneyFormatter {
 
     /**
      * Number only, grouped: "1,250", "-3,400", "12,50,000".
-     * With decimals hidden, paisa round half up (1,250.50 → 1,251), so a shown total
+     * With decimals hidden, hundredths round half up (1,250.50 → 1,251), so a shown total
      * never looks smaller than the money it stands for. A zero result drops its sign.
      */
     fun formatNumber(amountMinor: Long, format: MoneyFormat): String {

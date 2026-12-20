@@ -7,6 +7,7 @@ import app.rozbudget.core.domain.backup.cloud.CloudBackupState
 import app.rozbudget.core.domain.backup.cloud.CloudBackups
 import app.rozbudget.core.domain.diagnostics.CrashLog
 import app.rozbudget.core.domain.diagnostics.SharedFile
+import app.rozbudget.core.domain.money.Currencies
 import app.rozbudget.core.domain.repository.SettingsRepository
 import app.rozbudget.core.domain.repository.SummaryRepository
 import app.rozbudget.core.domain.repository.TransactionRepository
@@ -76,6 +77,8 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun noEmailApp() = messages.post(UserMessage("No email app on this phone. Write to ${Feedback.ADDRESS}"))
+
     fun clearCrashLog() {
         viewModelScope.launch {
             crashLog.clear()
@@ -90,6 +93,7 @@ class SettingsViewModel @Inject constructor(
     fun setTheme(mode: ThemeMode) = edit { it.copy(themeMode = mode) }
     fun setKeypad(layout: KeypadLayout) = edit { it.copy(keypadLayout = layout) }
     fun setOpenOn(screen: StartScreen) = edit { it.copy(openAppOn = screen) }
+    fun setCurrency(code: String) = edit { it.copy(moneyFormat = Currencies.switchTo(it.moneyFormat, code)) }
     fun setSymbol(symbol: String) {
         val clean = symbol.trim().take(MAX_SYMBOL)
         if (clean.isNotEmpty()) edit { it.copy(moneyFormat = it.moneyFormat.copy(symbol = clean)) }
