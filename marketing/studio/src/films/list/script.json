@@ -1,0 +1,95 @@
+{
+  "id": "list",
+  "voice": "ava",
+  "takes": [
+    {
+      "id": "x",
+      "act": true,
+      "say": "Who can see what you spend? Our servers? We don't have any. Advertisers? No ads. Trackers? None. You? Everything. That's the whole list. Roz Budget. Your money is nobody else's business.",
+      "style": "low and curious at first, then matter-of-fact, question and flat answer, dry, ending confident and a little defiant",
+      "lines": [
+        "who",
+        "servers",
+        "ads",
+        "trackers",
+        "you",
+        "whole",
+        "end"
+      ]
+    },
+    {
+      "id": "a",
+      "say": "Who can see what you spend?",
+      "style": "low and curious, almost conspiratorial",
+      "lines": [
+        "who"
+      ]
+    },
+    {
+      "id": "b",
+      "say": "Our servers? We don't have any. Advertisers? No ads. Trackers? None.",
+      "style": "matter-of-fact, question then flat answer, dry",
+      "lines": [
+        "servers",
+        "ads",
+        "trackers"
+      ]
+    },
+    {
+      "id": "c",
+      "say": "You? Everything. That's the whole list.",
+      "style": "warm, with a smile, satisfied",
+      "lines": [
+        "you",
+        "whole"
+      ]
+    },
+    {
+      "id": "d",
+      "say": "Roz Budget. Your money is nobody else's business.",
+      "style": "confident and a little defiant closing line",
+      "lines": [
+        "end"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "who",
+      "text": "Who can see what you spend?"
+    },
+    {
+      "id": "servers",
+      "text": "Our servers? | We don't have any."
+    },
+    {
+      "id": "ads",
+      "text": "Advertisers? | No ads."
+    },
+    {
+      "id": "trackers",
+      "text": "Trackers? | None."
+    },
+    {
+      "id": "you",
+      "text": "You? | Everything."
+    },
+    {
+      "id": "whole",
+      "text": "That's the whole list."
+    },
+    {
+      "id": "end",
+      "text": "Roz Budget. | Your money is nobody else's business."
+    }
+  ],
+  "use": {
+    "who": "x-58",
+    "servers": "x-58",
+    "ads": "x-58",
+    "trackers": "x-58",
+    "you": "x-58",
+    "whole": "x-58",
+    "end": "x-58"
+  }
+}

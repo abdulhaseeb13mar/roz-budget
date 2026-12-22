@@ -1,0 +1,5 @@
+# Tools, models and build output: re-created by studio/scripts, never committed
+studio/node_modules/
+studio/.cache/
+studio/out/
+__pycache__/

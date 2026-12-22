@@ -1,0 +1,173 @@
+{
+  "id": "leak",
+  "voice": "max",
+  "takes": [
+    {
+      "id": "x",
+      "act": true,
+      "say": "Your money is leaking. And no, it's not the coffee. It's your budgeting app. Nine ninety-nine a month. To tell you... you're over budget. Or it's free, and you pay in ads. Enough.",
+      "style": "dry, confident and a little amused, deadpan comic timing, clear pauses between sentences, the last word firm and final",
+      "lines": [
+        "leaking",
+        "coffee",
+        "app",
+        "over",
+        "ads",
+        "enough"
+      ]
+    },
+    {
+      "id": "y",
+      "act": true,
+      "say": "Meet Roz Budget. Free. Forever. No ads. No subscription. No catch. Open. Type. Tap. Saved. See exactly where your money goes. And where it leaks. No account. No tracking. Your data stays on your phone. It's yours. Roz Budget. Stop paying to save money.",
+      "style": "bright, confident and punchy modern commercial read, short sentences as separate beats, warm and sincere towards the end",
+      "lines": [
+        "meet",
+        "free",
+        "tap",
+        "see",
+        "yours",
+        "end"
+      ]
+    },
+    {
+      "id": "a",
+      "say": "Your money is leaking. And no, it's not the coffee. It's your budgeting app.",
+      "style": "dry, confident, a little amused, clear pauses between sentences",
+      "lines": [
+        "leaking",
+        "coffee",
+        "app"
+      ]
+    },
+    {
+      "id": "b",
+      "say": "Nine ninety-nine a month. To tell you... you're over budget.",
+      "style": "deadpan disbelief, comic timing, a pause before the punchline",
+      "lines": [
+        "over"
+      ]
+    },
+    {
+      "id": "c",
+      "say": "Or it's free, and you pay in ads.",
+      "style": "wry, knowing",
+      "lines": [
+        "ads"
+      ]
+    },
+    {
+      "id": "d",
+      "say": "Enough.",
+      "style": "firm, final, commanding",
+      "lines": [
+        "enough"
+      ]
+    },
+    {
+      "id": "e",
+      "say": "Meet Roz Budget. Free. Forever. No ads. No subscription. No catch.",
+      "style": "bright, confident and punchy, each short sentence a separate beat",
+      "lines": [
+        "meet",
+        "free"
+      ]
+    },
+    {
+      "id": "f",
+      "say": "Open. Type. Tap. Saved.",
+      "style": "quick and crisp, each word a separate beat",
+      "lines": [
+        "tap"
+      ]
+    },
+    {
+      "id": "g",
+      "say": "See exactly where your money goes. And where it leaks.",
+      "style": "warm, assured, with a smile on the last word",
+      "lines": [
+        "see"
+      ]
+    },
+    {
+      "id": "h",
+      "say": "No account. No tracking. Your data stays on your phone. It's yours.",
+      "style": "calm, sincere, reassuring and strong",
+      "lines": [
+        "yours"
+      ]
+    },
+    {
+      "id": "i",
+      "say": "Roz Budget. Stop paying to save money.",
+      "style": "confident closing line, slower, with emphasis on stop paying",
+      "lines": [
+        "end"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "leaking",
+      "text": "Your money is leaking."
+    },
+    {
+      "id": "coffee",
+      "text": "And no, it's not the coffee."
+    },
+    {
+      "id": "app",
+      "text": "It's your budgeting app."
+    },
+    {
+      "id": "over",
+      "text": "Nine ninety-nine a month. | To tell you... | you're over budget."
+    },
+    {
+      "id": "ads",
+      "text": "Or it's free, | and you pay in ads."
+    },
+    {
+      "id": "enough",
+      "text": "Enough."
+    },
+    {
+      "id": "meet",
+      "text": "Meet Roz Budget."
+    },
+    {
+      "id": "free",
+      "text": "Free. | Forever. | No ads. | No subscription. | No catch."
+    },
+    {
+      "id": "tap",
+      "text": "Open. | Type. | Tap. | Saved."
+    },
+    {
+      "id": "see",
+      "text": "See exactly where your money goes. | And where it leaks."
+    },
+    {
+      "id": "yours",
+      "text": "No account. | No tracking. | Your data stays on your phone. | It's yours."
+    },
+    {
+      "id": "end",
+      "text": "Roz Budget. | Stop paying to save money."
+    }
+  ],
+  "use": {
+    "leaking": "x-71",
+    "coffee": "x-71",
+    "app": "x-71",
+    "over": "x-71",
+    "ads": "x-71",
+    "enough": "x-71",
+    "meet": "y-71",
+    "free": "y-71",
+    "tap": "y-71",
+    "see": "y-71",
+    "yours": "y-71",
+    "end": "y-71"
+  }
+}

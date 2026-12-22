@@ -1,0 +1,81 @@
+{
+  "id": "plans",
+  "voice": "ava",
+  "takes": [
+    {
+      "id": "x",
+      "act": true,
+      "say": "Here are our plans. Monthly. Zero. Yearly. Also zero. Lifetime... you guessed it. No ads. No upsell. No Pro. Roz Budget. Free isn't a trial. It's the price.",
+      "style": "deadpan and amused, like reading out a very silly price list, clear pauses, confident warm finish",
+      "lines": [
+        "here",
+        "monthly",
+        "yearly",
+        "lifetime",
+        "no",
+        "end"
+      ]
+    },
+    {
+      "id": "a",
+      "say": "Here are our plans. Monthly. Zero. Yearly. Also zero. Lifetime... you guessed it.",
+      "style": "deadpan and amused, like reading a very silly price list, clear pauses",
+      "lines": [
+        "here",
+        "monthly",
+        "yearly",
+        "lifetime"
+      ]
+    },
+    {
+      "id": "b",
+      "say": "No ads. No upsell. No Pro.",
+      "style": "crisp and punchy, each a separate beat",
+      "lines": [
+        "no"
+      ]
+    },
+    {
+      "id": "c",
+      "say": "Roz Budget. Free isn't a trial. It's the price.",
+      "style": "confident, warm closing line, a small smile",
+      "lines": [
+        "end"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "here",
+      "text": "Here are our plans."
+    },
+    {
+      "id": "monthly",
+      "text": "Monthly. | Zero."
+    },
+    {
+      "id": "yearly",
+      "text": "Yearly. | Also zero."
+    },
+    {
+      "id": "lifetime",
+      "text": "Lifetime... | you guessed it."
+    },
+    {
+      "id": "no",
+      "text": "No ads. | No upsell. | No Pro."
+    },
+    {
+      "id": "end",
+      "text": "Roz Budget. | Free isn't a trial. | It's the price."
+    }
+  ],
+  "use": {
+    "here": "x-83",
+    "monthly": "x-83",
+    "yearly": "x-83",
+    "lifetime": "x-83",
+    "no": "x-83",
+    "end": "x-83"
+  }
+}

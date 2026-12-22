@@ -1,0 +1,74 @@
+{
+  "id": "skip",
+  "voice": "max",
+  "takes": [
+    {
+      "id": "x",
+      "act": true,
+      "say": "Two budget apps. One lunch. Go. Lunch, done. Coffee, done. Taxi, done. Oh, look. You can skip the ad now. Roz Budget. No ads. Not now. Not ever.",
+      "style": "playful sports starter setting up a race, quick and light, then dry sarcasm, then a firm confident finish",
+      "lines": [
+        "setup",
+        "done",
+        "look",
+        "end"
+      ]
+    },
+    {
+      "id": "a",
+      "say": "Two budget apps. One lunch. Go.",
+      "style": "like a sports starter setting up a race, playful, clear pauses",
+      "lines": [
+        "setup"
+      ]
+    },
+    {
+      "id": "b",
+      "say": "Lunch, done. Coffee, done. Taxi, done.",
+      "style": "quick, light and satisfied, counting off",
+      "lines": [
+        "done"
+      ]
+    },
+    {
+      "id": "c",
+      "say": "Oh, look. You can skip the ad now.",
+      "style": "dry sarcasm, mock excitement",
+      "lines": [
+        "look"
+      ]
+    },
+    {
+      "id": "d",
+      "say": "Roz Budget. No ads. Not now. Not ever.",
+      "style": "confident, firm and punchy closing line",
+      "lines": [
+        "end"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "setup",
+      "text": "Two budget apps. | One lunch. | Go."
+    },
+    {
+      "id": "done",
+      "text": "Lunch, done. | Coffee, done. | Taxi, done."
+    },
+    {
+      "id": "look",
+      "text": "Oh, look. | You can skip the ad now."
+    },
+    {
+      "id": "end",
+      "text": "Roz Budget. | No ads. | Not now. | Not ever."
+    }
+  ],
+  "use": {
+    "setup": "x-23",
+    "done": "x-23",
+    "look": "x-23",
+    "end": "x-23"
+  }
+}
