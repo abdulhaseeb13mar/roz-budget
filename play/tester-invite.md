@@ -33,9 +33,9 @@ Thank you!
 
 ---
 
-## Reminders (send on day 3 and day 10)
+## Reminders (send on 25 December and 1 January)
 
-> Quick reminder about Roz Budget: please keep it installed until <DATE 14 DAYS AFTER THE START>, and if you
+> Quick reminder about Roz Budget: please keep it installed until 7 January, and if you
 > have a minute, open it and log something. Any feedback helps. Thank you!
 
 ## WhatsApp version (what the owner sends)
@@ -62,8 +62,8 @@ Tell me anything confusing or broken: just reply here, or in the app go to Setti
 Your data stays on your phone: no account, no ads, no tracking. I can't see anything you enter. Thank you! 🙏
 ```
 
-Reminder (day 3 and day 10):
+Reminder (25 December and 1 January; the 14 days end about 5 January, plus two days' margin):
 
 ```
-Quick reminder about Roz Budget 🙂 Please keep it installed until *<date>*, and if you have a minute, open it and add an expense. Any feedback helps. Thanks!
+Quick reminder about Roz Budget 🙂 Please keep it installed until *7 January*, and if you have a minute, open it and add an expense. Any feedback helps. Thanks!
 ```

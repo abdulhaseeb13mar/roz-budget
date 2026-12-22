@@ -398,9 +398,12 @@ Plan: [PLAN.md §12, Phase 5](PLAN.md). Started 20 Dec (owner: "go ahead and sta
 - [ ] P5-09 Closed test: 12+ testers opted in for 14 days in a row. 20 Dec: track "Closed testing - Alpha",
   all countries, the owner's email list of testers, release 5 (1.1.0) from the library; sent for review
   (managed publishing off, so it goes live when approved). Invite: `play/tester-invite.md`. Approved and
-  published by 21 Dec, with the store listing, App content and store settings (submission 1). **Next:** the
-  owner invites testers; the 14 days start when the 12th tester opts in.
-- [ ] P5-10 Production access application
+  published by 21 Dec, with the store listing, App content and store settings (submission 1). **22 Dec:** the
+  Console's Dashboard ticks "Have at least 12 testers opted-in", so the 14 days count from 22 Dec at the latest
+  and end about 5 Jan 2027. **Next:** a few more testers as a buffer (12 is the minimum), reminders on 25 Dec and
+  1 Jan, and a log of feedback and the changes it leads to, for P5-10. Internal testers aren't eligible for the
+  closed test, so the owner's phone (P5-08) doesn't count while it stays on the internal test.
+- [ ] P5-10 Production access application: from about 5 Jan 2027, once the Dashboard enables **Apply for production**
 - [ ] P5-11 Production release, tag `v1.1.0`, Phase 5 gate report
 
 ## Open items needing the owner
@@ -418,7 +421,7 @@ Plan: [PLAN.md §12, Phase 5](PLAN.md). Started 20 Dec (owner: "go ahead and sta
   `app.rozbudget.dev` (20 Dec); data moved to Roz Budget on the phone with Claude (20 Dec). The old app was
   removed by the owner (20 Dec). Left: delete its two OAuth clients.
 - [x] Back up the release signing key and its four gradle properties (done by the owner, 18 Dec)
-- [ ] (Phase 5) Recruit 15–20 testers with Android phones and Google accounts (12 is Google's minimum)
+- [ ] (Phase 5) Recruit 15–20 testers with Android phones and Google accounts (12 is Google's minimum; reached 22 Dec)
 - [ ] (Phase 5) Play Console setup with Claude's steps (P5-07); back up the new upload key
 
 ## Signing fingerprints (not secret; needed for Google Cloud in Phase 2)
