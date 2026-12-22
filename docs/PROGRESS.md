@@ -403,7 +403,8 @@ Plan: [PLAN.md §12, Phase 5](PLAN.md). Started 20 Dec (owner: "go ahead and sta
   and end about 5 Jan 2027. **Next:** a few more testers as a buffer (12 is the minimum), reminders on 25 Dec and
   1 Jan, and a log of feedback and the changes it leads to, for P5-10. Internal testers aren't eligible for the
   closed test, so the owner's phone (P5-08) doesn't count while it stays on the internal test.
-- [ ] P5-10 Production access application: from about 5 Jan 2027, once the Dashboard enables **Apply for production**
+- [ ] P5-10 Production access application: from about 5 Jan 2027, once the Dashboard enables **Apply for production**.
+  Draft answers, feedback log and pre-apply checklist: `play/production-access.md` (22 Dec); the `[…]` gaps wait for the test
 - [ ] P5-11 Production release, tag `v1.1.0`, Phase 5 gate report
 
 ## Open items needing the owner

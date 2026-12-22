@@ -156,4 +156,5 @@ non-commercial project (free, no ads, no purchases, U9), Non-trader fits.
 
 Google asks about the closed test (recruiting, engagement, feedback and changes), the app (audience, value,
 expected installs) and readiness. Claude drafts these answers from the real test record in PROGRESS.md
-(P5-10). Don't use template answers: Google compares them with the test's actual activity.
+(P5-10) in [`play/production-access.md`](../play/production-access.md), which also holds the
+feedback log. Don't use template answers: Google compares them with the test's actual activity.

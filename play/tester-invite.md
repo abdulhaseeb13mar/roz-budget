@@ -33,7 +33,7 @@ Thank you!
 
 ---
 
-## Reminders (send on 25 December and 1 January)
+## Reminder (send on 25 December; on 1 January send the questions below)
 
 > Quick reminder about Roz Budget: please keep it installed until 7 January, and if you
 > have a minute, open it and log something. Any feedback helps. Thank you!
@@ -62,8 +62,29 @@ Tell me anything confusing or broken: just reply here, or in the app go to Setti
 Your data stays on your phone: no account, no ads, no tracking. I can't see anything you enter. Thank you! 🙏
 ```
 
-Reminder (25 December and 1 January; the 14 days end about 5 January, plus two days' margin):
+Reminder (25 December; the 14 days end about 5 January, plus two days' margin):
 
 ```
 Quick reminder about Roz Budget 🙂 Please keep it installed until *7 January*, and if you have a minute, open it and add an expense. Any feedback helps. Thanks!
+```
+
+Questions (1 January, instead of a second reminder). Google asks which features testers used, and the app has no
+analytics, so this is the only way to know. Record the replies in `production-access.md`, without names:
+
+```
+Hi! Thanks for testing Roz Budget 🙏 Four quick questions, short answers are fine:
+
+*1.* Which of these have you tried? Just send the numbers:
+1 Adding expenses
+2 Explore
+3 Insights
+4 Home-screen widget
+5 Google Drive backup
+6 Changing categories or settings
+
+*2.* How often did you use it: most days, a few times, or once?
+*3.* What did you like?
+*4.* What was confusing, broken or missing?
+
+Please keep the app installed until *7 January*. Thank you!
 ```
