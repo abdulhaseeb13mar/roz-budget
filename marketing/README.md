@@ -4,29 +4,29 @@ Eight vertical ads for Roz Budget, made for phones: TikTok, Instagram and Facebo
 WhatsApp status. All are 1080×1920 at 60 frames a second, with a voice-over, original music and sound effects.
 They work with the sound off too: what the narrator says is written or shown on screen.
 
-| [The Leak](videos/roz-budget-the-leak-coming-soon.mp4) | [Our Plans](videos/roz-budget-our-plans-coming-soon.mp4) | [Skip Ad](videos/roz-budget-skip-ad-coming-soon.mp4) | [The List](videos/roz-budget-the-list-coming-soon.mp4) |
-|---|---|---|---|
-| <img src="videos/roz-budget-the-leak-cover.png" width="200" alt="Cover of The Leak"> | <img src="videos/roz-budget-our-plans-cover.png" width="200" alt="Cover of Our Plans"> | <img src="videos/roz-budget-skip-ad-cover.png" width="200" alt="Cover of Skip Ad"> | <img src="videos/roz-budget-the-list-cover.png" width="200" alt="Cover of The List"> |
-| **36 s, the main ad.** Your money is leaking, and the leak is your budgeting app. | **14 s, free forever.** A pricing page where every price is zero. | **15 s, no ads, fast.** Two apps race to log lunch. One is stuck behind an ad. | **15 s, privacy.** Who can see what you spend? It's a short list. |
+**The videos are in Google Drive, not in this repository.** They are in the folder
+[Roz Budget videos](https://drive.google.com/drive/folders/1K_lMb9_Zmns3qKU67NzMEfxpbK8RgNwL) of
+hello@rozbudget.download, one folder for each film ([how they get there](#google-drive)). The links open only for that
+account, unless it shares them. What is kept here is the project that makes the films, in [`studio/`](studio/).
 
-The line that ties these four together: **Stop paying to save money.**
-
-The next four each tell a small story about something the app does. Their videos are **not in this repository**, only in
-Google Drive.
+In the order to post them, which is also how the folders are numbered:
 
 | Film | Length | The story | What it sells |
 |---|---|---|---|
-| **We Need to Talk** | 33 s | Somebody breaks up with their budgeting app, by text. It offers 70% off. | no ads, no subscription, no tracking |
-| **The Drop** | 26 s | Notifications walk a phone off a kitchen counter. The phone doesn't survive; the numbers do. | backups that make themselves |
-| **The Lineup** | 28 s | December, $400 gone. A tired detective questions rent, groceries, coffee and a parcel. | seeing when the money went, not only how much |
-| **Payday** | 27 s | A wallet full of cash boards a roller coaster on the 1st and is empty by the 9th. | the pace line that says where the month will end |
+| 1. [The Leak](https://drive.google.com/drive/folders/1siTFx0PuWZOh4WFJd5kfj3-KLnUWblab) | 36 s | Your money is leaking, and the leak is your budgeting app. | everything: this is the main ad |
+| 2. [We Need to Talk](https://drive.google.com/drive/folders/1xRfkpk_Ognfi1pZ3RunOX52dIXEoxwZa) | 33 s | Somebody breaks up with their budgeting app, by text. It offers 70% off. | no ads, no subscription, no tracking |
+| 3. [Skip Ad](https://drive.google.com/drive/folders/1xeEGPJsjs2EXTFrvpthmbltjHj4KCQmC) | 15 s | Two apps race to log lunch. One is stuck behind an ad. | no ads, and fast |
+| 4. [The Lineup](https://drive.google.com/drive/folders/1vs0rqdojy3_BPEKelIuOmaJlyz5nyJU8) | 28 s | December, $400 gone. A tired detective questions rent, groceries, coffee and a parcel. | seeing when the money went, not only how much |
+| 5. [Payday](https://drive.google.com/drive/folders/1UMrt4KQgtiCYJX6oQxQRrnMs7yg3L184) | 27 s | A wallet full of cash boards a roller coaster on the 1st and is empty by the 9th. | the pace line that says where the month will end |
+| 6. [Our Plans](https://drive.google.com/drive/folders/19Dv28XeTxBabjeTszWzFDj_pvrJw0iw1) | 14 s | A pricing page where every price is zero. | free forever |
+| 7. [The Drop](https://drive.google.com/drive/folders/19MHliMtZ7Shcs1VOmWZuZ9pbsVlSePQp) | 26 s | Notifications walk a phone off a kitchen counter. The phone doesn't survive; the numbers do. | backups that make themselves |
+| 8. [The List](https://drive.google.com/drive/folders/1o08BkRtG8mnW2Txv-NBTiqoMExa3keeE) | 15 s | Who can see what you spend? It's a short list. | privacy |
 
-**All eight are in Google Drive**, in the folder "Roz Budget videos" of hello@rozbudget.download: one folder for each film,
-numbered in the order to post them ([how they get there](#google-drive)).
+The line that ties The Leak, Skip Ad, Our Plans and The List together: **Stop paying to save money.**
 
 ## Which file to post
 
-Each film has these files:
+Each film's folder in Drive has these files:
 
 | File ends in | What it is |
 |---|---|
@@ -34,13 +34,12 @@ Each film has these files:
 | `-on-google-play.mp4` | **Post this one from launch day on.** Ends on "Free on Google Play". |
 | `-cover.png` | The picture to choose as the cover or thumbnail. |
 | `.srt` | Subtitles, for YouTube's subtitle upload. The other apps don't need them. |
-| `-caption.txt` | The text to paste under the post, for now and for after the launch. In Drive only. |
+| `-caption.txt` | The text to paste under the post, for now and for after the launch. |
 
 ## Posting
 
-1. **Start with The Leak** and pin it to the profile. Then post one every two or three days, in the order of the folders in
-   Drive: We Need to Talk, Skip Ad, The Lineup, Payday, Our Plans, The Drop, The List. Two of them have a best moment, so
-   move them if the calendar says so:
+1. **Start with The Leak** and pin it to the profile. Then post one every two or three days, in the order of the table
+   above. Two of them have a best moment, so move them if the calendar says so:
    - **The Lineup** opens with the word "December": post it from the last days of December to the end of January, when
      that month's bill arrives.
    - **Payday** belongs on a payday: the 1st, or the last working day of a month.
@@ -174,9 +173,9 @@ The amounts on screen are invented, and so are the "other app", its ads and its 
 
 ## Google Drive
 
-Finished films go to the Google Drive of hello@rozbudget.download. Git ignores everything new in `videos/`, so they can't
-end up on GitHub by accident; only the first four are tracked, from before that. `studio/scripts/drive.py` does the
-uploading. It has had access since 24 December 2026; on another computer, or after `disconnect`, give it access again:
+Films are rendered into `videos/`, which git ignores, so they can't end up on GitHub by accident.
+`studio/scripts/drive.py` uploads them to the Google Drive of hello@rozbudget.download. It has had access since
+24 December 2026; on another computer, or after `disconnect`, give it access again:
 
 1. Open [Google Cloud console › Clients](https://console.cloud.google.com/auth/clients) as hello@rozbudget.download and
    choose the project **Roz Budget**.
@@ -190,7 +189,7 @@ key is kept outside the repository, in `~/.rozbudget/drive/`.
 ```bash
 marketing/studio/scripts/drive.py upload           # all eight films; skips what is already there and unchanged
 marketing/studio/scripts/drive.py upload payday    # one film
-marketing/studio/scripts/drive.py list             # what is in Drive
+marketing/studio/scripts/drive.py list             # what is in Drive, with links
 marketing/studio/scripts/drive.py disconnect       # give the access back; the videos stay
 ```
 
@@ -218,7 +217,7 @@ npm run render                    # all eight films, full quality, into marketin
 | a sound effect | `src/films/<film>/cues.ts` | mix, render |
 | the music a newer film opens with | `mood` in the same file; the four of them are in `scripts/audio/moods.py` | mix, render |
 | a caption | "Captions to paste" above | render, with `--covers-only`, then upload |
-| the posting order | the order of `FILMS` in `scripts/drive.py` | upload |
+| the posting order | the order of `FILMS` in `scripts/drive.py`, and the table at the top | upload |
 | what the narrator says | `src/films/<film>/script.json` | record, choose, mix, render |
 | how "Roz" is pronounced (now like "rose") | `SOUNDS` in `scripts/audio/engine.py` | record, choose, mix, render |
 

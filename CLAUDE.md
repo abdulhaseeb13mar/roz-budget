@@ -58,8 +58,9 @@ Multi-module (convention plugins in `build-logic`): `core:model` (types), `core:
 interfaces), `core:database` (Room 3, triggers, views), `core:datastore`, `core:data` (repositories,
 `LedgerWriter`), `core:backup` (format, snapshot, restore, merge-import), `core:designsystem`
 (Midnight Lime theme, icons), `core:ui`, `feature:*` (home, entry, settings, onboarding), `app` (Nav3 shell,
-Quick Add), `benchmark`. `website/` is the app's static site, rozbudget.download. `marketing/` holds the promo videos
-and the Remotion project that makes them (`marketing/README.md`). Features depend only on domain/model/ui/designsystem. UDF with immutable UI
+Quick Add), `benchmark`. `website/` is the app's static site, rozbudget.download. `marketing/` holds the
+Remotion project that makes the promo videos; the videos themselves live in Google Drive, never in git
+(`marketing/README.md`). Features depend only on domain/model/ui/designsystem. UDF with immutable UI
 state; writes go through one path per aggregate and notify `LedgerChangeListener`s.
 
 ## Gotchas found the hard way
