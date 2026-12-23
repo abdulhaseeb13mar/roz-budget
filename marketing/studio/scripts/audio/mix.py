@@ -58,6 +58,7 @@ def main(film):
     voice = voice + room * 10 ** (-27 / 20)
 
     score = music.score(cues["music"])
+    assert np.isfinite(score).all(), "the music has holes in it"
     fx = sfx.lay(cues["sfx"], total)[: n + SR]
 
     # Sidechain: under the voice the music drops, most of all where speech is understood.

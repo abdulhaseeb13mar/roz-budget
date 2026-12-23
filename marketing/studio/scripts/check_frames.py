@@ -4,9 +4,15 @@ import pathlib, sys
 import numpy as np
 from PIL import Image
 
+def thumb(f):
+    im = Image.open(f)
+    im.draft("RGB", (270, 480))  # a JPEG can be read at an eighth of its size, many times faster
+    return np.asarray(im.convert("RGB").resize((90, 160), Image.BOX), dtype=np.float32)
+
+
 for folder in map(pathlib.Path, sys.argv[1:]):
     files = sorted(folder.glob("*.jpg"))
-    small = np.stack([np.asarray(Image.open(f).convert("RGB").resize((90, 160), Image.BOX), dtype=np.float32) for f in files])
+    small = np.stack([thumb(f) for f in files])
     step = np.abs(np.diff(small, axis=0)).mean((1, 2, 3))
     skip = np.abs(small[2:] - small[:-2]).mean((1, 2, 3))
     # A glitch: a frame unlike both of its neighbours, while the neighbours look like each other.

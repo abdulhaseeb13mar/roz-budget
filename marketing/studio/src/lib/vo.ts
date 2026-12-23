@@ -65,6 +65,24 @@ export class Script {
     return [hit];
   }
 
+  /** Every word of a line, with the frames it is heard between. */
+  said(id: string) {
+    return this.find(id);
+  }
+
+  /** How wide a mouth speaking these lines is open at frame `f`, 0…1: it opens on every syllable. */
+  mouth(ids: string[], f: number) {
+    for (const id of ids) {
+      for (const {w, from, to} of this.find(id)) {
+        if (f < from - 1 || f > to + 1) continue;
+        const beats = Math.max(1, (w.toLowerCase().replace(/e$/, '').match(/[aeiouy]+/g) ?? []).length);
+        const t = Math.max(0, Math.min(1, (f - from) / Math.max(1, to - from)));
+        return Math.abs(Math.sin(Math.PI * beats * t)) * (0.62 + 0.38 * Math.abs(Math.sin(from * 1.7)));
+      }
+    }
+    return 0;
+  }
+
   /** The frame at which `word` (its `nth` occurrence) starts in line `id`, or the line itself. */
   at(id: string, word?: string, nth = 0) {
     return Math.round(this.find(id, word, nth)[0].from);

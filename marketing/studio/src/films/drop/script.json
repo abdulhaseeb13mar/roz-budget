@@ -1,0 +1,56 @@
+{
+  "id": "drop",
+  "voice": "max",
+  "takes": [
+    {
+      "id": "x",
+      "act": true,
+      "say": "This is a phone. Every expense you've ever logged is on it. This... is gravity. This was a phone. This is a new one. And this is last night's backup. It made itself. Everything's back. Down to the cent. Roz Budget. Drop your phone. Not your numbers.",
+      "style": "deadpan and unhurried, dry comic timing, like explaining something very obvious, long clear pauses between sentences, a warm confident finish",
+      "lines": [
+        "phone",
+        "every",
+        "gravity",
+        "was",
+        "new",
+        "backup",
+        "back",
+        "end"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "phone",
+      "text": "This is a phone."
+    },
+    {
+      "id": "every",
+      "text": "Every expense you've ever logged | is on it."
+    },
+    {
+      "id": "gravity",
+      "text": "This... | is gravity."
+    },
+    {
+      "id": "was",
+      "text": "This was a phone."
+    },
+    {
+      "id": "new",
+      "text": "This is a new one."
+    },
+    {
+      "id": "backup",
+      "text": "And this is last night's backup. | It made itself."
+    },
+    {
+      "id": "back",
+      "text": "Everything's back. | Down to the cent."
+    },
+    {
+      "id": "end",
+      "text": "Roz Budget. | Drop your phone. | Not your numbers."
+    }
+  ]
+}

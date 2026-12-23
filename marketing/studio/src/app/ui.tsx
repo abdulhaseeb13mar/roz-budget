@@ -348,17 +348,14 @@ export const Home: React.FC<{
   fabPress?: number;
   time?: string;
   scroll?: number;
-}> = ({total, slices, rows, todayTotal, firstRow = 1, highlight = 0, fabPress = 0, time}) => {
+  /** Everything below the summary, day by day, in place of today's `rows` and yesterday. */
+  days?: {label: string; rows: Row[]}[];
+}> = ({total, slices, rows, todayTotal, firstRow = 1, highlight = 0, fabPress = 0, time, scroll = 0, days}) => {
   const sum = slices.reduce((a, s) => a + s.amount, 0);
   const today = todayTotal ?? rows.reduce((a, r) => a + r.amount, 0);
   return (
     <Screen time={time}>
-      <div style={{position: 'absolute', top: 44, left: 16, right: 16, height: 64, display: 'flex', alignItems: 'center'}}>
-        <T k="titleLarge" style={{flex: 1}}>
-          Roz Budget
-        </T>
-        <Icon name="settings" color={C.text2} />
-      </div>
+      <div style={{position: 'absolute', inset: 0, transform: scroll ? `translateY(${-scroll}px)` : undefined}}>
       <div style={{position: 'absolute', top: 116, left: 24, display: 'flex', alignItems: 'center', gap: 22}}>
         <Icon name="chevron_left" />
         <T k="titleMedium">December 2026</T>
@@ -394,6 +391,23 @@ export const Home: React.FC<{
       <T k="bodyMedium" color={C.text2} style={{position: 'absolute', top: 288, left: 24}}>
         Today $ {money(today)} · This week $ {money(today + 214.3)}
       </T>
+      {days ? (
+        <div style={{position: 'absolute', top: 328, left: 0, right: 0}}>
+          {days.map((d) => (
+            <div key={d.label}>
+              <div style={{display: 'flex', justifyContent: 'space-between', padding: '8px 16px 4px'}}>
+                <T k="labelLarge" color={C.text2}>
+                  {d.label}
+                </T>
+                <T k="amountSmall">$ {money(d.rows.reduce((a, r) => a + r.amount, 0))}</T>
+              </div>
+              {d.rows.map((r, i) => (
+                <TransactionRow key={i} row={r} />
+              ))}
+            </div>
+          ))}
+        </div>
+      ) : (
       <div style={{position: 'absolute', top: 328, left: 0, right: 0}}>
         <div style={{display: 'flex', justifyContent: 'space-between', padding: '4px 16px'}}>
           <T k="labelLarge" color={C.text2}>
@@ -414,6 +428,16 @@ export const Home: React.FC<{
         </div>
         <TransactionRow row={{cat: CATEGORIES.groceries, note: 'Shopping · 6:20 pm', amount: 82.3}} />
         <TransactionRow row={{cat: CATEGORIES.taxi, note: 'Transportation · 9:05 am', amount: 13.8}} />
+      </div>
+      )}
+      </div>
+      <div style={{position: 'absolute', top: 0, left: 0, right: 0, height: 108, background: C.bg}}>
+        <div style={{position: 'absolute', top: 44, left: 16, right: 16, height: 64, display: 'flex', alignItems: 'center'}}>
+          <T k="titleLarge" style={{flex: 1}}>
+            Roz Budget
+          </T>
+          <Icon name="settings" color={C.text2} />
+        </div>
       </div>
       <div
         style={{

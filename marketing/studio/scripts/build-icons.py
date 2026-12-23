@@ -19,6 +19,7 @@ key lightbulb local_gas_station local_taxi lunch_dining movie query_stats receip
 schedule search settings shield shopping_bag shopping_cart_checkout smartphone sell subscriptions table_chart
 trending_down trending_up tune upload_file warning wifi water_drop more_vert ios_share share home_repair_service
 speed pie_chart directions_car restaurant computer celebration fitness_center live_tv
+account_balance_wallet payments
 """.split()
 
 icons = {}

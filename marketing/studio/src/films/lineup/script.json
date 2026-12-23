@@ -1,0 +1,66 @@
+{
+  "id": "lineup",
+  "voice": "vic",
+  "takes": [
+    {
+      "id": "x",
+      "act": true,
+      "say": "December. Four hundred dollars... gone. So I brought in the usual suspects. Rent. Same story every month. Coffee. Nervous. But small-time. And then there's... online shopping. Eleven forty-seven p.m. Four nights in a row. Case closed. Roz Budget. Money always leaves a trail.",
+      "style": "hard-boiled film noir detective narration, low, slow and dry, clear pauses between sentences, suspicious, then satisfied",
+      "lines": [
+        "gone",
+        "suspects",
+        "rent",
+        "coffee",
+        "shopping",
+        "time",
+        "closed",
+        "end"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "gone",
+      "text": "December. | Four hundred dollars... | gone."
+    },
+    {
+      "id": "suspects",
+      "text": "So I brought in | the usual suspects."
+    },
+    {
+      "id": "rent",
+      "text": "Rent. | Same story every month."
+    },
+    {
+      "id": "coffee",
+      "text": "Coffee. | Nervous. | But small-time."
+    },
+    {
+      "id": "shopping",
+      "text": "And then there's... | online shopping."
+    },
+    {
+      "id": "time",
+      "text": "Eleven forty-seven p.m. | Four nights in a row."
+    },
+    {
+      "id": "closed",
+      "text": "Case closed."
+    },
+    {
+      "id": "end",
+      "text": "Roz Budget. | Money always leaves a trail."
+    }
+  ],
+  "use": {
+    "gone": "x-11",
+    "suspects": "x-11",
+    "rent": "x-11",
+    "coffee": "x-11",
+    "shopping": "x-11",
+    "time": "x-11",
+    "closed": "x-11",
+    "end": "x-11"
+  }
+}

@@ -3,3 +3,7 @@ studio/node_modules/
 studio/.cache/
 studio/out/
 __pycache__/
+
+# Finished films are kept in Google Drive (studio/scripts/drive.py), not on GitHub.
+# The first four were committed before that and stay tracked.
+videos/*

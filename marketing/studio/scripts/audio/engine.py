@@ -23,9 +23,14 @@ def aloud(text):
     return text
 
 
+def voice_of(script, take):
+    """Who reads a passage: the film's narrator, unless the passage names someone else."""
+    return take.get("voice", script["voice"])
+
+
 def wanted(script, take):
     """What a recording of this passage should be: another voice, style, wording or sound makes it a different one."""
-    return f"{script['voice']}\n{take['style']}\n{aloud(take['say'])}\n"
+    return f"{voice_of(script, take)}\n{take['style']}\n{aloud(take['say'])}\n"
 
 
 def run(args, workdir: pathlib.Path, log=None):

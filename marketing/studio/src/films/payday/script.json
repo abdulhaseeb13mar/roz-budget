@@ -1,0 +1,56 @@
+{
+  "id": "payday",
+  "voice": "dot",
+  "takes": [
+    {
+      "id": "x",
+      "act": true,
+      "say": "Welcome to payday! Please keep your wallet inside the ride at all times. Rent. Groceries. A birthday. Another birthday. And... it's the ninth. Next time, see where your month ends before you get there. Roz Budget. See it coming.",
+      "style": "cheerful theme park announcement, bright and sing-song, each short sentence a separate beat with clear pauses, deadpan in the middle, a warm confident finish",
+      "lines": [
+        "welcome",
+        "wallet",
+        "rent",
+        "food",
+        "birthday",
+        "ninth",
+        "next",
+        "end"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "welcome",
+      "text": "Welcome to payday!"
+    },
+    {
+      "id": "wallet",
+      "text": "Please keep your wallet inside the ride | at all times."
+    },
+    {
+      "id": "rent",
+      "text": "Rent."
+    },
+    {
+      "id": "food",
+      "text": "Groceries."
+    },
+    {
+      "id": "birthday",
+      "text": "A birthday. | Another birthday."
+    },
+    {
+      "id": "ninth",
+      "text": "And... | it's the ninth."
+    },
+    {
+      "id": "next",
+      "text": "Next time, | see where your month ends | before you get there."
+    },
+    {
+      "id": "end",
+      "text": "Roz Budget. | See it coming."
+    }
+  ]
+}

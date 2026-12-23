@@ -1,0 +1,95 @@
+{
+  "id": "talk",
+  "voice": "ava",
+  "takes": [
+    {
+      "id": "x",
+      "act": true,
+      "say": "We need to talk. It's about the ads. Just say you're sorry. There's someone else. Roz. Nothing. No ads. No subscription. No tracking. Exactly. Roz Budget. Free. No strings attached.",
+      "style": "a calm, kind but firm breakup talk, dry and a little amused, clear pauses between sentences, a warm confident smile at the end",
+      "lines": [
+        "need",
+        "ads",
+        "sorry",
+        "else",
+        "roz",
+        "nothing",
+        "exactly",
+        "end"
+      ]
+    },
+    {
+      "id": "y",
+      "voice": "chip",
+      "act": true,
+      "say": "Is this about the ads? I can change! Seventy percent off? Upgrade to Premium to read this apology. Who? What does Roz have that I don't? That's... just less.",
+      "style": "needy and panicking in a breakup, hopeful, pleading, then jealous, then small and defeated, clear pauses between sentences",
+      "lines": [
+        "about",
+        "change",
+        "locked",
+        "who",
+        "have",
+        "less"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "need",
+      "text": "We need to talk."
+    },
+    {
+      "id": "about",
+      "text": "Is this about the ads?"
+    },
+    {
+      "id": "ads",
+      "text": "It's about the ads."
+    },
+    {
+      "id": "change",
+      "text": "I can change! | Seventy percent off?"
+    },
+    {
+      "id": "sorry",
+      "text": "Just say you're sorry."
+    },
+    {
+      "id": "locked",
+      "text": "Upgrade to Premium | to read this apology."
+    },
+    {
+      "id": "else",
+      "text": "There's someone else."
+    },
+    {
+      "id": "who",
+      "text": "Who?"
+    },
+    {
+      "id": "roz",
+      "text": "Roz."
+    },
+    {
+      "id": "have",
+      "text": "What does Roz have | that I don't?"
+    },
+    {
+      "id": "nothing",
+      "text": "Nothing. | No ads. | No subscription. | No tracking."
+    },
+    {
+      "id": "less",
+      "text": "That's... | just less."
+    },
+    {
+      "id": "exactly",
+      "text": "Exactly."
+    },
+    {
+      "id": "end",
+      "text": "Roz Budget. | Free. | No strings attached."
+    }
+  ]
+}

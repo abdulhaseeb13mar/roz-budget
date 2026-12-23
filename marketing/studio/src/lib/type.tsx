@@ -136,7 +136,7 @@ export const Strike: React.FC<{at: number; color?: string; thickness?: number; c
 };
 
 /** Digits that roll like an odometer to `value`. */
-export const Rolling: React.FC<{value: number; decimals?: number; prefix?: string}> = ({value, decimals = 2, prefix = '$'}) => {
+export const Rolling: React.FC<{value: number; decimals?: number; prefix?: string; /** Commas between thousands. */ group?: boolean}> = ({value, decimals = 2, prefix = '$', group = false}) => {
   const scaled = Math.round(Math.max(0, value) * 10 ** decimals * 1e6) / 1e6;
   const whole = Math.floor(Math.max(0, value));
   const digits = Math.max(1, String(whole).length) + decimals;
@@ -160,6 +160,7 @@ export const Rolling: React.FC<{value: number; decimals?: number; prefix?: strin
   for (let p = digits - 1; p >= 0; p--) {
     out.push(cell(p));
     if (p === decimals && decimals > 0) out.push(<span key="dot">.</span>);
+    if (group && p > decimals && (p - decimals) % 3 === 0) out.push(<span key={`comma${p}`}>,</span>);
   }
   return (
     <span style={{display: 'inline-flex', alignItems: 'baseline', lineHeight: 1}}>

@@ -5,6 +5,6 @@ export type CueSheet = {
   film: string;
   frames: number;
   vo: {id: string; a: number; b: number; f: number}[];
-  music: Record<string, number | number[]>;
+  music: Record<string, number | number[] | string>;
   sfx: Cue[];
 };

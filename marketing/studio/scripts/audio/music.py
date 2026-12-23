@@ -1,4 +1,6 @@
-"""The score. Written for the pictures: a sneaking bass and drips while money leaks, a dead stop, then the groove."""
+"""The score. Written for the pictures: a sneaking bass and drips while money leaks, a dead stop, then the groove.
+
+A cue sheet with a `mood` starts in one of `moods.py` instead. `breaks` stops the band like a pulled plug: [from, back]."""
 import numpy as np
 from synth import *
 
@@ -88,10 +90,11 @@ def intro(b, m, stop, build=True):
 
 
 def groove(b, m, start, dark, end, total):
-    """From the splash on. Returns every kick, for the pump."""
+    """From the splash on. Returns every kick, for the pump. `lift: 0` comes out of the dark without a build-up."""
     kicks = []
     n_bars = int(np.ceil((total - start) / 2.0)) + 1
     d0, d1 = dark
+    lift = 1.0 if m.get("lift", 1) else 0.0
     for bar in range(n_bars):
         name = PROG[bar % 8]
         notes, root, hook = CHORDS[name]
@@ -99,8 +102,8 @@ def groove(b, m, start, dark, end, total):
             at = start + bar * 2.0 + s * S16
             if at >= end - 0.02:
                 break
-            quiet = d0 <= at < d1 - 1.0          # under the insights: air, no kick
-            build = d1 - 1.0 <= at < d1          # one bar's lift back in
+            quiet = d0 <= at < d1 - lift         # under the insights: air, no kick
+            build = d1 - lift <= at < d1         # half a bar's lift back in
             full = not quiet and not build
             swing = 0.008 if s % 2 else 0.0
             # drums
@@ -194,6 +197,18 @@ def finale(b, at, total, half=2.0):
     return kicks
 
 
+def unplug(x, at, length=0.55):
+    """The tape slows to a halt: what was playing at `at` sinks and is gone."""
+    i, n = int(at * SR), int(length * SR)
+    q = np.linspace(0, 1, n)
+    speed = (1 - q) ** 1.3
+    pos = i + np.cumsum(speed)
+    pos = np.minimum(pos, len(x) - 2)
+    k = pos.astype(int)
+    w = (pos - k)[:, None]
+    x[i : i + n] = (x[k] * (1 - w) + x[k + 1] * w) * (1 - q**3)[:, None]
+
+
 def score(m):
     """`m` is the cue sheet's music block, in frames. Returns stereo audio at a sensible level, not mastered."""
     set_key(m.get("key", 0))
@@ -201,7 +216,9 @@ def score(m):
     total = fr(m["total"])
     b = {k: Bus(total + 3) for k in ("drums", "perc", "bass", "chords", "drops", "pads")}
     stop = fr(m["stop"])
-    intro(b, m, stop, m.get("build", 1))
+    mood = m.get("mood")
+    if not mood:
+        intro(b, m, stop, m.get("build", 1))
     # Cut the intro dead (a 25 ms fade), leaving only what the splash brings back.
     pre = {}
     i = max(1, int(stop * SR))
@@ -240,12 +257,20 @@ def score(m):
     # The intro creeps in quietly and swells towards the stop, so the groove has somewhere to go.
     k = np.linspace(0, 1, i)
     front[:i] *= (0.42 + 0.34 * k**1.5)[:, None]
+    if mood:
+        from moods import MOODS
+        y = MOODS[mood](m)[: len(front)]
+        front[: len(y)] = y * 0.80
+    for a, back in zip(m.get("breaks", [])[::2], m.get("breaks", [])[1::2]):
+        unplug(post, fr(a) - 0.5)
+        post[int((fr(a) + 0.05) * SR) : int(fr(back) * SR)] = 0
 
     # The splash is approached by its own echo, backwards.
     sw = reverse_swell(clap() * 0.6, 0.55, 2.2)
     j = int(drop * SR) - len(sw)
     x = front + post * 0.80
-    x[j : j + len(sw)] += sw * 0.30
+    if m.get("swell", 1):
+        x[j : j + len(sw)] += sw * 0.30
     x = hp(x, 30)
     x = shelf(x, 9000, 1.5)
     x = compress(x, -14, 2.0, 0.010, 0.16, 1.5)

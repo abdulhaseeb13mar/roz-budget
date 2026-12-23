@@ -2,19 +2,23 @@
 //   node scripts/render.mjs [film …] [--cta soon|live|both] [--frames a-b[,c-d …]] [--draw-only | --encode-only | --covers-only] [--draft]
 // Pictures are drawn at twice the size and scaled down, so every edge is clean. Both end cards share all frames up to the
 // call to action. --frames redraws those stretches and reuses the rest; --draw-only leaves the encoding for later;
-// --covers-only writes just the cover pictures and subtitles; --draft is a quick half-size look.
+// --covers-only writes just the cover pictures, subtitles and captions; --draft is a quick half-size look.
 import {bundle} from '@remotion/bundler';
 import {renderFrames, selectComposition} from '@remotion/renderer';
 import {execFileSync} from 'node:child_process';
-import {existsSync, linkSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync} from 'node:fs';
+import {existsSync, linkSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
 import {load} from './lib.mjs';
 
 const FILMS = {
-  leak: {file: 'roz-budget-the-leak'},
-  plans: {file: 'roz-budget-our-plans'},
-  skip: {file: 'roz-budget-skip-ad'},
-  list: {file: 'roz-budget-the-list'},
+  leak: {file: 'roz-budget-the-leak', title: 'The Leak'},
+  plans: {file: 'roz-budget-our-plans', title: 'Our Plans'},
+  skip: {file: 'roz-budget-skip-ad', title: 'Skip Ad'},
+  list: {file: 'roz-budget-the-list', title: 'The List'},
+  talk: {file: 'roz-budget-we-need-to-talk', title: 'We Need to Talk'},
+  drop: {file: 'roz-budget-the-drop', title: 'The Drop'},
+  lineup: {file: 'roz-budget-the-lineup', title: 'The Lineup'},
+  payday: {file: 'roz-budget-payday', title: 'Payday'},
 };
 const args = process.argv.slice(2);
 const opt = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
@@ -36,6 +40,17 @@ const stamp = (frame) => {
   const ms = Math.round((frame / 60) * 1000);
   const part = (n, w = 2) => String(n).padStart(w, '0');
   return `${part(Math.floor(ms / 3600000))}:${part(Math.floor(ms / 60000) % 60)}:${part(Math.floor(ms / 1000) % 60)},${part(ms % 1000, 3)}`;
+};
+
+/** The text to paste under a post, from "Captions to paste" in the README. */
+const caption = (title) => {
+  const quote = readFileSync('../README.md', 'utf8').match(new RegExp(`^\\*\\*${title}\\*\\*\\n\\n((?:>.*\\n)+)`, 'm'));
+  if (!quote) throw new Error(`The README has no caption for ${title}`);
+  // A line that long was wrapped by the README; the short ones break where they should.
+  const text = quote[1].replace(/^> ?/gm, '').trim().replace(/^(.{100,})\n(?=\S)/gm, '$1 ');
+  const live = text.replace('Coming soon to Google Play', 'Free on Google Play');
+  if (live === text) throw new Error(`The caption of ${title} does not say where to get the app`);
+  return `UNTIL THE APP IS PUBLIC, with the "coming-soon" video:\n\n${text}\n\n\nFROM LAUNCH DAY ON, with the "on-google-play" video:\n\n${live}\n`;
 };
 
 let serveUrl;
@@ -62,7 +77,7 @@ const draw = async (film, cta, from, to, dir) => {
 
 for (const film of films.length ? films : Object.keys(FILMS)) {
   const {T, S} = await load(`src/films/${film}/timeline.ts`);
-  const {file} = FILMS[film];
+  const {file, title} = FILMS[film];
   const last = T.total - 1;
   const split = Math.max(0, T.cta - 2);
   const root = path.resolve(draft ? 'out/draft-frames' : 'out/frames', film);
@@ -108,6 +123,8 @@ for (const film of films.length ? films : Object.keys(FILMS)) {
       const end = Math.min(captions[i + 1]?.from ?? T.total, Math.max(c.to + 12, c.from + 45));
       return `${i + 1}\n${stamp(c.from)} --> ${stamp(end)}\n${c.text}\n`;
     }).join('\n'));
+    writeFileSync(path.join(videos, `${file}-caption.txt`), caption(title));
   }
 }
+if (serveUrl) rmSync(serveUrl, {recursive: true, force: true});
 process.exit(0);

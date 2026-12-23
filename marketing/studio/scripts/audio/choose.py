@@ -11,16 +11,17 @@ import json, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import numpy as np
 import soundfile as sf
-from engine import STUDIO, align, aloud, transcribe, wanted
+from engine import STUDIO, align, aloud, transcribe, voice_of, wanted
 from measure import mos, pitch, speaker, voice_stats
 
-NUM = {"9.99": "nine ninety nine", "99": "ninety nine", "9": "nine", "0": "zero", "1": "one", "2": "two", "3": "three", "4": "four", "5": "five"}
+NUM = {"9.99": "nine ninety nine", "99": "ninety nine", "9": "nine", "0": "zero", "1": "one", "2": "two", "3": "three", "4": "four", "5": "five",
+       "9th": "ninth", "11": "eleven", "47": "forty seven", "70": "seventy", "400": "four hundred"}
 HOP = 0.002  # seconds between envelope points
 
 
 def words_of(s):
-    s = s.lower().replace("’", "'").replace("$", "")
-    s = re.sub(r"\d+\.\d+|\d+", lambda m: " " + NUM.get(m.group(), m.group()) + " ", s)
+    s = s.lower().replace("’", "'").replace("$400", "400 dollars").replace("$", "").replace("%", " percent").replace("p.m", "pm")
+    s = re.sub(r"\d+\.\d+|\d+th|\d+", lambda m: " " + NUM.get(m.group(), m.group()) + " ", s)
     s = re.sub(r"\b(rohz|roz|rose|rows|roads|roast|ros|ross|raw's|roge|rhodes|rohs)\b", "roz", s)
     return re.findall(r"[a-z']+", s.replace("-", " "))
 
@@ -112,7 +113,7 @@ def main(film, report_only):
     raw = STUDIO / "out/voice" / film
     text = {l["id"]: l["text"].replace(" | ", " ") for l in script["lines"]}
     bars = {l["id"]: np.cumsum([len(part.split()) for part in l["text"].split(" | ")])[:-1].tolist() for l in script["lines"]}
-    ref = speaker(STUDIO / f"voices/{script['voice']}.flac")
+    refs = {v: speaker(STUDIO / f"voices/{v}.flac") for v in {voice_of(script, t) for t in script["takes"]}}
     source, best, use = {}, {}, script.get("use", {})
     timings = STUDIO / f"src/films/{film}/vo.json"
     current = {l["id"]: l for l in json.loads(timings.read_text())} if timings.exists() else {}
@@ -123,7 +124,7 @@ def main(film, report_only):
         readings = [(take, w) for take, w in readings if w.stem in use.values()]
     for take in script["takes"]:
         for w in [w for t, w in readings if t is take]:
-            f = study(w, take, text, raw, ref)
+            f = study(w, take, text, raw, refs[voice_of(script, take)])
             print(f"{w.stem:6} score {f['score']:.2f}  err {f['err']}  like {f['like']}  clean {f['ovr']}  pitch {f['f0']:.0f} +-{f['spread']}  pace {f['pace']}  | {f['heard']}")
             print("       " + "  ".join(f"{k} {v['to'] - v['from']:.2f}s {v['pitch']:.0f}Hz {v['like']}" for k, v in f["lines"].items()), flush=True)
             for lid in take["lines"]:
